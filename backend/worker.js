@@ -73,6 +73,7 @@ export default {
       if (path === "/username") return json(await username(url.searchParams.get("u")));
       if (path === "/wifi") return json(await wifi(url.searchParams.get("ssid"), env));
       if (path === "/greynoise") return json(await greynoise(url.searchParams.get("ip"), env));
+      if (path === "/trace") return json(await trace(url.searchParams.get("host"), env));
 
       return json({ error: "not_found", path }, 404);
     } catch (e) {
@@ -297,6 +298,42 @@ async function wifi(ssid, env) {
     city: n.city || n.region || "", lat: n.trilat, lon: n.trilong, lastseen: n.lastupdt,
   }));
   return { ssid, total: j.totalResults || results.length, results, source: "WiGLE" };
+}
+
+/* Traceroute — runs server-side via HackerTarget MTR, geolocates each hop via ip-api */
+function cc2flag(cc) {
+  if (!cc || cc.length !== 2) return "🌐";
+  return String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
+}
+async function trace(host, env) {
+  if (!host) throw new Error("host required");
+  let txt = "";
+  try {
+    const key = env && env.HACKERTARGET_KEY ? `&apikey=${env.HACKERTARGET_KEY}` : "";
+    const r = await fetch(`https://api.hackertarget.com/mtr/?q=${encodeURIComponent(host)}${key}`, { headers: { "User-Agent": UA } });
+    txt = await r.text();
+  } catch (e) { return { host, error: "trace_fetch_failed", hops: [] }; }
+  if (!/\|--/.test(txt)) return { host, error: "trace_unavailable", note: txt.slice(0, 160), hops: [] };
+  const ips = [];
+  txt.split("\n").forEach(line => {
+    const m = line.match(/\|--\s+([0-9.]+)/);
+    if (m) { const ip = m[1]; if (!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|0\.)/.test(ip)) ips.push(ip); }
+  });
+  const uniq = [...new Set(ips)];
+  const geo = {};
+  try {
+    const gr = await fetch("http://ip-api.com/batch?fields=query,lat,lon,city,country,countryCode,as,isp", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(uniq.slice(0, 50)),
+    });
+    const arr = await gr.json();
+    (arr || []).forEach(x => { geo[x.query] = x; });
+  } catch (e) {}
+  const hops = ips.map((ip, i) => {
+    const x = geo[ip] || {};
+    return { n: i + 1, ip, lat: x.lat, lon: x.lon, city: x.city || "", country: x.country || "",
+      flag: x.countryCode ? cc2flag(x.countryCode) : "🌐", asn: (x.as || "").split(" ")[0] || "—", op: x.isp || "—" };
+  });
+  return { host, count: hops.length, hops, source: "hackertarget+ip-api" };
 }
 
 /* GreyNoise — context (v2) if env.GREYNOISE_KEY, else free community (v3) */

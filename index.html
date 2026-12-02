@@ -582,9 +582,11 @@ button{font-family:inherit}
     <div class="nav-item" data-v="cams"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10l7-3v10l-7-3"/></svg><span class="label">Հանր. տեսախցիկ</span></div>
     <div class="nav-item" data-v="tools"><svg viewBox="0 0 24 24"><path d="M14 7l3 3M5 19l6-6M14 7a4 4 0 115 5l-3-3zM5 19l-2 2"/></svg><span class="label">Online գործիքներ</span><span class="badge">45+</span></div>
     <div class="nav-item" data-v="learn"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3-9 3z"/><path d="M21 6v6M7 8v6c0 1.5 2.3 3 5 3s5-1.5 5-3V8"/></svg><span class="label">Գիտելիք / Ուսուցում</span><span class="badge p">հայ</span></div>
-    <div class="nav-item" data-v="trace"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5 17 7M8 6H5v3M16 18h3v-3"/></svg><span class="label">Traceroute</span></div>
+    <div class="nav-item" data-v="trace"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5 17 7M8 6H5v3M16 18h3v-3"/></svg><span class="label">Traceroute</span><span class="badge">map</span></div>
+    <div class="nav-item" data-v="ping"><svg viewBox="0 0 24 24"><path d="M2 12h4l2 6 4-14 3 10 2-4h5"/></svg><span class="label">Ping / Latency</span><span class="badge p">live</span></div>
     <div class="nav-item" data-v="asn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M10 13l-3.5 4M14 13l3.5 4"/></svg><span class="label">Օպերատորներ</span></div>
     <div class="nav-item" data-v="osint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6M11 8v6"/></svg><span class="label">OSINT</span></div>
+    <div class="nav-item" data-v="social"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="6" r="1.6"/></svg><span class="label">Սոց. հետախուզ.</span><span class="badge p">OSINT</span></div>
     <div class="nav-item" data-v="apt"><svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V6z"/><circle cx="12" cy="11" r="2"/></svg><span class="label">APT խմբեր</span></div>
     <div class="nav-item" data-v="graph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 11L6.5 7.5M14 11l3.5-3.5M10 13l-3.5 3.5M14 13l3.5 3.5"/></svg><span class="label">Կապերի գրաֆ</span><span class="badge p">graph</span></div>
     <div class="nav-section">Պաշտպանություն</div>
@@ -742,7 +744,7 @@ setInterval(()=>{if(Math.random()<0.35)for(let i=0;i<4;i++)setTimeout(tick,i*140
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor};
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial};
 function go(v){location.hash=v}
 function route(){
   const v=(location.hash.replace('#','')||'overview');
@@ -1345,29 +1347,100 @@ function drawTrace(canvas,hops,shown){
   ctx.strokeStyle='#22d3ee';ctx.lineWidth=1.7;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.shadowColor='#22d3ee';ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
   pts.forEach((p,i)=>{const last=i===pts.length-1&&shown===hops.length;ctx.beginPath();ctx.arc(p[0],p[1],last?5:3,0,7);ctx.fillStyle=last?'#ff3b63':'#34d399';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=last?10:5;ctx.fill();ctx.shadowBlur=0});
 }
+/* ===================== PING / LATENCY (անընդհատ, իրական) ===================== */
+function vPing(){
+ const el=document.getElementById('view');const LK='vahan_ping';
+ const load=()=>{try{const a=JSON.parse(localStorage.getItem(LK)||'null');return a&&a.length?a:['https://cloudflare.com','https://www.google.com','https://github.com','https://1.1.1.1']}catch(e){return['https://cloudflare.com']}};
+ const save=()=>localStorage.setItem(LK,JSON.stringify(targets.map(t=>t.url)));
+ let targets=load().map(u=>({url:u,hist:[],sent:0,lost:0,last:null}));
+ let running=true;
+ el.innerHTML=`<div class="page-head"><h1>Ping / Latency</h1><span class="sub">· անընդհատ HTTP-ping · min/avg/max · jitter · packet-loss (իրական)</span><span class="live"><span class="dot"></span><span id="pRun">RUNNING</span></span></div>
+ <div class="hrow" style="gap:10px;margin-bottom:14px;flex-wrap:wrap"><div class="ip-search" style="margin:0;max-width:420px"><input id="pAdd" placeholder="URL (https://host) ավելացնել թիրախ"><button class="btn primary" id="pAddB">+ Ավելացնել</button></div><button class="btn" id="pToggle">⏸ Կանգ</button></div>
+ <div id="pingGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
+ <div class="note" style="margin-top:12px">ℹ️ Browser-ից ICMP անհնար է, ուստի սա <b>HTTP-ping</b> է (fetch+ժամանակ)՝ իրական latency, jitter ու loss։ CORS-ի պատճառով չափվում է ամբողջ պատասխանի ժամանակը (no-cors), ոչ մաքուր RTT — բայց միտումը/loss-ը ճշգրիտ են։</div>`;
+ const stat=(l,v,c)=>`<div style="text-align:center"><div style="font-size:16px;font-weight:700;color:${c||'var(--txt)'};font-family:'JetBrains Mono',monospace">${v}</div><div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">${l}</div></div>`;
+ function metrics(t){const v=t.hist.filter(x=>x!=null);if(!v.length)return{min:'—',avg:'—',max:'—',jit:'—',loss:t.sent?Math.round(t.lost/t.sent*100):0};
+   const mn=Math.min(...v),mx=Math.max(...v),av=Math.round(v.reduce((a,b)=>a+b,0)/v.length);let j=0;for(let i=1;i<v.length;i++)j+=Math.abs(v[i]-v[i-1]);j=v.length>1?Math.round(j/(v.length-1)):0;return{min:mn,avg:av,max:mx,jit:j,loss:Math.round(t.lost/t.sent*100)}}
+ function card(t,i){const m=metrics(t);const up=t.last!=null;return `<div class="card" style="padding:12px"><div class="hrow" style="justify-content:space-between;margin-bottom:8px"><span><span class="sdot ${up?'up':'down'}"></span><b style="font-size:13px">${esc(t.url.replace(/^https?:\/\//,''))}</b></span><b data-prm="${i}" style="color:var(--bad);cursor:pointer">✕</b></div>
+   <canvas id="pc${i}" height="54" style="width:100%;margin-bottom:8px"></canvas>
+   <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:4px">${stat('last',up?t.last+'ms':'timeout',up?'#22d3ee':'#ff3b63')}${stat('min',m.min,'#34d399')}${stat('avg',m.avg,'#22d3ee')}${stat('max',m.max,'#ff9f1a')}${stat('loss',m.loss+'%',m.loss>0?'#ff3b63':'#34d399')}</div>
+   <div class="mini" style="text-align:center;color:var(--muted2);margin-top:6px">jitter ${m.jit}ms · ${t.sent} փաթեթ</div></div>`}
+ function drawC(i,t){const c=document.getElementById('pc'+i);if(!c)return;const w=c.width=c.offsetWidth||260,h=c.height,ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);const v=t.hist;if(v.length<2)return;const vv=v.filter(x=>x!=null);const mx=Math.max(...vv,1);ctx.beginPath();ctx.strokeStyle='#22d3ee';ctx.lineWidth=1.6;let started=false;v.forEach((val,k)=>{const x=k/(v.length-1)*w;if(val==null){ctx.strokeStyle='#22d3ee';ctx.stroke();ctx.fillStyle='#ff3b63';ctx.fillRect(x-1,0,2,h);ctx.beginPath();started=false;return}const y=h-(val/mx)*(h-5)-3;if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)});ctx.stroke()}
+ function render(){document.getElementById('pingGrid').innerHTML=targets.map(card).join('');targets.forEach((t,i)=>drawC(i,t));document.querySelectorAll('[data-prm]').forEach(b=>b.onclick=()=>{targets.splice(+b.dataset.prm,1);save();render()})}
+ async function pingOne(t){t.sent++;const t0=performance.now();try{await fetch(t.url,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(3000)});t.last=Math.round(performance.now()-t0);t.hist.push(t.last)}catch(e){t.lost++;t.last=null;t.hist.push(null)}if(t.hist.length>60)t.hist.shift()}
+ async function tick(){if(!running)return;await Promise.all(targets.map(pingOne));render()}
+ document.getElementById('pAddB').onclick=()=>{let u=document.getElementById('pAdd').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;targets.push({url:u,hist:[],sent:0,lost:0,last:null});save();document.getElementById('pAdd').value='';render();logAudit('ping թիրախ՝ '+u)};
+ document.getElementById('pAdd').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pAddB').click()});
+ document.getElementById('pToggle').onclick=()=>{running=!running;document.getElementById('pToggle').textContent=running?'⏸ Կանգ':'▶ Շարունակել';document.getElementById('pRun').textContent=running?'RUNNING':'ԿԱՆԳ'};
+ render();viewTimers.push(setInterval(tick,1300));tick();
+}
+
+/* ===================== ՍՈՑ. ՀԵՏԱԽՈՒԶՈՒԹՅՈՒՆ (social OSINT) ===================== */
+function vSocial(){
+ const el=document.getElementById('view');
+ const PLAT=[['GitHub','https://github.com/{u}','gh'],['GitLab','https://gitlab.com/{u}','gl'],['X (Twitter)','https://x.com/{u}'],['Instagram','https://instagram.com/{u}'],['Facebook','https://facebook.com/{u}'],['TikTok','https://tiktok.com/@{u}'],['YouTube','https://youtube.com/@{u}'],['Reddit','https://reddit.com/user/{u}'],['Telegram','https://t.me/{u}'],['LinkedIn','https://linkedin.com/in/{u}'],['Pinterest','https://pinterest.com/{u}'],['Twitch','https://twitch.tv/{u}'],['Medium','https://medium.com/@{u}'],['Steam','https://steamcommunity.com/id/{u}'],['SoundCloud','https://soundcloud.com/{u}'],['Spotify','https://open.spotify.com/user/{u}'],['VK','https://vk.com/{u}'],['Mastodon','https://mastodon.social/@{u}'],['Keybase','https://keybase.io/{u}'],['Dev.to','https://dev.to/{u}'],['HackerNews','https://news.ycombinator.com/user?id={u}'],['Patreon','https://patreon.com/{u}']];
+ const g=s=>'https://www.google.com/search?q='+encodeURIComponent(s);
+ el.innerHTML=`<div class="page-head"><h1>Սոց. հետախուզություն</h1><span class="sub">· username-ի որոնում ${PLAT.length}+ հարթակում · պրոֆիլի վերծանում · որոնում</span></div>
+ <div class="ip-search" style="max-width:520px"><input id="soU" placeholder="username (օր. torvalds)"><button class="btn primary" id="soGo">Որոնել ամենուր</button></div>
+ <div class="hrow" id="soEng" style="gap:7px;margin:10px 0 14px;flex-wrap:wrap"></div>
+ <div id="soRes" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px"></div>
+ <div class="card" style="margin-top:16px"><div class="card-h">🔎 Պրոֆիլի վերծանում<span class="mini">հղում → platform/username/id</span></div>
+   <div class="ip-search" style="max-width:520px;margin:0"><input id="soUrl" placeholder="փակցրու պրոֆիլի հղում (օր. https://github.com/torvalds)"><button class="btn" id="soUrlB">Վերծանել</button></div>
+   <div id="soUrlRes" style="margin-top:10px"></div></div>
+ <div class="note" style="margin-top:12px">ℹ️ <b>GitHub/GitLab</b>-ը ստուգվում է իրական API-ով (✓ կա / ✕ չկա)։ Մնացած հարթակները CORS-ի պատճառով browser-ից չեն հաստատվում՝ տրվում է ուղիղ «բացել»՝ տեղում ստուգելու համար (աշխատում է նաև deploy-ում)։</div>`;
+ const eng=[['Google','site'],['Bing','bing'],['DuckDuckGo','ddg'],['Yandex','yx']];
+ async function run(){const u=document.getElementById('soU').value.trim().replace(/^@/,'');if(!u){toast('Մուտքագրիր username');return}logAudit('սոց. որոնում → '+u);
+   document.getElementById('soEng').innerHTML=[['Google',g(u+' profile')],['Bing','https://www.bing.com/search?q='+encodeURIComponent(u)],['DuckDuckGo','https://duckduckgo.com/?q='+encodeURIComponent(u)],['Yandex','https://yandex.com/search/?text='+encodeURIComponent(u)]].map(([n,l])=>`<a class="btn" href="${l}" target="_blank" rel="noopener" style="text-decoration:none">${n} ↗</a>`).join('');
+   const box=document.getElementById('soRes');
+   box.innerHTML=PLAT.map(([n,tpl,chk],i)=>{const url=tpl.replace('{u}',encodeURIComponent(u));return `<a class="conn-card" id="so${i}" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="conn-top"><span class="cn">${n}</span><span class="st" id="sost${i}" style="color:var(--muted2)">${chk?'…':'բացել ↗'}</span></div><div class="conn-ep" style="word-break:break-all">${url.replace('https://','')}</div></a>`}).join('');
+   // real checks
+   const u2=encodeURIComponent(u);
+   try{const r=await fetch('https://api.github.com/users/'+u2);const s=document.getElementById('sost0');if(s){s.textContent=r.status===200?'✓ ԿԱ':'✕ չկա';s.style.color=r.status===200?'#34d399':'#ff6b6b'}}catch(e){}
+   try{const r=await fetch('https://gitlab.com/api/v4/users?username='+u2);if(r.ok){const j=await r.json();const s=document.getElementById('sost1');if(s){const f=Array.isArray(j)&&j.length;s.textContent=f?'✓ ԿԱ':'✕ չկա';s.style.color=f?'#34d399':'#ff6b6b'}}}catch(e){}
+ }
+ function decode(){const v=document.getElementById('soUrl').value.trim();if(!v){toast('Փակցրու հղում');return}let plat='—',user='—';try{const url=new URL(v.includes('//')?v:'https://'+v);plat=url.hostname.replace(/^www\./,'');const parts=url.pathname.split('/').filter(Boolean);user=(parts[0]||'').replace(/^@/,'')||(url.searchParams.get('id')||'—');if(parts[0]==='in'||parts[0]==='user'||parts[0]==='id')user=parts[1]||user}catch(e){toast('Անվավեր հղում');return}
+   document.getElementById('soUrlRes').innerHTML=`<div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:9px"><div style="padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><div style="font-size:11px;color:var(--muted)">Հարթակ</div><div style="font-weight:700;margin-top:3px">${esc(plat)}</div></div><div style="padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><div style="font-size:11px;color:var(--muted)">Username</div><div style="font-weight:700;margin-top:3px;color:var(--cyan)">${esc(user)}</div></div><div style="padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><div style="font-size:11px;color:var(--muted)">Գործողություն</div><div style="margin-top:3px"><span class="mono" style="color:var(--cyan);cursor:pointer" onclick="document.getElementById('soU').value='${esc(user)}';document.getElementById('soGo').click()">→ որոնել ամենուր</span></div></div></div>`;logAudit('պրոֆիլ վերծանում → '+plat)}
+ document.getElementById('soGo').onclick=run;document.getElementById('soU').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+ document.getElementById('soUrlB').onclick=decode;document.getElementById('soUrl').addEventListener('keydown',e=>{if(e.key==='Enter')decode()});
+ run();
+}
+
 function vTrace(){
   const el=document.getElementById('view');
-  el.innerHTML=`<div class="page-head"><h1>Երթուղի / Traceroute</h1><span class="sub">· ցանցային ուղու հետագծում՝ օպերատոր + լոկացիա ամեն hop-ում</span></div>
-  <div class="ip-search" style="max-width:520px"><input id="trIn" placeholder="դոմեն կամ IP" value="google.com"><button class="btn primary" id="trGo">Հետագծել</button></div>
-  <div class="grid" style="grid-template-columns:1fr 420px">
-    <div class="map-wrap" style="height:460px"><canvas id="trMap"></canvas><div class="map-ov"><div class="map-tag mono">TRACEROUTE · hop-by-hop geo</div></div></div>
-    <div class="card" style="max-height:460px;overflow-y:auto"><div class="card-h">Hop-եր<span class="mini" id="trN"></span></div><div id="trHops"><div class="empty" style="padding:30px 10px"><div>Մուտքագրիր թիրախ և սեղմիր «Հետագծել»</div></div></div></div>
+  el.innerHTML=`<div class="page-head"><h1>Երթուղի / Traceroute</h1><span class="sub">· ուղու հետագծում իրական քարտեզի վրա · geo + օպերատոր ամեն hop-ում</span></div>
+  <div class="ip-search" style="max-width:520px"><input id="trIn" placeholder="դոմեն կամ IP (օր. github.com)" value="github.com"><button class="btn primary" id="trGo">Հետագծել</button></div>
+  <div class="grid" style="grid-template-columns:1fr 400px;gap:14px;align-items:start">
+    <div id="trMap2" style="height:480px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0a0f1c"></div>
+    <div class="card" style="max-height:480px;overflow-y:auto"><div class="card-h">Hop-եր<span class="mini" id="trN"></span></div><div id="trHops"><div class="mini" style="color:var(--muted2);padding:14px">Մուտքագրիր թիրախ ու սեղմիր «Հետագծել»</div></div></div>
   </div>
-  <div class="note" style="margin-top:12px">ℹ️ Նախատիպում երթուղին նմանակված է իրատեսական backbone-օպերատորներով։ Իրական traceroute-ը պահանջում է հանգույց-ագենտ կամ looking-glass / RIPE Atlas (բրաուզերից ICMP անհնար է)։ Deploy-ում ամեն hop-ի geo-ն քաշվում է <span class="mono">/ip</span>-ից։</div>`;
-  const canvas=document.getElementById('trMap');let iv=null;
-  function run(){
-    if(iv)clearInterval(iv);
-    const t=document.getElementById('trIn').value.trim()||'google.com';
-    const hops=genTrace(t);document.getElementById('trN').textContent=hops.length+' hop';
-    document.getElementById('trHops').innerHTML='';let shown=0;
-    iv=setInterval(()=>{shown++;drawTrace(canvas,hops,shown);const h=hops[shown-1];
-      document.getElementById('trHops').insertAdjacentHTML('beforeend',`<div class="hop"><span class="n">${shown}</span><span class="fl">${h.flag}</span><span class="op"><b>${h.op}</b><br><span>${h.city} · ${h.asn} · ${h.ip}</span></span><span class="ms">${h.ms}ms</span></div>`);
-      if(shown>=hops.length){clearInterval(iv);iv=null;logAudit('traceroute → '+t)}},440);
-    viewTimers.push(iv);
-  }
-  document.getElementById('trGo').onclick=run;
-  document.getElementById('trIn').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
-  setTimeout(()=>{drawTrace(canvas,[],0);run()},80);
+  <div class="note" style="margin-top:12px" id="trNote">ℹ️ Քարտեզին՝ <b>իրական</b> ծայրակետերի գեո (քո ելքը → թիրախ)՝ ipwho.is-ից։ Ամբողջական hop-առ-hop երթուղին (միջանկյալ հանգույցներ) քաշվում է <span class="mono">/trace</span> backend-ից (deploy-ված Worker-ով)։ Քարտեզի tiles-ը բեռնվում է միայն deploy-ի վրա։</div>`;
+  setTimeout(()=>{
+   if(!window.L){document.getElementById('trHops').innerHTML='<div class="note">Leaflet չբեռնվեց</div>';return}
+   try{if(window._lmap){window._lmap.remove();window._lmap=null}}catch(e){}
+   const map=L.map('trMap2',{zoomControl:true,worldCopyJump:true}).setView([30,20],2);window._lmap=map;
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OSM'}).addTo(map);
+   let layer=L.layerGroup().addTo(map);
+   async function geoOf(h){try{const d=await (await fetch('https://ipwho.is/'+encodeURIComponent(h))).json();if(!d||d.success===false)return null;return {ip:d.ip,lat:d.latitude,lon:d.longitude,city:d.city||d.region||'',country:d.country||'',flag:(d.flag&&d.flag.emoji)||'🌐',asn:(d.connection&&('AS'+d.connection.asn))||'—',op:(d.connection&&(d.connection.isp||d.connection.org))||'—'}}catch(e){return null}}
+   async function run(){
+    const t=document.getElementById('trIn').value.trim()||'github.com';
+    document.getElementById('trHops').innerHTML='<div style="text-align:center;padding:24px"><div class="spin"></div></div>';
+    layer.clearLayers();let hops=[];
+    if(CONFIG.live){try{const R=await api('/trace',{host:t});if(R&&R.hops&&R.hops.length)hops=R.hops.map(h=>({ip:h.ip,lat:h.lat,lon:h.lon,city:h.city||'',country:h.country||'',flag:h.flag||'🌐',asn:h.asn||'—',op:h.op||h.isp||'—',ms:h.ms}))}catch(e){}}
+    if(!hops.length){const me=await geoOf('');const dst=await geoOf(t);hops=[];if(me){me.label='Քո ելքը';me.ms=0;hops.push(me)}if(dst){dst.label='Թիրախ';dst.ms=null;hops.push(dst)}
+      document.getElementById('trNote').innerHTML='ℹ️ Backend չկա միացված — ցուցադրված են <b>իրական ծայրակետերը</b> (քո ելք → թիրախ)։ Միջանկյալ hop-երի համար deploy արա <span class="mono">/trace</span> Worker-ը (Settings → backend)։';}
+    if(!hops.length){document.getElementById('trHops').innerHTML='<div class="note">Չստացվեց գեոլոկացնել (preview-ում արգելափակված է, deploy-ում կաշխատի)</div>';return}
+    document.getElementById('trN').textContent=hops.length+' hop';
+    const pts=hops.filter(h=>h.lat&&h.lon).map(h=>[h.lat,h.lon]);
+    if(pts.length>1)L.polyline(pts,{color:'#22d3ee',weight:2,opacity:0.7,dashArray:'6 6'}).addTo(layer);
+    hops.forEach((h,i)=>{if(h.lat&&h.lon){L.circleMarker([h.lat,h.lon],{radius:7,color:'#22d3ee',fillColor:i===hops.length-1?'#ff3b63':'#22d3ee',fillOpacity:0.85,weight:2}).bindPopup(`<b>#${i+1} ${h.flag} ${h.city} ${h.country}</b><br>${h.ip} · ${h.op}<br>${h.asn}`).addTo(layer)}});
+    if(pts.length)map.flyToBounds(L.latLngBounds(pts).pad(0.3),{maxZoom:6});
+    document.getElementById('trHops').innerHTML=hops.map((h,i)=>`<div class="hop"><span class="n">${i+1}</span><span class="fl">${h.flag}</span><span class="op"><b>${esc(h.op)}</b><br><span>${esc(h.city)} ${esc(h.country)} · ${h.asn} · ${h.ip}</span></span><span class="ms">${h.ms==null?'•':h.ms+'ms'}</span></div>`).join('');
+    logAudit('traceroute → '+t);
+   }
+   document.getElementById('trGo').onclick=run;
+   document.getElementById('trIn').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+   setTimeout(()=>{try{map.invalidateSize()}catch(e){}},200);run();
+  },140);
 }
 
 const OPERATORS=[
