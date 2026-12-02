@@ -1895,67 +1895,87 @@ function vMonitor(){
 /* ===================== ՀՐԱՄԱՆԱՏԱՐԱԿԱՆ ԿԵՆՏՐՈՆ (multi-panel) ===================== */
 function vCommand(){
  const el=document.getElementById('view');
- el.innerHTML=`<div class="page-head"><h1>Հրամանատարական կենտրոն</h1><span class="sub">· բոլոր մոդուլները մեկ վահանակում</span><span class="live"><span class="dot"></span>REAL-TIME</span></div>
+ el.innerHTML=`<div class="page-head"><h1>Հրամանատարական կենտրոն</h1><span class="sub">· բազմաշերտ հետախուզական վահանակ · իրական online գործիքներ</span><span class="live"><span class="dot"></span>REAL-TIME</span></div>
  <div class="cmd-strip">
    <div class="cmd-st"><b id="cs1">6</b><span>աղբյուր</span></div>
    <div class="cmd-st"><b id="cs2">—</b><span>իրադ./ր</span></div>
    <div class="cmd-st"><b id="cs3">—</b><span>մոդուլ</span></div>
-   <div class="cmd-st"><b id="cs4">128</b><span>կանոն</span></div>
-   <div class="cmd-st" style="border-right:0"><b id="cs5">—</b><span>սպառնալիք</span></div>
+   <div class="cmd-st"><b id="cs5">—</b><span>սպառնալիք</span></div>
+   <div class="cmd-st" style="border-right:0"><b id="cs6">—</b><span>UTC</span></div>
  </div>
  <div class="cmd-wrap">
-  <div class="cmd-r1">
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">01</span><span class="cmd-ttl">Սպառնալիքի ցանց</span><span class="cmd-sub" id="gStat">· nodes — · links —</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0"><canvas id="cmdGraph" style="width:100%;height:282px;display:block"></canvas></div></div>
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">02</span><span class="cmd-ttl">Տվյալ-աղբյուրներ</span><span class="cmd-sub">ծավալ</span><span class="cmd-rdy">READY</span></div><div class="cmd-bd"><div class="tmap" id="cmdTmap"></div></div></div>
-  </div>
   <div class="cmd-r2">
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">03</span><span class="cmd-ttl">Մոդուլներ · ծանրաբեռն.</span><span class="cmd-rdy">LIVE</span></div><div class="cmd-bd" id="cmdBars"></div></div>
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">04</span><span class="cmd-ttl">Կանոն + pipeline</span><span class="cmd-rdy">SIGMA</span></div><div class="cmd-bd" style="display:grid;grid-template-columns:1.15fr 1fr;gap:12px">
-     <div class="rule-box"><span style="color:#ff9f1a">title</span>: RDP brute-force<br><span style="color:#ff9f1a">logsource</span>: win/security<br><span style="color:#22d3ee">detection</span>:<br>&nbsp;&nbsp;sel: EventID <span style="color:#34d399">4625</span><br>&nbsp;&nbsp;count() <span style="color:#f472b6">&gt;</span> <span style="color:#34d399">20</span><br><span style="color:#ff3b63">condition</span>: sel | 5m<br><span style="color:#a78bfa">level</span>: high</div>
-     <div id="cmdPipe"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">01</span><span class="cmd-ttl">IP / Host intel</span><span class="cmd-sub">InternetDB · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd">
+     <div class="ip-search" style="margin:0 0 10px"><input id="ciIp" placeholder="IP (օր. 1.1.1.1)" value="1.1.1.1"><button class="btn primary" id="ciGo">Սկան</button></div><div id="ciRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">02</span><span class="cmd-ttl">DNS resolver</span><span class="cmd-sub">dns.google · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd">
+     <div class="ip-search" style="margin:0 0 10px"><input id="cdDom" placeholder="դոմեն (օր. github.com)" value="github.com"><button class="btn primary" id="cdGo">Resolve</button></div><div id="cdRes"></div></div></div>
+  </div>
+  <div class="cmd-r1">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">03</span><span class="cmd-ttl">Սպառնալիքի ցանց</span><span class="cmd-sub" id="gStat">· nodes — · links —</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0"><canvas id="cmdGraph" style="width:100%;height:262px;display:block"></canvas></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">04</span><span class="cmd-ttl">Ransomware live-feed</span><span class="cmd-sub">ransomwatch</span><span class="cmd-rdy" id="cfRdy">…</span></div><div class="cmd-bd" id="cmdFeed" style="max-height:262px;overflow-y:auto;font-size:12px"></div></div>
   </div>
   <div class="cmd-r3">
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">05</span><span class="cmd-ttl">Ծածկույթ</span><span class="cmd-rdy">READY</span></div><div class="cmd-bd" style="display:flex;justify-content:center;align-items:center"><svg id="cmdDonut" viewBox="0 0 200 200" style="width:100%;max-width:220px;height:196px"></svg></div></div>
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">06</span><span class="cmd-ttl">Feed-ներ · sync</span><span class="cmd-rdy">LIVE</span></div><div class="cmd-bd cmd-feed" id="cmdFeeds"></div></div>
-   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">07</span><span class="cmd-ttl">Կանոնի խմբագիր</span><span class="cmd-rdy">YAML</span></div><div class="cmd-bd rule-box" id="cmdRule" style="line-height:2.1"></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">05</span><span class="cmd-ttl">Global ping</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" id="cmdPing"></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">06</span><span class="cmd-ttl">Ծածկույթ</span><span class="cmd-rdy">READY</span></div><div class="cmd-bd" style="display:flex;justify-content:center;align-items:center"><svg id="cmdDonut" viewBox="0 0 200 200" style="width:100%;max-width:200px;height:188px"></svg></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">07</span><span class="cmd-ttl">Situational · ժամ</span><span class="cmd-rdy">UTC</span></div><div class="cmd-bd" id="cmdClocks"></div></div>
   </div>
+  <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">08</span><span class="cmd-ttl">Արագ հետախուզություն</span><span class="cmd-sub">մեկ հարցում → բոլոր մոդուլները</span></div><div class="cmd-bd">
+    <div class="ip-search" style="margin:0 0 10px;max-width:560px"><input id="cqQ" placeholder="IP / դոմեն / username / CVE / email"><button class="btn primary" id="cqGo">Ուղղորդել</button></div>
+    <div class="hrow" id="cqLinks" style="flex-wrap:wrap;gap:7px"></div></div></div>
  </div>`;
  document.getElementById('cs3').textContent=Object.keys(VIEWS).length;
- /* --- 02 treemap --- */
- const srcs=[['ADS-B',6100,'#22d3ee'],['OTX',1200,'#f472b6'],['Shodan',1500,'#38bdf8'],['CVE',900,'#ff9f1a'],['SAT',490,'#a78bfa'],['RIPE',700,'#60a5fa'],['News',160,'#ffd23f'],['AIS',110,'#34d399']];
- const tot=srcs.reduce((s,x)=>s+x[1],0);
- document.getElementById('cmdTmap').innerHTML=srcs.map((x,i)=>`<div class="tbox" style="flex:${x[1]} 1 ${Math.max(62,x[1]/tot*260).toFixed(0)}px;height:${i<2?98:i<4?74:58}px;background:${x[2]}1f;border:1px solid ${x[2]}66;color:${x[2]}"><b>${x[0]}</b><span>${fmt(x[1])}</span></div>`).join('');
- /* --- 04 pipeline --- */
- const PIPE=[['Ingest',1],['Normalize',1],['Correlate',1],['Enrich',1],['Alert',1],['Respond',0]];
- document.getElementById('cmdPipe').innerHTML=PIPE.map(([n,d])=>`<div class="chk-row"><span class="chk-box ${d?'on':''}">${d?'✓':'⟳'}</span>${n}</div>`).join('');
- /* --- 05 donut --- */
+ /* --- 01 IP intel --- */
+ async function ciRun(){const q=document.getElementById('ciIp').value.trim();if(!q)return;const box=document.getElementById('ciRes');box.innerHTML='<div class="spin"></div>';
+   try{const L=await api('/ip',{ip:q});const risk=L.risk||0;const rc=risk>=70?'#ff3b63':risk>=40?'#ff9f1a':'#34d399';
+     box.innerHTML=`<div class="ip-row"><span class="l">${L.flag||'🌐'} ${esc(L.country||'—')}</span><span class="v">${esc(L.asn||'—')} ${L.isp?'· '+esc(L.isp):''}</span></div><div class="ip-row"><span class="l">Ռիսկ</span><span class="v" style="color:${rc}">${risk}/100</span></div><div class="ip-row"><span class="l">Պորտ (${(L.ports||[]).length})</span><span class="v" style="text-align:right">${(L.ports||[]).slice(0,16).map(p=>`<span class="pill gray" style="margin:1px">${p}</span>`).join(' ')||'—'}</span></div>${(L.vulns||[]).length?`<div class="ip-row"><span class="l">CVE (${L.vulns.length})</span><span class="v" style="text-align:right">${L.vulns.slice(0,10).map(v=>`<span class="pill kev" style="margin:1px">${v}</span>`).join(' ')}</span></div>`:''}`;
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց (preview-ում արգելափակված)</div>'}}
+ document.getElementById('ciGo').onclick=ciRun;document.getElementById('ciIp').addEventListener('keydown',e=>{if(e.key==='Enter')ciRun()});
+ /* --- 02 DNS --- */
+ async function cdRun(){const d=document.getElementById('cdDom').value.trim();if(!d)return;const box=document.getElementById('cdRes');box.innerHTML='<div class="spin"></div>';
+   const types=['A','AAAA','MX','NS','TXT'];try{const rs=await Promise.all(types.map(t=>fetch('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type='+t).then(r=>r.json()).catch(()=>({}))));
+     let html='';rs.forEach((j,i)=>{const ans=(j.Answer||[]).map(a=>a.data).slice(0,4);if(ans.length)html+=`<div class="ip-row"><span class="l">${types[i]}</span><span class="v mono" style="text-align:right;word-break:break-all">${ans.map(esc).join('<br>')}</span></div>`});
+     box.innerHTML=html||'<div class="note">Գրառումներ չկան</div>';logAudit('DNS → '+d);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('cdGo').onclick=cdRun;document.getElementById('cdDom').addEventListener('keydown',e=>{if(e.key==='Enter')cdRun()});
+ /* --- 03 graph (canvas) --- */
+ const cv=document.getElementById('cmdGraph');let W=cv.width=cv.offsetWidth||640,H=cv.height=262;const ctx=cv.getContext('2d');
+ const clusters=[[0.28,0.34,'#38bdf8'],[0.62,0.6,'#ff9f1a'],[0.36,0.72,'#f472b6'],[0.72,0.3,'#a78bfa']];
+ const nodes=[];clusters.forEach((cl,ci)=>{for(let i=0;i<16;i++)nodes.push({cx:cl[0],cy:cl[1],c:cl[2],ox:(Math.random()-.5)*0.2,oy:(Math.random()-.5)*0.2,ph:Math.random()*6.28,r:Math.random()*2+1.4,ci})});
+ const links=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){if(nodes[i].ci===nodes[j].ci){if(Math.random()<0.14)links.push([i,j])}else if(Math.random()<0.004)links.push([i,j])}
+ const P=(n,t)=>{const a=n.ph+t*0.0004;return {x:(n.cx+n.ox+Math.cos(a)*0.012)*W,y:(n.cy+n.oy+Math.sin(a)*0.012)*H}};
+ function draw(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==W)W=cv.width=cv.offsetWidth;const t=Date.now();ctx.clearRect(0,0,W,H);ctx.lineWidth=0.5;links.forEach(([a,b])=>{const pa=P(nodes[a],t),pb=P(nodes[b],t);ctx.strokeStyle=nodes[a].c+'30';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke()});nodes.forEach(n=>{const p=P(n,t);ctx.fillStyle=n.c;ctx.beginPath();ctx.arc(p.x,p.y,n.r,0,6.3);ctx.fill()})}
+ viewTimers.push(setInterval(draw,55));draw();
+ /* --- 04 ransomware feed --- */
+ (async()=>{try{const r=await fetch('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/posts.json');const j=await r.json();const recent=j.sort((a,b)=>(b.discovered||'').localeCompare(a.discovered||'')).slice(0,20);
+   document.getElementById('cfRdy').textContent=j.length+' total';
+   document.getElementById('cmdFeed').innerHTML=recent.map(p=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((p.post_title||'—').slice(0,40))}</span><span class="pill" style="background:rgba(167,139,250,.14);color:#a78bfa;border-color:rgba(167,139,250,.3);flex:0 0 auto">${esc(p.group_name)}</span></div>`).join('');
+ }catch(e){document.getElementById('cmdFeed').innerHTML='<div class="note">Feed deploy-ում (github.io) կբեռնվի</div>';document.getElementById('cfRdy').textContent='—'}})();
+ /* --- 05 global ping --- */
+ const phosts=[['cloudflare','https://cloudflare.com'],['google','https://www.google.com'],['github','https://github.com'],['wikipedia','https://www.wikipedia.org']].map(([n,u])=>({n,u,last:null,hist:[]}));
+ function renderPing(){document.getElementById('cmdPing').innerHTML=phosts.map(h=>{const up=h.last!=null;return `<div class="hbar-row"><span class="hbar-l">${h.n}</span><div class="hbar-t"><div class="hbar-f" style="width:${up?Math.min(100,h.last/8):0}%;background:${up?(h.last>400?'#ff9f1a':'#34d399'):'#ff3b63'}"></div></div><span class="hbar-v">${up?h.last+'ms':'✕'}</span></div>`}).join('')}
+ async function pingAll(){await Promise.all(phosts.map(async h=>{const t0=performance.now();try{await fetch(h.u,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(3000)});h.last=Math.round(performance.now()-t0)}catch(e){h.last=null}}));renderPing()}
+ renderPing();pingAll();viewTimers.push(setInterval(pingAll,3000));
+ /* --- 06 donut --- */
  const cats=[['SIEM',8,'#22d3ee'],['OSINT',7,'#34d399'],['Vuln',6,'#ff9f1a'],['Threat',6,'#a78bfa'],['Geo',5,'#38bdf8'],['Net',5,'#60a5fa'],['WiFi',4,'#f472b6'],['Dark',4,'#ff3b63']];
  const ct=cats.reduce((s,c)=>s+c[1],0),R=70,CIRC=2*Math.PI*R;let off=0,ds='';
  cats.forEach(c=>{const len=c[1]/ct*CIRC;ds+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${c[2]}" stroke-width="20" stroke-dasharray="${len.toFixed(1)} ${(CIRC-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"/>`;off+=len});
- ds+=`<text x="100" y="95" text-anchor="middle" fill="#eaf6ff" font-size="32" font-weight="700" font-family="JetBrains Mono,monospace">${ct}</text><text x="100" y="117" text-anchor="middle" fill="#7fa6d6" font-size="11">գործիք · ${cats.length} տիրույթ</text>`;
+ ds+=`<text x="100" y="95" text-anchor="middle" fill="#eaf6ff" font-size="30" font-weight="700" font-family="JetBrains Mono,monospace">${ct}</text><text x="100" y="116" text-anchor="middle" fill="#7fa6d6" font-size="10">գործիք</text>`;
  document.getElementById('cmdDonut').innerHTML=ds;
- /* --- 07 rule editor --- */
- document.getElementById('cmdRule').innerHTML=[['match','#22d3ee','src.country ∈ watchlist'],['when','#ffd23f','ports ⊇ [3389, 445]'],['score','#a78bfa','risk ≥ 70'],['then','#ff3b63','block + alert SOC'],['notify','#34d399','telegram · email'],['log','#38bdf8','audit + SIEM']].map(([t,c,v])=>`<div><span class="rtag" style="background:${c}22;color:${c}">${t}</span>${v}</div>`).join('');
- /* --- 01 graph (canvas) --- */
- const cv=document.getElementById('cmdGraph');let W=cv.width=cv.offsetWidth||640,H=cv.height=282;const ctx=cv.getContext('2d');
- const clusters=[[0.28,0.34,'#38bdf8'],[0.62,0.6,'#ff9f1a'],[0.36,0.72,'#f472b6'],[0.72,0.3,'#a78bfa']];
- const nodes=[];clusters.forEach((cl,ci)=>{for(let i=0;i<17;i++)nodes.push({cx:cl[0],cy:cl[1],c:cl[2],ox:(Math.random()-.5)*0.2,oy:(Math.random()-.5)*0.2,ph:Math.random()*6.28,r:Math.random()*2+1.4,ci})});
- const links=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){if(nodes[i].ci===nodes[j].ci){if(Math.random()<0.13)links.push([i,j])}else if(Math.random()<0.004)links.push([i,j])}
- const P=(n,t)=>{const a=n.ph+t*0.0004;return {x:(n.cx+n.ox+Math.cos(a)*0.012)*W,y:(n.cy+n.oy+Math.sin(a)*0.012)*H}};
- function draw(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==W){W=cv.width=cv.offsetWidth}const t=Date.now();ctx.clearRect(0,0,W,H);ctx.lineWidth=0.5;links.forEach(([a,b])=>{const pa=P(nodes[a],t),pb=P(nodes[b],t);ctx.strokeStyle=nodes[a].c+'30';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke()});nodes.forEach(n=>{const p=P(n,t);ctx.fillStyle=n.c;ctx.beginPath();ctx.arc(p.x,p.y,n.r,0,6.3);ctx.fill();ctx.strokeStyle=n.c+'55';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,n.r+3,0,6.3);ctx.stroke()})}
- viewTimers.push(setInterval(draw,55));draw();
- /* --- 03 bars + live tick --- */
- const bars=[['SIEM',86,'#22d3ee'],['OSINT',62,'#34d399'],['Threat-intel',71,'#a78bfa'],['Vuln',48,'#ff9f1a'],['Geo',39,'#38bdf8'],['Network',77,'#60a5fa'],['AI-core',83,'#f472b6']];
- const feeds=[['AlienVault OTX',0],['abuse.ch',0],['crt.sh',0],['InternetDB',0],['RIPEstat',0],['GreyNoise',0]];
- feeds.forEach(f=>f[1]=rnd(40,96));
- function renderBars(){document.getElementById('cmdBars').innerHTML=bars.map(b=>`<div class="hbar-row"><span class="hbar-l">${b[0]}</span><div class="hbar-t"><div class="hbar-f" style="width:${b[1]}%;background:${b[2]}"></div></div><span class="hbar-v">${b[1]}%</span></div>`).join('')}
- function renderFeeds(){document.getElementById('cmdFeeds').innerHTML=feeds.map(f=>`<div class="fr"><span class="fn">${f[0]}</span><div class="fp"><div class="fpf" style="width:${f[1]}%"></div></div><span style="width:40px;text-align:right;color:${f[1]>=100?'#34d399':'#9fbce0'}">${f[1]>=100?'✓':f[1]+'%'}</span></div>`).join('')}
- renderBars();renderFeeds();
- function tick(){document.getElementById('cs2').textContent=fmt(rnd(900,2400));document.getElementById('cs5').textContent=fmt((S.active||0)+rnd(3,18));
-   document.getElementById('gStat').textContent='· nodes 1,118 · links 1,676 · signals '+rnd(40,70);
-   bars.forEach(b=>{b[1]=Math.max(20,Math.min(98,b[1]+rnd(-6,6)))});renderBars();
-   feeds.forEach(f=>{f[1]=f[1]>=100?rnd(30,60):Math.min(100,f[1]+rnd(2,14))});renderFeeds();}
+ /* --- 07 clocks --- */
+ const zones=[['🇦🇲 Երևան','Asia/Yerevan'],['🇬🇧 Լոնդոն','Europe/London'],['🇺🇸 Նյու Յորք','America/New_York'],['🇷🇺 Մոսկվա','Europe/Moscow'],['🇯🇵 Տոկիո','Asia/Tokyo'],['🇦🇪 Դուբայ','Asia/Dubai']];
+ function renderClocks(){const now=new Date();document.getElementById('cmdClocks').innerHTML=zones.map(([n,tz])=>{let t='—';try{t=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now)}catch(e){}return `<div class="hrow" style="justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)"><span>${n}</span><b class="mono" style="color:var(--cyan)">${t}</b></div>`}).join('');const u=document.getElementById('cs6');if(u)u.textContent=now.toISOString().slice(11,19)}
+ renderClocks();viewTimers.push(setInterval(renderClocks,1000));
+ /* --- 08 quick recon --- */
+ function cqRun(){const q=document.getElementById('cqQ').value.trim();if(!q){toast('Մուտքագրիր հարցում');return}const t=detectType(q);
+   const map={ip:[['IP intel','ipintel'],['Traceroute','trace'],['Գրաֆ','graph']],domain:[['DNS/domain','search'],['Subdomain գրաֆ','graph'],['Traceroute','trace']],username:[['Սոց. հետախուզ.','social'],['Գրաֆ','graph'],['AI որոնում','search']],email:[['Արտահոսք','dark'],['OSINT','osint']],cve:[['Խոցելիություն','vuln'],['AI որոնում','search']],hash:[['File intel','search']]};
+   const acts=map[t]||[['AI որոնում','search']];
+   document.getElementById('cqLinks').innerHTML=`<span class="mini" style="align-self:center;color:var(--muted)">«${esc(q)}» (${t}) →</span>`+acts.map(([n,v])=>`<button class="btn" data-qv="${v}">${n} →</button>`).join('');
+   document.querySelectorAll('[data-qv]').forEach(b=>b.onclick=()=>{if(b.dataset.qv==='ipintel'){document.getElementById('ciIp').value=q;ciRun()}else{window._cmdQ=q;go(b.dataset.qv)}});logAudit('quick recon ['+t+'] → '+q)}
+ document.getElementById('cqGo').onclick=cqRun;document.getElementById('cqQ').addEventListener('keydown',e=>{if(e.key==='Enter')cqRun()});
+ /* live strip */
+ function tick(){document.getElementById('cs2').textContent=fmt(rnd(900,2400));document.getElementById('cs5').textContent=fmt((S.active||0)+rnd(3,18))}
  tick();viewTimers.push(setInterval(tick,1600));
+ ciRun();cdRun();
 }
 
 /* ===================== ԿԱՊԵՐԻ ԳՐԱՖ (influence/connection) ===================== */
