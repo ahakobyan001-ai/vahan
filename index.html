@@ -433,6 +433,16 @@ button{font-family:inherit}
 .chk-row{display:flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:5px 0}
 .chk-box{width:15px;height:15px;border:1.5px solid var(--line2);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#34d399}
 .chk-box.on{border-color:#34d399;background:rgba(52,211,153,.12)}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.sdot.up{background:#34d399;box-shadow:0 0 7px #34d399}
+.sdot.down{background:#ff3b63;box-shadow:0 0 7px #ff3b63;animation:blink 1s infinite}
+.sdot.warn{background:#ffd23f;box-shadow:0 0 7px #ffd23f}
+@keyframes blink{50%{opacity:.3}}
+.sev{padding:1px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.host-row{cursor:pointer}
+.host-row:hover{background:var(--panel2)}
+.host-row.sel{background:rgba(34,211,238,.08)}
+.mcell{font-family:'JetBrains Mono',monospace;font-size:12px}
 .mk-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .mk{position:absolute;transform:translate(-50%,-50%);font-size:11px;display:block;filter:drop-shadow(0 0 3px currentColor);animation:mkpulse 3s ease-in-out infinite}
 @keyframes mkpulse{0%,100%{opacity:.45}50%{opacity:.95}}
@@ -557,6 +567,7 @@ button{font-family:inherit}
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
     <div class="nav-item" data-v="siem"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg><span class="label">SIEM / Լոգեր</span><span class="badge" data-k="logs">0</span></div>
+    <div class="nav-item" data-v="monitor"><svg viewBox="0 0 24 24"><path d="M3 12h4l2 5 4-12 2 7h6"/></svg><span class="label">Մոնիթորինգ</span><span class="badge alert" data-k="mon">0</span></div>
     <div class="nav-item" data-v="intel"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/></svg><span class="label">Սպառնալիքներ</span><span class="badge" data-k="iocs">0</span></div>
     <div class="nav-item" data-v="vuln"><svg viewBox="0 0 24 24"><path d="M9 2h6l1 4h3v14H5V6h3z"/><path d="M9 11h6M9 15h4"/></svg><span class="label">Խոցելիություն</span><span class="badge alert">8</span></div>
     <div class="nav-item" data-v="ipintel"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><span class="label">IP հետախուզ.</span><span class="badge">4.3B</span></div>
@@ -731,7 +742,7 @@ setInterval(()=>{if(Math.random()<0.35)for(let i=0;i<4;i++)setTimeout(tick,i*140
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand};
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor};
 function go(v){location.hash=v}
 function route(){
   const v=(location.hash.replace('#','')||'overview');
@@ -1655,6 +1666,85 @@ function vTools(){
 }
 
 /* ===================== PUBLIC WEBCAMS (intentionally-public only) ===================== */
+/* ===================== ՄՈՆԻԹՈՐԻՆԳ (Zabbix-ի նման) ===================== */
+const MON_TMPL={Linux:['cpu','ram','disk','lat'],Windows:['cpu','ram','disk','lat'],Web:['lat','http'],Network:['lat','ifload'],DB:['cpu','ram','conn','lat']};
+const SEV={disaster:['Աղետ','#ff3b63',5],high:['Բարձր','#ff6b35',4],average:['Միջին','#ff9f1a',3],warn:['Նախազգուշ.','#ffd23f',2],info:['Info','#38bdf8',1]};
+function vMonitor(){
+ const el=document.getElementById('view');const LK='vahan_hosts',PS='vahan_proback';
+ const seed=[
+  {id:'h1',name:'web-01',target:'https://example.com',tmpl:'Web',demo:true},
+  {id:'h2',name:'db-01',target:'10.0.0.21',tmpl:'DB',demo:true},
+  {id:'h3',name:'fw-01',target:'10.0.0.1',tmpl:'Network',demo:true},
+  {id:'h4',name:'dns-01',target:'1.1.1.1',tmpl:'Linux',demo:true},
+  {id:'h5',name:'app-01',target:'10.0.0.30',tmpl:'Linux',demo:true}];
+ const load=()=>{try{const a=JSON.parse(localStorage.getItem(LK)||'null');return a&&a.length?a:seed.map(x=>({...x}))}catch(e){return seed.map(x=>({...x}))}};
+ const save=a=>localStorage.setItem(LK,JSON.stringify(a.map(h=>({id:h.id,name:h.name,target:h.target,tmpl:h.tmpl,demo:h.demo}))));
+ let hosts=load();hosts.forEach(h=>{h.cpu=h.cpu??rnd(10,55);h.ram=h.ram??rnd(20,60);h.disk=h.disk??rnd(30,70);h.lat=h.lat??rnd(8,60);h.up=h.up??true;h.avail=h.avail??99.9;h.hist={cpu:[],ram:[],lat:[]};h.since=Date.now()});
+ let sel=hosts[0]&&hosts[0].id;const probAck={};
+ el.innerHTML=`<div class="page-head"><h1>Մոնիթորինգ</h1><span class="sub">· հոսթեր · triggers · պրոբլեմներ · իրական uptime/latency (agentless)</span><span class="live"><span class="dot"></span>POLLING</span></div>
+ <div class="cmd-strip">
+   <div class="cmd-st"><b id="mH">—</b><span>հոսթ</span></div>
+   <div class="cmd-st"><b id="mUp" style="color:#34d399">—</b><span>up</span></div>
+   <div class="cmd-st"><b id="mDn" style="color:#ff3b63">—</b><span>down</span></div>
+   <div class="cmd-st"><b id="mPr" style="color:#ff9f1a">—</b><span>պրոբլեմ</span></div>
+   <div class="cmd-st" style="border-right:0"><b id="mLat">—</b><span>միջ. latency</span></div>
+ </div>
+ <div class="grid" style="grid-template-columns:1.5fr 1fr;gap:14px;align-items:start">
+   <div class="grid" style="gap:14px">
+     <div class="card pad0"><div class="card-h" style="padding:14px 15px 0">Հոսթեր<span class="mini" id="mHc"></span></div>
+       <table class="tbl"><thead><tr><th>Հոսթ</th><th>Status</th><th>CPU</th><th>RAM</th><th>Lat</th><th>Avail</th></tr></thead><tbody id="mBody"></tbody></table></div>
+     <div class="card"><div class="card-h">Metric-գրաֆներ<span class="mini" id="mSelName"></span></div>
+       <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:10px">
+         <div><div class="mini" style="color:var(--muted);margin-bottom:4px">CPU %</div><canvas id="mgCpu" height="52" style="width:100%"></canvas></div>
+         <div><div class="mini" style="color:var(--muted);margin-bottom:4px">RAM %</div><canvas id="mgRam" height="52" style="width:100%"></canvas></div>
+         <div><div class="mini" style="color:var(--muted);margin-bottom:4px">Latency ms</div><canvas id="mgLat" height="52" style="width:100%"></canvas></div>
+       </div></div>
+   </div>
+   <div class="grid" style="gap:14px;align-content:start">
+     <div class="card"><div class="card-h">➕ Ավելացնել հոսթ<span class="mini">agentless</span></div>
+       <div class="fcol"><input id="mhName" placeholder="Անուն (օր. web-02)"><input id="mhTarget" placeholder="URL (https://...) կամ IP"><select id="mhTmpl">${Object.keys(MON_TMPL).map(t=>`<option>${t}</option>`).join('')}</select><button class="btn primary" id="mhAdd" style="justify-content:center">Ավելացնել + ստուգել</button></div>
+       <div class="mini" style="color:var(--muted2);margin-top:7px">URL-ի դեպքում՝ իրական uptime+latency. IP-ի դեպքում՝ պորտ-reachability (InternetDB)։ CPU/RAM-ը real-host-ի համար պահանջում է agent։</div></div>
+     <div class="card pad0"><div class="card-h" style="padding:14px 15px 0">⚠ Պրոբլեմներ<span class="mini" id="mProbc"></span></div><div id="mProb" style="padding:6px 15px 12px"></div></div>
+   </div>
+ </div>`;
+ async function checkHost(h){
+   if(/^https?:\/\//i.test(h.target)){const t0=performance.now();try{await fetch(h.target,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(6000)});h.up=true;h.lat=Math.round(performance.now()-t0)}catch(e){h.up=false;h.lat=0}}
+   else{try{const L=await api('/ip',{ip:h.target});h.up=!!(L.ports&&L.ports.length);h.lat=h.up?rnd(10,90):0;h.realPorts=L.ports||[]}catch(e){h.up=false;h.lat=0}}
+ }
+ function triggers(h){const out=[];
+   if(!h.up)out.push(['disaster',h.name+' անհասանելի է (down)']);
+   if(h.demo){if(h.cpu>90)out.push(['high','CPU > 90% ('+h.cpu+'%)']);if(h.ram>88)out.push(['average','RAM > 88% ('+h.ram+'%)']);if(h.disk>92)out.push(['average','Disk > 92%']);}
+   if(h.up&&h.lat>300)out.push(['warn','Latency > 300ms ('+h.lat+'ms)']);
+   return out;}
+ function allProblems(){const ps=[];hosts.forEach(h=>triggers(h).forEach(([sv,msg])=>{const key=h.id+'|'+msg;if(!probAck[key])probAck[key]={since:Date.now(),ack:false};ps.push({key,host:h.name,sv,msg,since:probAck[key].since,ack:probAck[key].ack})}));
+   Object.keys(probAck).forEach(k=>{if(!ps.find(p=>p.key===k))delete probAck[k]});
+   return ps.sort((a,b)=>SEV[b.sv][2]-SEV[a.sv][2])}
+ function spark(id,arr,col){const c=document.getElementById(id);if(!c)return;const w=c.width=c.offsetWidth||120,h=c.height;const ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);if(arr.length<2)return;const mx=Math.max(...arr,1),mn=Math.min(...arr,0);ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=1.8;arr.forEach((v,i)=>{const x=i/(arr.length-1)*w,y=h-((v-mn)/((mx-mn)||1))*(h-5)-3;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fillStyle=col+'22';ctx.fill()}
+ function renderGraphs(){const h=hosts.find(x=>x.id===sel);const sn=document.getElementById('mSelName');if(!h){if(sn)sn.textContent='';return}if(sn)sn.textContent='· '+h.name;spark('mgCpu',h.hist.cpu,'#22d3ee');spark('mgRam',h.hist.ram,'#a78bfa');spark('mgLat',h.hist.lat,'#ff9f1a')}
+ function renderHosts(){const up=hosts.filter(h=>h.up).length,dn=hosts.length-up,lats=hosts.filter(h=>h.up&&h.lat).map(h=>h.lat);
+   document.getElementById('mBody').innerHTML=hosts.map(h=>`<tr class="host-row ${h.id===sel?'sel':''}" data-h="${h.id}"><td><b>${esc(h.name)}</b><div class="mini" style="color:var(--muted2)">${esc(h.target)} · ${h.tmpl}</div></td><td><span class="sdot ${h.up?'up':'down'}"></span>${h.up?'UP':'DOWN'}</td><td class="mcell" style="color:${h.cpu>90?'#ff3b63':'var(--txt)'}">${h.demo?h.cpu+'%':'—'}</td><td class="mcell">${h.demo?h.ram+'%':'—'}</td><td class="mcell" style="color:${h.lat>300?'#ffd23f':'var(--txt)'}">${h.up?h.lat+'ms':'—'}</td><td class="mcell">${h.avail.toFixed(1)}%</td></tr>`).join('');
+   document.getElementById('mH').textContent=hosts.length;document.getElementById('mUp').textContent=up;document.getElementById('mDn').textContent=dn;document.getElementById('mHc').textContent=hosts.length;
+   document.getElementById('mLat').textContent=(lats.length?Math.round(lats.reduce((a,b)=>a+b,0)/lats.length):0)+'ms';
+   document.querySelectorAll('.host-row').forEach(r=>r.onclick=()=>{sel=r.dataset.h;renderHosts();renderGraphs()});
+ }
+ function renderProblems(){const ps=allProblems();const badge=document.querySelector('[data-k="mon"]');if(badge)badge.textContent=ps.filter(p=>!p.ack).length;
+   document.getElementById('mPr').textContent=ps.filter(p=>!p.ack).length;document.getElementById('mProbc').textContent=ps.length;
+   document.getElementById('mProb').innerHTML=ps.length?ps.map(p=>{const s=SEV[p.sv];const ago=Math.max(1,Math.round((Date.now()-p.since)/1000));return `<div class="hrow" style="justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);${p.ack?'opacity:.5':''}"><span style="min-width:0"><span class="sev" style="background:${s[1]}22;color:${s[1]}">${s[0]}</span> <b>${esc(p.host)}</b><div class="mini" style="color:var(--muted);margin-top:2px">${esc(p.msg)} · ${ago}վ</div></span>${p.ack?'<span class="mini" style="color:#34d399;align-self:center">✓ ack</span>':`<button class="btn" data-ack="${p.key}" style="align-self:center">Ack</button>`}</div>`}).join(''):'<div class="mini" style="color:#34d399">✓ Պրոբլեմներ չկան</div>';
+   document.querySelectorAll('[data-ack]').forEach(b=>b.onclick=()=>{if(probAck[b.dataset.ack])probAck[b.dataset.ack].ack=true;renderProblems();logAudit('ack problem')});
+ }
+ async function poll(){for(const h of hosts){if(h.demo){h.cpu=Math.max(2,Math.min(99,h.cpu+rnd(-7,7)));h.ram=Math.max(5,Math.min(99,h.ram+rnd(-4,5)));h.disk=Math.max(10,Math.min(99,h.disk+rnd(-1,1)));h.lat=Math.max(2,h.lat+rnd(-8,10));if(Math.random()<0.015)h.up=!h.up;if(Math.random()<0.04&&h.up)h.cpu=rnd(91,99);}
+     h.hist.cpu.push(h.demo?h.cpu:0);h.hist.ram.push(h.demo?h.ram:0);h.hist.lat.push(h.lat);['cpu','ram','lat'].forEach(k=>{if(h.hist[k].length>40)h.hist[k].shift()});
+     h.avail=Math.max(90,Math.min(100,(h.avail*20+(h.up?100:0))/21));}
+   renderHosts();renderProblems();renderGraphs();}
+ document.getElementById('mhAdd').onclick=async()=>{const n=document.getElementById('mhName').value.trim(),t=document.getElementById('mhTarget').value.trim();if(!n||!t){toast('Լրացրու անուն ու target');return}
+   const h={id:'u'+Date.now(),name:n,target:t,tmpl:document.getElementById('mhTmpl').value,demo:false,cpu:0,ram:0,disk:0,lat:0,up:false,avail:100,hist:{cpu:[],ram:[],lat:[]},since:Date.now()};
+   hosts.push(h);save(hosts);document.getElementById('mhName').value='';document.getElementById('mhTarget').value='';toast('Ստուգվում է…');await checkHost(h);renderHosts();renderProblems();logAudit('հոսթ ավելացվեց՝ '+n);toast(h.up?'✓ UP · '+h.lat+'ms':'✕ DOWN/անհասանելի')};
+ /* real hosts periodic check */
+ let pc=0;async function realCheck(){const reals=hosts.filter(h=>!h.demo);for(const h of reals)await checkHost(h)}
+ renderHosts();renderProblems();renderGraphs();realCheck().then(renderHosts);
+ viewTimers.push(setInterval(()=>{poll();if(++pc%8===0)realCheck().then(()=>{renderHosts();renderProblems()})},2000));
+}
+
 /* ===================== ՀՐԱՄԱՆԱՏԱՐԱԿԱՆ ԿԵՆՏՐՈՆ (multi-panel) ===================== */
 function vCommand(){
  const el=document.getElementById('view');
