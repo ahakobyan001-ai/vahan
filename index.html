@@ -406,6 +406,7 @@ button{font-family:inherit}
 .cmd-r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cmd-r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media(max-width:900px){.cmd-r1,.cmd-r2,.cmd-r3{grid-template-columns:1fr}}
+@media(max-width:600px){.sm-leg{position:static;margin:8px;background:transparent;padding:0}}
 .cmd-panel{background:#070e1b;border:1px solid var(--line2);border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .cmd-hd{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
 .cmd-no{background:#13324f;color:#8fd4ff;padding:1px 6px;border-radius:3px;font-weight:700}
@@ -475,6 +476,34 @@ button{font-family:inherit}
 .gs-item .ty{margin-left:auto;font-size:10px;color:var(--muted2)}
 .spin{width:34px;height:34px;border:3px solid var(--line2);border-top-color:var(--cyan);border-radius:50%;display:inline-block;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* SOC MAP + TOKEN MAP */
+.sm-cloud{position:relative;padding:0}
+.sm-cloud canvas{width:100%;display:block}
+.sm-leg{position:absolute;left:10px;top:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#9fbce0;z-index:1;background:rgba(7,14,27,.7);padding:6px 8px;border-radius:6px}
+.sm-leg div{display:flex;align-items:center;gap:6px;margin:2px 0}.sm-leg i{width:7px;height:7px;border-radius:50%;display:inline-block}.sm-leg b{margin-left:auto;padding-left:10px;color:var(--orange);font-weight:600}
+.sm-foot{padding:6px 11px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
+.sm-mini{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.55}.sm-mini b{color:var(--orange)}
+.sm-feed{border-left:3px solid var(--line2);background:#0b1526;padding:7px 10px;margin-bottom:6px;border-radius:0 6px 6px 0;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:.15s}
+.sm-feed:hover{background:#0f1d33}.sm-feed b{display:block;font-size:11.5px;color:#cfe0f2}.sm-feed span{display:block;font-size:9.5px;color:var(--muted2)}
+.sm-feed i{font-style:normal;font-size:9.5px;color:var(--muted)}.sm-feed.ok{border-left-color:var(--orange)}.sm-feed.ok i{color:var(--green)}
+.sm-feed.load{border-left-color:var(--cyan)}.sm-feed.load i{color:var(--cyan)}.sm-feed.err{border-left-color:var(--red)}.sm-feed.err i{color:var(--red)}
+.sm-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}.sm-tabs span{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border:1px solid var(--line2);border-radius:4px;color:var(--muted);cursor:pointer}
+.sm-tabs span.on{background:var(--orange);border-color:var(--orange);color:#041018;font-weight:700}
+.sm-tri div{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:11.5px}
+.sm-tri .ck{width:14px;height:14px;border:1px solid var(--line2);border-radius:3px;display:grid;place-items:center;font-size:9px;color:#041018}
+.sm-tri .ok .ck{background:var(--cyan);border-color:var(--cyan)}.sm-tri b{font-weight:600;color:#cfe0f2}.sm-tri .mono{color:var(--orange)}.sm-tri em{grid-column:2/4;font-style:normal;font-size:9.5px;color:var(--muted2)}
+.sm-res{border:1px solid var(--orange);border-radius:6px;padding:10px;margin-top:10px;font-size:11.5px}
+.sm-ways{display:flex;gap:5px;margin-bottom:6px}.sm-ways span{flex:1;text-align:center;padding:7px 0;border-radius:4px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:#041018;cursor:pointer;opacity:.55}
+.sm-ways span.on{opacity:1;outline:2px solid #e8eef9;outline-offset:1px}
+.sm-way{border:1px solid var(--line2);border-radius:6px;padding:8px;margin:6px 0}.sm-way div{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:11.5px}
+.sm-way i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#041018;padding:2px 0;width:44px;text-align:center;border-radius:3px;flex:0 0 auto}
+.sm-way div:nth-child(2) i{color:#e8eef9}
+.tk-in{background:#0b1526;border:1px solid var(--line2);color:var(--txt);border-radius:7px;padding:7px 9px;font-size:12px;font-family:inherit}
+textarea.tk-in{width:100%;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.tk-num{width:64px;background:transparent;border:1px solid transparent;color:var(--cyan);text-align:right;font-size:11px;padding:2px 4px;border-radius:4px}.tk-num:focus{border-color:var(--line2);outline:0}
+.tk-cmp div{display:flex;justify-content:space-between;font-size:10.5px;padding:3px 0;color:#9fbce0}.tk-cmp em{font-style:normal;color:var(--green)}
+.tk-cmp .cut{border-left:3px solid var(--red);padding-left:6px;margin-top:4px;color:var(--muted)}.tk-cmp .cut em{color:var(--orange)}
+@media(max-width:900px){.cmd-r1,.cmd-r2,.cmd-r3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -574,6 +603,7 @@ button{font-family:inherit}
     <div class="nav-section">Վահանակ</div>
     <div class="nav-item" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="label">Գլխավոր</span></div>
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
+    <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg><span class="label">Հարձակ. քարտեզ</span><span class="badge alert" data-k="active">0</span></div>
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
@@ -586,6 +616,7 @@ button{font-family:inherit}
     <div class="nav-section">Ինտելեկտ</div>
     <div class="nav-item" data-v="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><span class="label">AI վերլուծիչ</span><span class="badge p">лок</span></div>
     <div class="nav-item" data-v="aicore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="label">AI կենտրոն</span><span class="badge p">live</span></div>
+    <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
     <div class="nav-section">Հետախուզ. գործիքներ</div>
     <div class="nav-item" data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/></svg><span class="label">AI որոնում</span><span class="badge p">★</span></div>
@@ -605,7 +636,7 @@ button{font-family:inherit}
     <div class="nav-item" data-v="connectors"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v6M12 22v-6M2 12h6M22 12h-6"/></svg><span class="label">Աղբյուրներ</span><span class="badge" id="connBadge">դեմո</span></div>
     <div class="nav-item" data-v="defense"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/></svg><span class="label">Մակարդակներ</span></div>
     <div class="nav-item" data-v="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 14.2c3 .3 5.5 2.7 5.5 5.8"/></svg><span class="label">Օգտատերեր</span><span class="badge p">RBAC</span></div>
-    <div class="nav-foot">v0.4 · ֆունկցիոնալ նախատիպ<br>100% open-source շերտ<br>MaxMind · abuse.ch · MITRE · KEV</div>
+    <div class="nav-foot">v0.5 · ֆունկցիոնալ նախատիպ<br>100% open-source շերտ<br>MaxMind · abuse.ch · MITRE · KEV</div>
   </nav>
 
   <main class="main"><div id="view" class="view"></div></main>
@@ -753,10 +784,286 @@ for(let i=0;i<10;i++)setTimeout(tick,i*120);
 setInterval(tick,950);
 setInterval(()=>{if(Math.random()<0.35)for(let i=0;i<4;i++)setTimeout(tick,i*140)},5200);
 
+/* ============================ SOC MAP (7 panels, real free feeds) ============================ */
+const SOCC=window.SOCC||(window.SOCC={});
+const SOC_SRC={
+ ipsum:{n:'IPsum',d:'30+ blacklist-ների համախմբում · օրական',u:'https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt',auto:1},
+ kev:{n:'CISA KEV',d:'ակտիվ շահագործվող CVE-ներ',u:'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json',auto:1},
+ feodo:{n:'Feodo C2',d:'botnet C2 սերվերներ (abuse.ch→FireHOL)',u:'https://raw.githubusercontent.com/firehol/blocklist-ipsets/master/feodo.ipset',auto:1},
+ ransom:{n:'Ransomware',d:'leak-site զոհեր · ransomware.live',u:'https://api.ransomware.live/v2/recentvictims',auto:0},
+ geo:{n:'Geo (ipwho.is)',d:'Top-20 IP → երկիր, ASN',u:'https://ipwho.is/',auto:0}
+};
+async function socLoad(k){
+ if(SOCC[k]&&SOCC[k].ok)return SOCC[k];
+ const st=SOCC[k]={state:'load'};socFeedsRender();
+ try{
+  if(k==='ipsum'){const t=await(await fetch(SOC_SRC.ipsum.u)).text();const upd=(t.match(/Last update:\s*(.+)/)||[])[1]||'';
+   const rows=[];let raw=0;t.split('\n').forEach(l=>{if(!l||l[0]==='#')return;raw++;const[ip,c]=l.split(/\s+/);if(ip&&c)rows.push([ip,+c])});
+   Object.assign(st,{ok:1,rows,raw,upd,count:rows.length});}
+  else if(k==='kev'){const j=await(await fetch(SOC_SRC.kev.u)).json();Object.assign(st,{ok:1,v:j.vulnerabilities||[],upd:j.dateReleased,count:j.count});}
+  else if(k==='feodo'){const t=await(await fetch(SOC_SRC.feodo.u)).text();const ips=t.split('\n').filter(l=>l&&l[0]!=='#');Object.assign(st,{ok:1,ips,count:ips.length});}
+  else if(k==='ransom'){let items=null,src='ransomware.live';
+   try{const r=await fetch(SOC_SRC.ransom.u,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw 0;const j=await r.json();items=(Array.isArray(j)?j:[]).map(x=>({g:x.group||x.group_name,d:x.discovered||x.attackdate,t:x.victim||x.post_title,c:x.country}))}catch(e){}
+   if(!items||!items.length){src='ransomwatch (կանգնած է 2025-06-ից)';const j=await(await fetch('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/posts.json')).json();items=j.map(x=>({g:x.group_name,d:x.discovered,t:x.post_title}))}
+   Object.assign(st,{ok:1,items,src,count:items.length});}
+  else if(k==='geo'){const ip=await socLoad('ipsum');const top=ip.rows.slice(0,20).map(r=>r[0]);const out=[];
+   for(const a of top){try{const j=await(await fetch('https://ipwho.is/'+a,{signal:AbortSignal.timeout(6000)})).json();if(j.success!==false)out.push({ip:a,cc:j.country_code,c:j.country,f:(j.flag&&j.flag.emoji)||'',asn:j.connection&&j.connection.org})}catch(e){}st.prog=out.length;socFeedsRender()}
+   if(!out.length)throw 0;Object.assign(st,{ok:1,geo:out,count:out.length});}
+ }catch(e){st.state='err';st.ok=0;socFeedsRender();throw e}
+ st.state='ok';st.at=new Date();socFeedsRender();return st;
+}
+function socFeedsRender(){const box=document.getElementById('smFeeds');if(!box)return;
+ box.innerHTML=Object.entries(SOC_SRC).map(([k,s])=>{const st=SOCC[k]||{};const cls=st.state==='ok'?'ok':st.state==='err'?'err':st.state==='load'?'load':'';
+  const stat=st.state==='ok'?`${(st.count||0).toLocaleString()} գրառում`:st.state==='load'?(st.prog!=null?`բեռնվում… ${st.prog}/20`:'բեռնվում…'):st.state==='err'?'անհասանելի · CORS/limit':(s.auto?'սպասում':'lazy · սեղմիր');
+  return `<div class="sm-feed ${cls}" data-k="${k}"><b>${s.n}</b><span>${s.d}</span><i>${stat}</i></div>`}).join('')+
+  `<div class="sm-mini">${Object.values(SOCC).filter(x=>x.state==='ok').length}/${Object.keys(SOC_SRC).length} աղբյուր ակտիվ · սկզբում բեռնվում են միայն թեթևները, մնացածը՝ սեղմելիս</div>`;
+ box.querySelectorAll('.sm-feed').forEach(c=>c.onclick=()=>socLoad(c.dataset.k).then(()=>socRefresh()).catch(()=>{}));
+}
+function socRefresh(){if(document.getElementById('smGraph'))window.__smRefresh&&window.__smRefresh()}
+
+function vSocMap(){
+ const el=document.getElementById('view');
+ el.innerHTML=`<div class="page-head"><h1>SOC քարտեզ</h1><span class="sub">· 7 պանել · իրական անվճար feed-եր · ամեն ինչ հարթակի ներսում</span><span class="live"><span class="dot"></span>LIVE</span></div>
+ <div class="cmd-strip">
+  <div class="cmd-st"><b id="smS1">—</b><span>վնասաբեր IP</span></div>
+  <div class="cmd-st"><b id="smS2">—</b><span>KEV · 30 օր</span></div>
+  <div class="cmd-st"><b id="smS3">—</b><span>C2 սերվեր</span></div>
+  <div class="cmd-st"><b id="smS4">—</b><span>ռիսկ / 100</span></div>
+  <div class="cmd-st" style="border-right:0"><b id="smS5">7</b><span>պաշտպ. քայլ</span></div>
+ </div>
+ <div class="cmd-wrap">
+  <div class="cmd-r1">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">01</span><span class="cmd-ttl">Threat-cloud</span><span class="cmd-sub">· ամեն IP/CVE, որ հասնում է քեզ</span><span class="cmd-rdy">● LIVE</span></div>
+    <div class="cmd-bd sm-cloud"><div id="smLeg" class="sm-leg"></div><canvas id="smGraph" height="300"></canvas><div class="sm-foot mono" id="smGStat">nodes — · links —</div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">02</span><span class="cmd-ttl">Աղբյուրներ</span><span class="cmd-sub">· desc only</span><span class="cmd-rdy">● LAZY</span></div><div class="cmd-bd" id="smFeeds"></div></div>
+  </div>
+  <div class="cmd-r2">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">03</span><span class="cmd-ttl">What-hits</span><span class="cmd-sub">· դասավորված live</span><span class="cmd-rdy" id="smHitT">—</span></div>
+    <div class="cmd-bd"><div class="sm-tabs" id="smHitTabs"><span data-m="net" class="on">Ցանցեր /16</span><span data-m="vendor">KEV vendor</span><span data-m="geo">Երկրներ (top-20)</span><span data-m="ransom">Ransom խմբեր</span></div><div id="smHits"></div><div class="sm-mini" id="smHitNote"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">04</span><span class="cmd-ttl">Triage</span><span class="cmd-sub">· ինչ է մնում ֆիլտրից հետո</span><span class="cmd-rdy" id="smTriRdy">…</span></div><div class="cmd-bd" id="smTri"></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">05</span><span class="cmd-ttl">Ռիսկի ինդեքս</span><span class="cmd-rdy">● BOOT</span></div><div class="cmd-bd" style="text-align:center"><svg id="smGauge" viewBox="0 0 220 150" style="width:100%;max-width:260px"></svg><div id="smGaugeTxt" class="sm-mini" style="text-align:left"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">06</span><span class="cmd-ttl">KEV over-time</span><span class="cmd-sub">· 60 օր</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><svg id="smTime" viewBox="0 0 320 150" style="width:100%"></svg><div class="sm-tabs" id="smTimeTabs"><span data-m="bar">bar</span><span data-m="line">line</span><span data-m="area" class="on">area</span><span data-m="cum">կուտակ.</span></div><div class="sm-mini" id="smTimeNote"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">07</span><span class="cmd-ttl">7 ways to defend</span><span class="cmd-rdy">● GUIDE</span></div><div class="cmd-bd" id="smWays"></div></div>
+  </div>
+ </div>`;
+
+ /* 01 graph */
+ const cv=document.getElementById('smGraph');const ctx=cv.getContext('2d');let W=0,H=300,nodes=[],links=[],labels=[];
+ const DPR=Math.min(window.devicePixelRatio||1,2);
+ function size(){W=cv.offsetWidth||600;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+ function build(){
+  nodes=[];links=[];labels=[];const legend=[];
+  const ip=SOCC.ipsum&&SOCC.ipsum.ok?SOCC.ipsum:null,kev=SOCC.kev&&SOCC.kev.ok?SOCC.kev:null,fe=SOCC.feodo&&SOCC.feodo.ok?SOCC.feodo:null,rs=SOCC.ransom&&SOCC.ransom.ok?SOCC.ransom:null;
+  const groups=[];
+  if(ip){const by={};ip.rows.filter(r=>r[1]>=3).forEach(r=>{const p=r[0].split('.').slice(0,2).join('.');(by[p]=by[p]||[]).push(r)});
+   Object.entries(by).sort((a,b)=>b[1].length-a[1].length).slice(0,5).forEach(([p,rs2])=>groups.push({lab:p+'.x.x',n:rs2.length,c:'#ff9f1a',kind:'IPsum'}));
+   legend.push(['IPsum ≥3 լիստ',ip.rows.filter(r=>r[1]>=3).length,'#ff9f1a'])}
+  if(kev){const cut=Date.now()-30*864e5;const rec=kev.v.filter(v=>new Date(v.dateAdded)>=cut);const by={};rec.forEach(v=>{by[v.vendorProject]=(by[v.vendorProject]||0)+1});
+   Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([vn,n])=>groups.push({lab:vn,n,c:'#a78bfa',kind:'KEV'}));legend.push(['KEV · 30 օր',rec.length,'#a78bfa'])}
+  if(fe){groups.push({lab:'Feodo C2',n:fe.count,c:'#ff3b63',kind:'C2'});legend.push(['C2 սերվեր',fe.count,'#ff3b63'])}
+  if(rs){const cut=Date.now()-30*864e5;const rec=rs.items.filter(x=>new Date(x.d)>=cut);const n=rec.length||Math.min(40,rs.count);groups.push({lab:'Ransomware',n,c:'#f472b6',kind:'RW'});legend.push(['Ransom · 30 օր',rec.length,'#f472b6'])}
+  if(!groups.length)return legend;
+  const tot=groups.reduce((s,g)=>s+Math.sqrt(g.n),0);
+  groups.forEach((g,gi)=>{const a=gi/groups.length*Math.PI*2-Math.PI/2,rad=0.3+((gi%2)*0.06);g.x=0.5+Math.cos(a)*rad*0.95;g.y=0.5+Math.sin(a)*rad*1.15;
+   const hub={x:g.x,y:g.y,r:5,c:g.c,hub:1,ph:0};nodes.push(hub);links.push([0,nodes.length-1,1]);const hi=nodes.length-1;
+   labels.push({n:hub,t:`${g.lab} ${g.n.toLocaleString()}`,c:g.c});
+   const cnt=Math.max(6,Math.round(Math.sqrt(g.n)/tot*260));
+   for(let i=0;i<cnt;i++){const rr=Math.random()**0.6*0.13,aa=Math.random()*6.28;nodes.push({x:g.x+Math.cos(aa)*rr,y:g.y+Math.sin(aa)*rr*1.2,r:Math.random()*1.8+0.8,c:g.c,ph:Math.random()*6.28});
+    if(Math.random()<0.35)links.push([hi,nodes.length-1,0])}});
+  nodes.unshift({x:.5,y:.5,r:13,c:'#e8eef9',core:1,ph:0});links=links.map(([a,b,s])=>[a===0?0:a+1,b+1,s]);
+  return legend;
+ }
+ function drawG(){if(cv.offsetParent===null)return;if(cv.offsetWidth!==W)size();const t=Date.now()*0.0005;ctx.clearRect(0,0,W,H);
+  if(!nodes.length){ctx.fillStyle='#56688a';ctx.font='12px JetBrains Mono';ctx.fillText('feed-երը բեռնվում են…',W/2-70,H/2);return}
+  const P=n=>n.core||n.hub?[n.x*W,n.y*H]:[(n.x+Math.cos(n.ph+t)*0.006)*W,(n.y+Math.sin(n.ph+t)*0.008)*H];
+  links.forEach(([a,b,s])=>{const pa=P(nodes[a]),pb=P(nodes[b]);ctx.strokeStyle=s?'rgba(232,238,249,.28)':hexA(nodes[b].c,.18);ctx.lineWidth=s?1:.5;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke()});
+  nodes.forEach(n=>{const[x,y]=P(n);ctx.fillStyle=n.core?'#0d1424':n.hub?n.c:hexA(n.c,.75);ctx.beginPath();ctx.arc(x,y,n.r,0,6.29);ctx.fill();if(n.core||n.hub){ctx.strokeStyle=n.core?'#22d3ee':'#e8eef9';ctx.lineWidth=n.core?2:1;ctx.stroke()}});
+  ctx.fillStyle='#22d3ee';ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText('ՎԱՀԱՆ',W/2,H/2+3);
+  ctx.font='10px JetBrains Mono';labels.forEach(l=>{const[x,y]=P(l.n);const w=ctx.measureText(l.t).width+12;const lx=Math.min(Math.max(x,w/2+2),W-w/2-2),ly=y-14;
+   ctx.fillStyle='rgba(7,14,27,.92)';ctx.strokeStyle=l.c;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(lx-w/2,ly-9,w,16,8):ctx.rect(lx-w/2,ly-9,w,16);ctx.fill();ctx.stroke();ctx.fillStyle='#e8eef9';ctx.fillText(l.t,lx,ly+3)});
+  ctx.textAlign='left';
+ }
+ function legendR(lg){document.getElementById('smLeg').innerHTML=lg.sort((a,b)=>b[1]-a[1]).map(([n,v,c])=>`<div><i style="background:${c}"></i>${n}<b>${v.toLocaleString()}</b></div>`).join('');
+  document.getElementById('smGStat').textContent=`${lg.reduce((s,x)=>s+x[1],0).toLocaleString()} սիգնալ · nodes ${nodes.length} · links ${links.length}`}
+
+ /* 03 hits */
+ let hitMode='net';
+ function hitsR(){const box=document.getElementById('smHits'),note=document.getElementById('smHitNote');let rows=[],unit='';
+  if(hitMode==='net'){const ip=SOCC.ipsum;if(!(ip&&ip.ok)){box.innerHTML='<div class="spin"></div>';return}
+   const by={};ip.rows.filter(r=>r[1]>=3).forEach(r=>{const p=r[0].split('.').slice(0,2).join('.')+'.0.0/16';by[p]=(by[p]||0)+1});rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);unit='IP';
+   note.innerHTML='Ամենամեծ «ուտողը» մի քանի հոսթինգ-ցանց է. <b>block ամբողջ /16-ը firewall-ում</b>, ոչ թե առանձին IP-ները։'}
+  else if(hitMode==='vendor'){const k=SOCC.kev;if(!(k&&k.ok)){box.innerHTML='<div class="spin"></div>';return}const cut=Date.now()-90*864e5;const by={};k.v.filter(v=>new Date(v.dateAdded)>=cut).forEach(v=>by[v.vendorProject]=(by[v.vendorProject]||0)+1);rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);unit='CVE';
+   note.innerHTML='Վերջին 90 օրում KEV-ում ավելացված CVE-ներ ըստ արտադրողի · <b>patch-ի առաջնահերթություն</b>։'}
+  else if(hitMode==='geo'){const g=SOCC.geo;if(!(g&&g.ok)){box.innerHTML=`<button class="btn primary" id="smGeoGo">Գեոլոկացնել top-20 IP (ipwho.is)</button>`;note.textContent='Lazy. 20 հարցում ipwho.is-ին, միայն սեղմելիս։';document.getElementById('smGeoGo').onclick=()=>{box.innerHTML='<div class="spin"></div>';socLoad('geo').then(hitsR).catch(()=>{box.innerHTML='<div class="note">ipwho.is-ը չպատասխանեց (limit/CORS)</div>'})};return}
+   const by={};g.geo.forEach(x=>{const k2=(x.f?x.f+' ':'')+(x.c||'?');by[k2]=(by[k2]||0)+1});rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);unit='IP';note.textContent='Միայն ամենաագրեսիվ 20 IP-ի նմուշ, ոչ ամբողջ վիճակագրություն։'}
+  else{const r=SOCC.ransom;if(!(r&&r.ok)){box.innerHTML=`<button class="btn primary" id="smRwGo">Բեռնել ransomware feed</button>`;note.textContent='Lazy. ransomware.live → fallback ransomwatch։';document.getElementById('smRwGo').onclick=()=>{box.innerHTML='<div class="spin"></div>';socLoad('ransom').then(()=>{hitsR();refreshAll()}).catch(()=>{box.innerHTML='<div class="note">Feed-ը անհասանելի է</div>'})};return}
+   const items=[...r.items].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,400);const by={};items.forEach(x=>by[x.g]=(by[x.g]||0)+1);rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);unit='զոհ';note.textContent='Աղբյուր՝ '+r.src+' · վերջին 400 գրառում';}
+  const mx=rows.length?rows[0][1]:1;document.getElementById('smHitT').textContent=rows.reduce((s,x)=>s+x[1],0).toLocaleString()+' '+unit;
+  const cols=['#ff9f1a','#e8eef9','#ff9f1a','#8094b6','#a78bfa','#ff9f1a','#56688a','#3dd6c4'];
+  box.innerHTML=rows.map(([l,v],i)=>`<div class="hbar-row"><span class="hbar-l" style="width:130px" title="${esc(l)}">${esc(l)}</span><div class="hbar-t"><div class="hbar-f" style="width:${v/mx*100}%;background:${cols[i%8]}"></div></div><span class="hbar-v">${v.toLocaleString()}</span></div>`).join('');
+ }
+ document.getElementById('smHitTabs').onclick=e=>{const m=e.target.dataset.m;if(!m)return;hitMode=m;[...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c.dataset.m===m));hitsR()};
+
+ /* 04 triage */
+ function triR(){const ip=SOCC.ipsum,box=document.getElementById('smTri');if(!(ip&&ip.ok)){box.innerHTML='<div class="spin"></div>';return}
+  const uniq=new Set(ip.rows.map(r=>r[0])).size,f3=ip.rows.filter(r=>r[1]>=3).length,f5=ip.rows.filter(r=>r[1]>=5).length,f8=ip.rows.filter(r=>r[1]>=8).length,fe=SOCC.feodo&&SOCC.feodo.ok?SOCC.feodo.count:0,geo=SOCC.geo&&SOCC.geo.ok?SOCC.geo.count:0;
+  const steps=[['Հավաքում',ip.raw,'IPsum raw տողեր',1],['Կրկնազերծում',uniq,'եզակի IP',1],['Ֆիլտր ≥3 լիստ',f3,'false-positive-ի կտրում',1],['Ֆիլտր ≥5 լիստ',f5,'բարձր վստահություն',1],['Հարստացում',geo,'geo/ASN (top-20, lazy)',geo>0],['Կրիտիկ ≥8 + C2',f8+fe,'անմիջական block',1]];
+  box.innerHTML=`<div class="sm-tri">${steps.map(([n,v,d,ok])=>`<div class="${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><b>${n}</b><span class="mono">${v.toLocaleString()}</span><em>${d}</em></div>`).join('')}</div>
+   <div class="sm-res"><div><b class="mono">${(f5+fe).toLocaleString()}</b> IP blocklist-ի համար պատրաստ · ${ip.upd?'IPsum '+esc(ip.upd.split(' ').slice(1,4).join(' ')):''}</div><div class="hbar-t" style="margin:8px 0"><div class="hbar-f" style="width:${Math.max(2,(f5+fe)/ip.raw*100)}%;background:#ff9f1a"></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="smDl">⬇ blocklist.txt</button><button class="btn" id="smDlN">⬇ nginx deny</button></div></div>`;
+  document.getElementById('smTriRdy').textContent='● READY';
+  const list=()=>[...ip.rows.filter(r=>r[1]>=5).map(r=>r[0]),...(SOCC.feodo&&SOCC.feodo.ok?SOCC.feodo.ips:[])];
+  const dl=(name,txt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);logAudit('SOC քարտեզ → '+name)};
+  document.getElementById('smDl').onclick=()=>dl('vahan-blocklist.txt','# VAHAN blocklist · IPsum>=5 + Feodo C2 · '+new Date().toISOString()+'\n'+list().join('\n'));
+  document.getElementById('smDlN').onclick=()=>dl('vahan-deny.conf','# VAHAN · nginx deny · '+new Date().toISOString()+'\n'+list().map(x=>'deny '+x+';').join('\n'));
+ }
+
+ /* 05 gauge */
+ function gaugeR(){const kev=SOCC.kev,ip=SOCC.ipsum,fe=SOCC.feodo;if(!(kev&&kev.ok&&ip&&ip.ok))return;
+  const d7=kev.v.filter(v=>new Date(v.dateAdded)>=Date.now()-7*864e5).length,rw30=kev.v.filter(v=>new Date(v.dateAdded)>=Date.now()-30*864e5&&v.knownRansomwareCampaignUse==='Known').length,
+   c8=ip.rows.filter(r=>r[1]>=8).length,c2=fe&&fe.ok?fe.count:0;
+  const parts=[['KEV · 7 օր',Math.min(40,d7*5),d7+' նոր CVE'],['Ransomware CVE · 30 օր',Math.min(20,rw30*5),rw30+' CVE'],['IP ≥8 լիստ',Math.min(20,c8/2),c8+' IP'],['C2 ակտիվ',Math.min(20,c2/4),c2+' սերվեր']];
+  const sc=Math.round(parts.reduce((s,p)=>s+p[1],0));document.getElementById('smS4').textContent=sc;
+  const col=sc>=70?'#ff3b63':sc>=40?'#ff9f1a':'#34d399';const svg=document.getElementById('smGauge');let s='';
+  for(let i=0;i<=60;i++){const a=Math.PI*(1+i/60),on=i/60<=sc/100,r1=82,r2=i%5?94:99;s+=`<line x1="${110+Math.cos(a)*r1}" y1="${122+Math.sin(a)*r1}" x2="${110+Math.cos(a)*r2}" y2="${122+Math.sin(a)*r2}" stroke="${on?(i<24?'#34d399':i<42?'#ff9f1a':'#ff3b63'):'#1b2740'}" stroke-width="2.2"/>`}
+  const na=Math.PI*(1+sc/100);s+=`<line x1="110" y1="122" x2="${110+Math.cos(na)*64}" y2="${122+Math.sin(na)*64}" stroke="#e8eef9" stroke-width="2"/><circle cx="110" cy="122" r="4" fill="#e8eef9"/><text x="110" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="30" font-weight="700" fill="${col}">${sc}</text><text x="110" y="144" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8094b6">ռիսկ՝ մինչ առաջին ահազանգը</text>`;
+  svg.innerHTML=s;const big=[...parts].sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('smGaugeTxt').innerHTML=parts.map(p=>`<div style="display:flex;justify-content:space-between"><span>${p[0]}</span><span class="mono">${p[2]} · +${Math.round(p[1])}</span></div>`).join('')+`<div style="margin-top:6px">Ամենամեծ ներդրումը՝ <b>${big[0]}</b>։ Բանաձևը բաց է, ոչ թե «սև արկղ»։</div>`;
+ }
+
+ /* 06 time */
+ let tMode='area';
+ function timeR(){const kev=SOCC.kev;if(!(kev&&kev.ok))return;const days=60,now=new Date();now.setUTCHours(0,0,0,0);const arr=new Array(days).fill(0);
+  kev.v.forEach(v=>{const d=Math.floor((now-new Date(v.dateAdded+'T00:00:00Z'))/864e5);if(d>=0&&d<days)arr[days-1-d]++});
+  let data=arr;if(tMode==='cum'){let c=0;data=arr.map(x=>c+=x)}const mx=Math.max(1,...data),X=i=>20+i*(290/(days-1)),Y=v=>128-v/mx*110;let s='';
+  [0,.5,1].forEach(f=>{s+=`<line x1="20" x2="312" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="#1b2740"/><text x="2" y="${Y(mx*f)+3}" font-size="8" fill="#56688a" font-family="JetBrains Mono">${Math.round(mx*f)}</text>`});
+  if(tMode==='bar')data.forEach((v,i)=>{s+=`<rect x="${X(i)-2}" y="${Y(v)}" width="4" height="${128-Y(v)}" fill="${i%3?'#ff9f1a':'#a78bfa'}" opacity=".85"/>`});
+  else{const pts=data.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');if(tMode!=='line')s+=`<polygon points="20,128 ${pts} 310,128" fill="rgba(255,159,26,.22)"/>`;s+=`<polyline points="${pts}" fill="none" stroke="#ff9f1a" stroke-width="1.6"/><circle cx="${X(days-1)}" cy="${Y(data[days-1])}" r="5" fill="none" stroke="#e8eef9" stroke-width="1.6"/>`}
+  s+=`<text x="20" y="145" font-size="8" fill="#56688a" font-family="JetBrains Mono">−60 օր</text><text x="285" y="145" font-size="8" fill="#56688a" font-family="JetBrains Mono">այսօր</text>`;
+  document.getElementById('smTime').innerHTML=s;const tot=arr.reduce((a,b)=>a+b,0);document.getElementById('smTimeNote').textContent=`${tot} CVE ավելացվել է KEV-ում 60 օրում · թարմացում ${String(kev.upd||'').slice(0,10)}`;
+  const d30=kev.v.filter(v=>new Date(v.dateAdded)>=Date.now()-30*864e5).length;document.getElementById('smS2').textContent=d30;
+ }
+ document.getElementById('smTimeTabs').onclick=e=>{const m=e.target.dataset.m;if(!m)return;tMode=m;[...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c.dataset.m===m));timeR()};
+
+ /* 07 ways */
+ const WAYS=[
+  ['Block /16 ցանցերը','firewall-ում block ես «ուտող» հոսթինգ-ցանցերը','մի քանի ցանց = հարձակումների մեծ մասը','03 պանելում /16 > 50 IP'],
+  ['Blocklist ավտո-թարմացում','IPsum ≥5 + C2 օրական ներմուծում','feed-ը փոխվում է ամեն օր','cron 1×/օր, 04 պանելից'],
+  ['KEV patch SLA','KEV CVE-ները patch ես ժամկետում','դրանք արդեն շահագործվում են','նոր KEV → 72 ժամ'],
+  ['MFA ամենուր','բոլոր admin/VPN մուտքերը MFA-ով','credential stuffing-ը անարդյունք է','անմիջապես, միանվագ'],
+  ['Offline backup 3-2-1','անջատված, թեստավորված պահուստ','ransomware-ից հետո վերականգնում','շաբաթական + ամսական թեստ'],
+  ['Egress filtering','արգելում ես ելքը C2 IP-ներին','վարակված հոսթը չի «զանգում» տուն','C2 ցանկը firewall egress-ում'],
+  ['Լոգ + ահազանգ','SIEM կանոն blocklist hit-ի վրա','տեսնում ես փորձը, ոչ թե հետևանքը','ամեն hit → միջադեպ']];
+ let wi=2;function waysR(){const w=WAYS[wi];const cs=['#ff9f1a','#ff9f1a','#e8eef9','#56688a','#a78bfa','#3dd6c4','#ffd23f'];
+  document.getElementById('smWays').innerHTML=`<div class="sm-ways">${WAYS.map((_,i)=>`<span data-i="${i}" class="${i===wi?'on':''}" style="background:${cs[i]}">${i+1}</span>`).join('')}</div>
+  <div class="sm-mini" style="display:flex;justify-content:space-between"><span>քայլ ${String(wi+1).padStart(2,'0')} · <b>${w[0]}</b></span><span>${wi+1}/7</span></div>
+  <div class="sm-way">${[['type',w[0],'#ff9f1a'],['does',w[1],'#0d1424'],['why',w[2],'#3dd6c4'],['when',w[3],'#a78bfa']].map(([k,v,c])=>`<div><i style="background:${c};${c==='#0d1424'?'border:1px solid #273755':''}">${k}</i><span>${v}</span></div>`).join('')}</div>
+  <div style="text-align:right"><button class="btn" id="smWNext">հաջորդ ›</button></div>`;
+  document.querySelectorAll('#smWays .sm-ways span').forEach(s=>s.onclick=()=>{wi=+s.dataset.i;waysR()});document.getElementById('smWNext').onclick=()=>{wi=(wi+1)%7;waysR()}}
+ waysR();
+
+ function refreshAll(){const lg=build();legendR(lg);hitsR();triR();gaugeR();timeR();
+  if(SOCC.ipsum&&SOCC.ipsum.ok)document.getElementById('smS1').textContent=SOCC.ipsum.rows.filter(r=>r[1]>=3).length.toLocaleString();
+  if(SOCC.feodo&&SOCC.feodo.ok)document.getElementById('smS3').textContent=SOCC.feodo.count}
+ window.__smRefresh=refreshAll;
+ size();socFeedsRender();refreshAll();viewTimers.push(setInterval(drawG,50));
+ Promise.allSettled(Object.entries(SOC_SRC).filter(([,s])=>s.auto).map(([k])=>socLoad(k).then(()=>document.getElementById('smGraph')&&refreshAll()))).then(r=>{
+  if(r.every(x=>x.status==='rejected'))document.getElementById('smGStat').textContent='feed-երը անհասանելի են այս միջավայրում (preview CSP) · github.io-ում կաշխատեն';});
+ logAudit('SOC քարտեզ բացվեց');
+}
+
+/* ============================ TOKEN MAP (Claude context estimator) ============================ */
+const TK_CATS=[
+ ['files','File reads','#ff9f1a'],['system','System prompt','#e8eef9'],['claudemd','CLAUDE.md + memory','#ff9f1a'],['tools','Tool output','#8094b6'],
+ ['replies','Claude-ի պատասխաններ','#a78bfa'],['rules','Rules + hooks','#3dd6c4'],['mcp','MCP + skills','#60a5fa'],['prompts','Քո prompt-ները','#56688a']];
+const TK_DEF={files:6900,system:4200,claudemd:2800,tools:1600,replies:800,rules:790,mcp:570,prompts:45};
+function tkLoad(){try{const j=JSON.parse(localStorage.getItem('vahan.tokens')||'null');if(j&&j.v)return j}catch(e){}return{v:{...TK_DEF},win:200000,log:[]}}
+function tkSave(s){try{localStorage.setItem('vahan.tokens',JSON.stringify(s))}catch(e){}}
+/* ≈ heuristic per script — Claude's tokenizer is not public in-browser, so this is an estimate */
+function tkEstimate(txt){let lat=0,arm=0,cyr=0,cjk=0,oth=0,sp=0;for(const ch of txt){const c=ch.codePointAt(0);
+  if(c<128){if(c===32||c===10||c===9)sp++;else lat++}else if(c>=0x0530&&c<=0x058F)arm++;else if(c>=0x0400&&c<=0x04FF)cyr++;else if((c>=0x4E00&&c<=0x9FFF)||(c>=0x3040&&c<=0x30FF)||(c>=0xAC00&&c<=0xD7AF))cjk++;else oth++}
+ return Math.ceil(lat/3.8+sp/12+arm/1.6+cyr/2.6+cjk*1.1+oth/2)}
+
+function vTokens(){
+ const S=tkLoad();const el=document.getElementById('view');
+ el.innerHTML=`<div class="page-head"><h1>Token քարտեզ</h1><span class="sub">· Claude Code context · որտեղ են ծախսվում token-ները · ≈ գնահատում</span><span class="live" style="color:var(--cyan)"><span class="dot" style="background:var(--cyan)"></span>ESTIMATE</span></div>
+ <div class="cmd-strip">
+  <div class="cmd-st"><b id="tkS1">—</b><span>context · tokens</span></div>
+  <div class="cmd-st"><b id="tkS2">—</b><span>պատուհանի %</span></div>
+  <div class="cmd-st"><b id="tkS3">—</b><span>մինչ առաջին բառը</span></div>
+  <div class="cmd-st"><b id="tkS4">—</b><span>/compact-ից հետո</span></div>
+  <div class="cmd-st" style="border-right:0"><b>7</b><span>խնայելու ձև</span></div>
+ </div>
+ <div class="cmd-wrap">
+  <div class="cmd-r2">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">01</span><span class="cmd-ttl">What-eats-context</span><span class="cmd-sub">· sorted live</span><span class="cmd-rdy" id="tkTot">—</span></div>
+    <div class="cmd-bd"><div id="tkBars"></div><div class="sm-mini" id="tkEater"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="sm-mini" style="margin:0">Պատուհան</span><select id="tkWin" class="tk-in"><option value="200000">200K</option><option value="1000000">1M</option></select><button class="btn" id="tkReset">Վերականգնել օրինակը</button></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">02</span><span class="cmd-ttl">Չափել</span><span class="cmd-sub">· տեքստ կամ ֆայլ → token</span><span class="cmd-rdy">● LOCAL</span></div>
+    <div class="cmd-bd"><textarea id="tkTxt" class="tk-in" rows="5" placeholder="Տեղադրիր CLAUDE.md, prompt, ֆայլ, tool output…"></textarea>
+     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><select id="tkCat" class="tk-in">${TK_CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+     <button class="btn primary" id="tkAdd">+ Ավելացնել</button><label class="btn" style="cursor:pointer">📄 Ֆայլեր<input type="file" id="tkFile" multiple hidden></label><span class="mono" id="tkLive" style="margin-left:auto;color:var(--cyan)">≈ 0 tok</span></div>
+     <div id="tkLog" class="sm-mini"></div>
+     <div class="sm-mini">Ամեն ինչ հաշվվում է քո բրաուզերում, ոչինչ չի ուղարկվում։ Ճշգրիտ թիվը Claude Code-ում՝ <b class="mono">/context</b>։</div></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">03</span><span class="cmd-ttl">Before-you-type</span><span class="cmd-rdy">● BOOT</span></div><div class="cmd-bd" style="text-align:center"><svg id="tkGauge" viewBox="0 0 220 150" style="width:100%;max-width:260px"></svg><div class="sm-mini" id="tkBootTxt" style="text-align:left"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">04</span><span class="cmd-ttl">/compact</span><span class="cmd-sub">· ինչ է մնում</span><span class="cmd-rdy">● READY</span></div><div class="cmd-bd" id="tkCompact"></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">05</span><span class="cmd-ttl">7 ways to save</span><span class="cmd-rdy">● GUIDE</span></div><div class="cmd-bd" id="tkWays"></div></div>
+  </div>
+ </div>`;
+ const win=document.getElementById('tkWin');win.value=String(S.win);
+ const BOOT=['system','claudemd','rules','mcp'];
+ function render(){tkSave(S);const tot=Object.values(S.v).reduce((a,b)=>a+(+b||0),0),pct=tot/S.win*100;
+  document.getElementById('tkS1').textContent=tot.toLocaleString();document.getElementById('tkS2').textContent=pct.toFixed(1)+'%';document.getElementById('tkTot').textContent=tot.toLocaleString()+' ● LIVE';
+  const rows=TK_CATS.map(c=>[...c,+S.v[c[0]]||0]).sort((a,b)=>b[3]-a[3]),mx=Math.max(1,rows[0][3]);
+  document.getElementById('tkBars').innerHTML=rows.map(([k,n,c,v])=>`<div class="hbar-row"><span class="hbar-l" style="width:150px">${n}</span><div class="hbar-t"><div class="hbar-f" style="width:${v/mx*100}%;background:${c}"></div></div><input class="tk-num mono" data-k="${k}" value="${v}" inputmode="numeric"></div>`).join('');
+  document.querySelectorAll('.tk-num').forEach(i=>i.onchange=()=>{S.v[i.dataset.k]=Math.max(0,parseInt(i.value.replace(/\D/g,''))||0);render()});
+  document.getElementById('tkEater').innerHTML=`Ամենամեծ ուտողը՝ <b>${rows[0][1]}</b> (${Math.round(rows[0][3]/Math.max(1,tot)*100)}%)։ ${rows[0][0]==='files'?'Կարդա քիչ, delegate արա subagent-ին։':rows[0][0]==='tools'?'Կրճատիր tool output-ը (head/grep)։':'Տես 05 պանելը։'}`;
+  /* gauge */
+  const boot=BOOT.reduce((s,k)=>s+(+S.v[k]||0),0);document.getElementById('tkS3').textContent=boot.toLocaleString();
+  let g='';const segs=BOOT.map(k=>[k,+S.v[k]||0]);let acc=0;const tot2=Math.max(1,boot),ticks=60;
+  for(let i=0;i<=ticks;i++){const f=i/ticks;let cum=0,col='#1b2740';for(const[k,v]of segs){cum+=v/tot2;if(f<=cum+1e-9){col=TK_CATS.find(c=>c[0]===k)[2];break}}
+   const a=Math.PI*(0.8+f*1.4),r1=74,r2=i%5?90:96;g+=`<line x1="${110+Math.cos(a)*r1}" y1="${88+Math.sin(a)*r1}" x2="${110+Math.cos(a)*r2}" y2="${88+Math.sin(a)*r2}" stroke="${col}" stroke-width="2.4"/>`}
+  g+=`<circle cx="110" cy="88" r="40" fill="none" stroke="#273755"/><text x="110" y="97" text-anchor="middle" font-family="JetBrains Mono" font-size="24" font-weight="700" fill="#ff9f1a">${boot.toLocaleString()}</text><text x="110" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8094b6">token մինչ քո առաջին բառը</text>`;
+  document.getElementById('tkGauge').innerHTML=g;const ctrl=(+S.v.claudemd||0)+(+S.v.mcp||0)+(+S.v.rules||0);
+  document.getElementById('tkBootTxt').innerHTML=`<div style="display:flex;justify-content:space-between"><span>ամենամեծը</span><span class="mono">system ${(+S.v.system).toLocaleString()}</span></div><div style="display:flex;justify-content:space-between"><span>դու ես կառավարում</span><span class="mono" style="color:var(--orange)">${ctrl.toLocaleString()}</span></div>`;
+  /* compact */
+  const conv=(+S.v.files||0)+(+S.v.tools||0)+(+S.v.replies||0)+(+S.v.prompts||0),summ=Math.min(conv,Math.max(800,Math.round(conv*0.1))),files=Math.min(+S.v.files||0,5*5000),after=boot+summ+Math.round(files*0.25);
+  document.getElementById('tkS4').textContent='≈'+after.toLocaleString();
+  const L=[['system prompt','✓ մնում է'],['CLAUDE.md','✓ վերակարդացվում'],['auto memory','✓ վերակարդացվում'],['skill desc','✓ վերակառուցվում'],['վերջին ֆայլեր','✓ առավ. 5'],['skill body','✓ ըստ պահանջի']];
+  document.getElementById('tkCompact').innerHTML=`<div class="tk-cmp mono">${L.map(([a,b])=>`<div><span>${a}</span><em>${b}</em></div>`).join('')}<div class="cut"><span>## conversation ${conv.toLocaleString()}</span><em>→ ամփոփում ≈${summ.toLocaleString()}</em></div></div>
+   <div class="sm-res" style="margin-top:8px"><div class="mono">${tot.toLocaleString()} → <b style="color:var(--green)">≈${after.toLocaleString()}</b> tokens</div><div class="hbar-t" style="margin:7px 0"><div class="hbar-f" style="width:${Math.min(100,pct)}%;background:${pct>75?'#ff3b63':'#ff9f1a'}"></div></div><div class="sm-mini" style="margin:0">${pct>75?'Մոտ է սահմանին. auto-compact շուտով։':'Auto-compact՝ սահմանին մոտենալիս։'}</div></div>`;
+  document.getElementById('tkLog').innerHTML=S.log.slice(0,5).map(x=>`<div>+${x.t.toLocaleString()} → ${esc(x.c)} · ${esc(x.n)}</div>`).join('');
+ }
+ const ta=document.getElementById('tkTxt');ta.oninput=()=>document.getElementById('tkLive').textContent='≈ '+tkEstimate(ta.value).toLocaleString()+' tok';
+ const catName=k=>TK_CATS.find(c=>c[0]===k)[1];
+ document.getElementById('tkAdd').onclick=()=>{const t=tkEstimate(ta.value);if(!t)return;const k=document.getElementById('tkCat').value;S.v[k]=(+S.v[k]||0)+t;S.log.unshift({t,c:catName(k),n:ta.value.slice(0,28).replace(/\s+/g,' ')+'…'});S.log=S.log.slice(0,20);ta.value='';ta.oninput();render()};
+ document.getElementById('tkFile').onchange=async e=>{for(const f of e.target.files){if(f.size>5e6)continue;const t=tkEstimate(await f.text());S.v.files=(+S.v.files||0)+t;S.log.unshift({t,c:'File reads',n:f.name})}S.log=S.log.slice(0,20);e.target.value='';render()};
+ win.onchange=()=>{S.win=+win.value;render()};
+ document.getElementById('tkReset').onclick=()=>{S.v={...TK_DEF};S.log=[];render()};
+ const WAYS=[['/context','ցույց է տալիս, թե ինչն ինչքան է ուտում','չես կարող խնայել այն, ինչ չես տեսնում','սեսիայի սկզբում'],
+  ['Skills · desc only','startup-ին բեռնվում են միայն անուն+նկարագիր','body-ն բեռնվում է միայն կանչելիս','skill-ներ գրելիս'],
+  ['/clear','նոր, դատարկ context','հին զրույցը արժե ամեն հաղորդագրության վրա','առաջադրանք փոխելիս'],
+  ['/compact','զրույցը վերածում է կարճ ամփոփման','պահպանում է էականը, կտրում մնացածը','երկար աշխատանքի մեջտեղում'],
+  ['Subagent','ծանր որոնումը տալիս ես առանձին agent-ի','ֆայլերի dump-ը չի մտնում քո context','լայն որոնում/ուսումնասիրություն'],
+  ['Կարդա քիչ','կարդա տողերի միջակայք, grep, ոչ ամբողջ ֆայլ','file reads-ը ամենամեծ ուտողն է','մեծ ֆայլերի դեպքում'],
+  ['Կրճատ CLAUDE.md + MCP','մաքրիր CLAUDE.md-ն, անջատիր ավելորդ MCP server-ները','դրանք բեռնվում են ամեն սեսիայում','ամիսը մեկ']];
+ let wi=2;function waysR(){const w=WAYS[wi],cs=['#ff9f1a','#ff9f1a','#0d1424','#273755','#a78bfa','#3dd6c4','#ffd23f'];
+  document.getElementById('tkWays').innerHTML=`<div class="sm-ways">${WAYS.map((_,i)=>`<span data-i="${i}" class="${i===wi?'on':''}" style="background:${cs[i]};color:${i===2||i===3?'#e8eef9':'#041018'}">${i+1}</span>`).join('')}</div>
+  <div class="sm-mini" style="display:flex;justify-content:space-between"><span>way ${String(wi+1).padStart(2,'0')} · <b class="mono">${w[0]}</b></span><span>${wi+1}/7</span></div>
+  <div class="sm-way">${[['type',w[0],'#ff9f1a'],['does',w[1],'#0d1424'],['why',w[2],'#3dd6c4'],['when',w[3],'#a78bfa']].map(([k,v,c])=>`<div><i style="background:${c};${c==='#0d1424'?'border:1px solid #273755':''}">${k}</i><span>${v}</span></div>`).join('')}</div>
+  <div style="text-align:right"><button class="btn" id="tkWNext">հաջորդ ›</button></div>`;
+  document.querySelectorAll('#tkWays .sm-ways span').forEach(s=>s.onclick=()=>{wi=+s.dataset.i;waysR()});document.getElementById('tkWNext').onclick=()=>{wi=(wi+1)%7;waysR()}}
+ waysR();render();
+}
+
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark};
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens};
 function go(v){location.hash=v}
 function route(){
   const v=(location.hash.replace('#','')||'overview');
