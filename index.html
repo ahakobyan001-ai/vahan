@@ -455,6 +455,13 @@ button{font-family:inherit}
 .nvr-x{position:absolute;right:6px;top:6px;z-index:3;background:rgba(0,0,0,.6);color:#fff;width:20px;height:20px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px}
 .nvr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);cursor:pointer;font-size:12px;gap:4px}
 .nvr-empty:hover{color:var(--cyan);background:rgba(34,211,238,.04)}
+.lg-top{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--muted2);padding:10px 14px;background:#070e1b;border:1px solid var(--line2);border-radius:10px;margin-bottom:10px}
+.lg-top b{color:#cfe0f2}
+.lg-wrap{background:radial-gradient(circle at 50% 45%,#0a1222,#05080f);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.lg-bottom{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:1000px){.lg-bottom{grid-template-columns:1fr 1fr}}
+.lg-code{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.5;color:#9fe8c0;white-space:pre-wrap;margin:0}
+.lg-log{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.7;max-height:150px;overflow-y:auto}
 .mk-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .mk{position:absolute;transform:translate(-50%,-50%);font-size:11px;display:block;filter:drop-shadow(0 0 3px currentColor);animation:mkpulse 3s ease-in-out infinite}
 @keyframes mkpulse{0%,100%{opacity:.45}50%{opacity:.95}}
@@ -604,6 +611,7 @@ textarea.tk-in{width:100%;resize:vertical;font-family:'JetBrains Mono',monospace
     <div class="nav-item" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="label">Գլխավոր</span></div>
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
+    <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
     <div class="nav-item" data-v="map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg><span class="label">Հարձակ. քարտեզ</span><span class="badge alert" data-k="active">0</span></div>
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
@@ -1063,7 +1071,7 @@ function vTokens(){
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens};
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph};
 function go(v){location.hash=v}
 function route(){
   const v=(location.hash.replace('#','')||'overview');
@@ -2197,6 +2205,106 @@ function vMonitor(){
  let pc=0;async function realCheck(){const reals=hosts.filter(h=>!h.demo);for(const h of reals)await checkHost(h)}
  renderHosts();renderProblems();renderGraphs();realCheck().then(renderHosts);
  viewTimers.push(setInterval(()=>{poll();if(++pc%8===0)realCheck().then(()=>{renderHosts();renderProblems()})},2000));
+}
+
+/* ===================== LIVE-ԳՐԱՖ (neural pipeline) ===================== */
+function vLiveGraph(){
+ const el=document.getElementById('view');
+ el.innerHTML=`<div class="lg-top"><span><b style="color:var(--cyan)">ԳՐԱՖ</b> vahan-soc-9</span><span>NODES <b id="lgN">—</b></span><span>EDGES <b id="lgE">—</b></span><span>READERS <b>9</b></span><span>SIGNALS <b id="lgS">—</b></span><span>T <b id="lgT">0.0</b></span><span>FRAME <b id="lgF">0000</b></span><span style="margin-left:auto;color:var(--cyan)">SOC PIPELINE / 9 ՇԵՐՏ</span></div>
+ <div class="lg-wrap"><canvas id="lgCanvas" style="width:100%;height:540px;display:block"></canvas></div>
+ <div class="lg-bottom">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">◼</span><span class="cmd-ttl">pipeline.py</span><span class="cmd-sub">9/9</span></div><div class="cmd-bd"><pre id="lgCode" class="lg-code"></pre></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">▸</span><span class="cmd-ttl">RUN LOG</span><span class="cmd-rdy" id="lgRate">—/s</span></div><div class="cmd-bd"><div id="lgLog" class="lg-log"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">⚙</span><span class="cmd-ttl">DISPATCH</span><span class="cmd-sub" id="lgW">9 workers</span></div><div class="cmd-bd" id="lgDisp"></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">$</span><span class="cmd-ttl">GRAPH COST</span><span class="cmd-rdy">live</span></div><div class="cmd-bd" id="lgCost"></div></div>
+ </div>`;
+ /* nodes: layered */
+ const N=[
+  {id:'feeds',t:'FEEDS/',x:.07,y:.2,a:'#38bdf8',p:[['sources',6],['rate',0.9]]},
+  {id:'sensors',t:'SENSORS/',x:.07,y:.5,a:'#38bdf8',p:[['agents',42],['up',0.98]]},
+  {id:'user',t:'USER_MSG',x:.07,y:.8,a:'#38bdf8',p:[['lang','hy'],['fresh',0.2]]},
+  {id:'ingest',t:'01 INGEST',x:.29,y:.14,a:'#22d3ee',p:[['qps',1.6],['buf',0.3]]},
+  {id:'norm',t:'02 NORMALIZE',x:.29,y:.38,a:'#22d3ee',p:[['schema',1.0],['drop',0.04]]},
+  {id:'enrich',t:'03 GEO-ENRICH',x:.29,y:.62,a:'#22d3ee',p:[['ipwho',0.9],['asn',0.87]]},
+  {id:'probe',t:'04 PROBE',x:.29,y:.86,a:'#22d3ee',p:[['ports',1.0],['cve',0.4]]},
+  {id:'corr',t:'05 CORRELATE',x:.5,y:.16,a:'#ffd23f',p:[['rules',128],['hit',0.21]]},
+  {id:'threat',t:'06 THREAT-INT',x:.5,y:.38,a:'#ffd23f',p:[['iocs',7.9],['feed',0.91]]},
+  {id:'guard',t:'07 GUARDRAILS',x:.5,y:.6,a:'#ffd23f',p:[['policy',1.0],['block',2.9]]},
+  {id:'evals',t:'08 EVALS',x:.5,y:.82,a:'#f472b6',p:[['pass',0.93],['delta',3.9]]},
+  {id:'anom',t:'09 ANOMALY-AI',x:.69,y:.26,a:'#a78bfa',p:[['score',1.07],['z',0.86]]},
+  {id:'llm',t:'LLM-ANALYST',x:.69,y:.52,a:'#a78bfa',p:[['depth',0.86],['tok',1.2]]},
+  {id:'queue',t:'QUEUE/',x:.69,y:.78,a:'#a78bfa',p:[['hold',1.7],['json',0.48]]},
+  {id:'alert',t:'ALERT',x:.92,y:.2,a:'#ff3b63',p:[['sev',0.56],['sent',1.8]]},
+  {id:'risk',t:'RISK-SCORE',x:.92,y:.42,a:'#ff3b63',p:[['pass',0.57],['ok',0.63]]},
+  {id:'resp',t:'RESPONSE',x:.92,y:.64,a:'#ff6b35',p:[['auto',0.5],['ship',1.2]]},
+  {id:'review',t:'HUMAN-REVIEW',x:.92,y:.86,a:'#34d399',p:[['approve',0.63],['hold',0.2]]}
+ ];
+ const idx={};N.forEach((n,i)=>idx[n.id]=i);
+ /* edges: layered + cross */
+ const L0=['feeds','sensors','user'],L1=['ingest','norm','enrich','probe'],L2=['corr','threat','guard','evals'],L3=['anom','llm','queue'],L4=['alert','risk','resp','review'];
+ const E=[];const link=(a,b)=>E.push([idx[a],idx[b]]);
+ function dense(A,B,pr){A.forEach(a=>B.forEach(b=>{if(Math.random()<pr)link(a,b)}))}
+ dense(L0,L1,0.8);dense(L1,L2,0.7);dense(L2,L3,0.75);dense(L3,L4,0.8);dense(L1,L3,0.18);dense(L2,L4,0.2);dense(L0,L2,0.1);
+ // ensure every node has at least one edge
+ N.forEach((n,i)=>{if(!E.some(e=>e[0]===i||e[1]===i)){link(n.id,N[(i+1)%N.length].id)}});
+ const sig=E.map((e,i)=>({e:i,off:Math.random(),sp:0.15+Math.random()*0.35,hot:Math.random()<0.22}));
+ document.getElementById('lgN').textContent=N.length;document.getElementById('lgE').textContent=E.length;
+ const cv=document.getElementById('lgCanvas');const ctx=cv.getContext('2d');let W,H,BW,BH,frame=0,t0=Date.now();
+ function size(){W=cv.width=cv.offsetWidth||900;H=cv.height=540;BW=Math.max(96,W*0.11);BH=52}
+ size();
+ const px=n=>n.x*W,py=n=>n.y*H;
+ function ctrl(ax,ay,bx,by){const mx=(ax+bx)/2,my=(ay+by)/2;const dx=bx-ax,dy=by-ay;const len=Math.hypot(dx,dy)||1;return [mx-dy/len*40,my+dx/len*40]}
+ function bez(ax,ay,cx,cy,bx,by,tt){const u=1-tt;return [u*u*ax+2*u*tt*cx+tt*tt*bx,u*u*ay+2*u*tt*cy+tt*tt*by]}
+ function draw(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==W)size();frame++;const now=Date.now();
+   ctx.clearRect(0,0,W,H);
+   // edges
+   E.forEach((e,i)=>{const A=N[e[0]],B=N[e[1]];const ax=px(A),ay=py(A),bx=px(B),by=py(B);const[cx,cy]=ctrl(ax,ay,bx,by);
+     const s=sig.find(x=>x.e===i);const hot=s&&s.hot;
+     ctx.strokeStyle=hot?'rgba(244,114,182,0.33)':'rgba(255,255,255,0.055)';ctx.lineWidth=hot?1.1:0.7;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(cx,cy,bx,by);ctx.stroke()});
+   // signals (traveling dots)
+   const tt=now/1000;sig.forEach(s=>{const e=E[s.e];const A=N[e[0]],B=N[e[1]];const ax=px(A),ay=py(A),bx=px(B),by=py(B);const[cx,cy]=ctrl(ax,ay,bx,by);const p=((tt*s.sp+s.off)%1);const[x,y]=bez(ax,ay,cx,cy,bx,by,p);ctx.fillStyle=s.hot?'#f472b6':'#22d3ee';ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(x,y,s.hot?2.2:1.6,0,6.3);ctx.fill();ctx.globalAlpha=1});
+   // node boxes
+   N.forEach((n,i)=>{const x=px(n)-BW/2,y=py(n)-BH/2;const pulse=0.5+0.5*Math.sin(now/600+i);
+     ctx.fillStyle='#0b1420';ctx.strokeStyle=n.a;ctx.lineWidth=1;roundRect(x,y,BW,BH,5);ctx.fill();ctx.stroke();
+     ctx.fillStyle=n.a;ctx.fillRect(x,y,BW,3);
+     ctx.fillStyle='#dfeefc';ctx.font='700 9.5px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText(n.t,x+7,y+16);
+     n.p.forEach((pr,k)=>{const ry=y+28+k*11;ctx.fillStyle='#7fa6d6';ctx.font='8px JetBrains Mono,monospace';ctx.fillText(pr[0],x+7,ry);
+       const val=typeof pr[1]==='number'?pr[1]:0;ctx.fillStyle=n.a;ctx.textAlign='right';ctx.fillText(typeof pr[1]==='number'?(pr[1]<=1?(pr[1]).toFixed(2):pr[1]).toString():pr[1],x+BW-7,ry);ctx.textAlign='left';
+       // mini bar
+       const bw=(BW-14);const fillw=typeof pr[1]==='number'?Math.min(1,(pr[1]<=1?pr[1]:pr[1]/10))*bw:bw*0.5;ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(x+7,ry+2,bw,2);ctx.fillStyle=n.a;ctx.globalAlpha=0.5+0.5*pulse;ctx.fillRect(x+7,ry+2,fillw*(0.85+0.15*pulse),2);ctx.globalAlpha=1})});
+   document.getElementById('lgF').textContent=String(frame).padStart(4,'0');
+   document.getElementById('lgT').textContent=((now-t0)/1000).toFixed(1);
+   document.getElementById('lgS').textContent=sig.length;
+ }
+ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+ viewTimers.push(setInterval(draw,40));draw();
+ /* code panel */
+ document.getElementById('lgCode').textContent=`def pipeline(ev):
+  ev = ingest(ev)
+  ev = normalize(ev)
+  ev = geo_enrich(ev)
+  if probe.ready: probe(ev.ip)
+  s = correlate(ev, rules)
+  s += threat_intel(ev.iocs)
+  if guardrails.block(ev):
+     return drop(ev)
+  r = anomaly_ai(s)
+  if r.score > 0.7:
+     alert(ev, sev=r.score)
+     respond(ev)`;
+ /* run log */
+ const LOGS=['evals saved 39159.json','probe → 11 ports','ioc match: lockbit3','geo_enrich ipwho ok','correlate rule#'+rnd(1,128)+' hit','anomaly z='+ (Math.random()*3).toFixed(2),'guardrail block inj','queue +'+rnd(1,9)+' json','threat feed sync 91%','response auto-ship','dns resolve ok','ransomwatch +'+rnd(1,5)];
+ const logEl=document.getElementById('lgLog');let lc=0;
+ function pushLog(){const l=LOGS[rnd(0,LOGS.length-1)];const d=new Date().toISOString().slice(11,19);logEl.insertAdjacentHTML('afterbegin',`<div><span style="color:var(--muted2)">${d}</span> <span style="color:#34d399">✓</span> ${esc(l)}</div>`);while(logEl.children.length>40)logEl.lastChild.remove();lc++;document.getElementById('lgRate').textContent=rnd(28,46)+'/s'}
+ for(let i=0;i<8;i++)pushLog();viewTimers.push(setInterval(pushLog,700));
+ /* dispatch */
+ const workers=Array.from({length:9},(_,i)=>({n:'w'+(i+1),p:rnd(20,95)}));
+ function renderDisp(){document.getElementById('lgDisp').innerHTML=workers.map(w=>`<div class="hbar-row"><span class="hbar-l">${w.n}</span><div class="hbar-t"><div class="hbar-f" style="width:${w.p}%;background:${w.p>90?'#34d399':'#22d3ee'}"></div></div><span class="hbar-v">${w.p}%</span></div>`).join('')}
+ renderDisp();viewTimers.push(setInterval(()=>{workers.forEach(w=>{w.p=w.p>=100?rnd(15,40):Math.min(100,w.p+rnd(2,16))});renderDisp()},900));
+ /* cost */
+ let stars=409500;
+ function renderCost(){stars+=rnd(0,40);document.getElementById('lgCost').innerHTML=`<div class="ip-row"><span class="l">repos</span><span class="v">9</span></div><div class="ip-row"><span class="l">concepts</span><span class="v">9/9</span></div><div class="ip-row"><span class="l">layers</span><span class="v">5</span></div><div style="text-align:center;margin:12px 0 4px"><div style="font-size:26px;font-weight:800;color:var(--cyan);font-family:'JetBrains Mono',monospace">${(stars/1000).toFixed(1)}K</div><div class="mini" style="color:var(--muted2)">total stars (eq)</div></div><div class="ip-row"><span class="l">learning cost</span><span class="v" style="color:#34d399">$0 · free</span></div>`}
+ renderCost();viewTimers.push(setInterval(renderCost,1500));
 }
 
 /* ===================== ՀՐԱՄԱՆԱՏԱՐԱԿԱՆ ԿԵՆՏՐՈՆ (multi-panel) ===================== */
