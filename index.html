@@ -715,7 +715,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
-    <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">313</span></div>
+    <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">855</span></div>
     <div class="nav-item" data-v="map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg><span class="label">Հարձակ. քարտեզ</span><span class="badge alert" data-k="active">0</span></div>
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
@@ -2842,6 +2842,305 @@ function vArsenal(){
   {n:'Online գործիքներ',d:'VIEW',k:'view',v:'tools'},{n:'Token map',d:'VIEW',k:'view',v:'tokens'},{n:'Պաշտպ. մակարդակ',d:'VIEW',k:'view',v:'defense'},
   {n:'Օգտատերեր',d:'VIEW',k:'view',v:'users'},{n:'Հաշվետվ.',d:'VIEW',k:'view',v:'reports'},{n:'Connectors',d:'VIEW',k:'view',v:'connectors'}
  ];
+ /* ===================== +500 GENERATED TOOL FAMILIES ===================== */
+ ;(function(){
+  const enc=new TextEncoder();
+  const te=s=>enc.encode(s);
+  const add=(n,d,ph,def,f,area)=>T.push({n:n,d:d,k:'run',ph:ph||'մուտք',def:def,f:f,area:area?1:0});
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const two=v=>{const i=String(v).indexOf('|');return i<0?[v,'']:[v.slice(0,i),v.slice(i+1)]};
+  const parts=v=>String(v).split('|');
+ 
+  /* ---- CRYPTO: Caesar 1..25 ---- */
+  for(let k=1;k<=25;k++){add('Caesar shift +'+k,'CRYPTO','տեքստ','Hello World',v=>O(String(v).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+k)%26+b)})))}
+ 
+  /* ---- CRYPTO: simple reversible classics ---- */
+  add('ROT13','CRYPTO','տեքստ','Hello',v=>O(String(v).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b)})));
+  add('ROT47','CRYPTO','տեքստ','Hello!',v=>O([...String(v)].map(c=>{const o=c.charCodeAt(0);return o>=33&&o<=126?String.fromCharCode(33+(o-33+47)%94):c}).join('')));
+  add('Atbash','CRYPTO','տեքստ','Hello',v=>O(String(v).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode(b+25-(c.charCodeAt(0)-b))})));
+  add('A1Z26 encode','CRYPTO','տեքստ','abc',v=>O([...String(v).toLowerCase()].map(c=>/[a-z]/.test(c)?(c.charCodeAt(0)-96):c===' '?'/':'').filter(x=>x!=='').join(' ')));
+  add('A1Z26 decode','CRYPTO','1 2 3','8 5 12 12 15',v=>O(String(v).trim().split(/[\s]+/).map(n=>n==='/'?' ':String.fromCharCode(+n+96)).join('')));
+  add('Morse encode','CRYPTO','տեքստ','SOS',v=>O([...String(v).toLowerCase()].map(c=>MORSE[c]||(c===' '?'/':'')).join(' ')));
+  add('Morse decode','CRYPTO','... --- ...','... --- ...',v=>O(String(v).trim().split(' ').map(c=>c==='/'?' ':(RMORSE[c]||'')).join('')));
+  add('Vigenère encode','CRYPTO','text|key','HELLO|KEY',v=>{const[t,k]=two(v);if(!k)return O('key պետք է՝ text|key');let i=0;return O(String(t).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97,s=k[i++%k.length].toLowerCase().charCodeAt(0)-97;return String.fromCharCode((c.charCodeAt(0)-b+s)%26+b)}))});
+  add('Vigenère decode','CRYPTO','text|key','RIJVS|KEY',v=>{const[t,k]=two(v);if(!k)return O('text|key');let i=0;return O(String(t).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97,s=k[i++%k.length].toLowerCase().charCodeAt(0)-97;return String.fromCharCode((c.charCodeAt(0)-b-s+26)%26+b)}))});
+  add('XOR (hex key)','CRYPTO','text|hexkey','secret|ff',v=>{const[t,k]=two(v);const key=(k.match(/../g)||['00']).map(h=>parseInt(h,16));const b=te(t);return O([...b].map((x,i)=>(x^key[i%key.length]).toString(16).padStart(2,'0')).join(''))});
+  add('Affine encode','CRYPTO','text|a|b','HELLO|5|8',v=>{const[t,a,b]=parts(v);const A=+a,B=+b;return O(String(t).replace(/[a-z]/gi,c=>{const base=c<='Z'?65:97;return String.fromCharCode((A*(c.charCodeAt(0)-base)+B)%26+base)}))});
+  add('Rail-fence encode','CRYPTO','text|rails','WEAREDISCOVERED|3',v=>{const[t,r]=two(v);const R=+r||3;const rows=Array.from({length:R},()=>'');let x=0,d=1;for(const c of String(t)){rows[x]+=c;if(x===0)d=1;else if(x===R-1)d=-1;x+=d}return O(rows.join(''))});
+  add('Bacon encode','CRYPTO','text','HELLO',v=>O([...String(v).toUpperCase()].map(c=>{if(c<'A'||c>'Z')return'';const n=c.charCodeAt(0)-65;return n.toString(2).padStart(5,'0').replace(/0/g,'A').replace(/1/g,'B')}).join(' ')));
+  add('Leetspeak','CRYPTO','text','elite hacker',v=>{const m={a:'4',e:'3',i:'1',o:'0',s:'5',t:'7',l:'1',g:'9',b:'8'};return O([...String(v).toLowerCase()].map(c=>m[c]||c).join(''))});
+  add('NATO phonetic','CONV','text','ABC',v=>{const N={a:'Alfa',b:'Bravo',c:'Charlie',d:'Delta',e:'Echo',f:'Foxtrot',g:'Golf',h:'Hotel',i:'India',j:'Juliett',k:'Kilo',l:'Lima',m:'Mike',n:'November',o:'Oscar',p:'Papa',q:'Quebec',r:'Romeo',s:'Sierra',t:'Tango',u:'Uniform',v:'Victor',w:'Whiskey',x:'Xray',y:'Yankee',z:'Zulu'};return O([...String(v).toLowerCase()].map(c=>N[c]||c).join(' '))});
+ 
+  /* ---- CRYPTO: hashing (SubtleCrypto) ---- */
+  ['SHA-1','SHA-256','SHA-384','SHA-512'].forEach(a=>add(a+' hash','CRYPTO','տեքստ','vahan',async v=>O(await sha(a,String(v)))));
+  add('MD5 hash','CRYPTO','տեքստ','vahan',v=>O(md5(String(v))));
+  add('CRC32','CRYPTO','տեքստ','vahan',v=>O(crc32(String(v))));
+  add('Double SHA-256','CRYPTO','տեքստ','vahan',async v=>{const h1=await sha('SHA-256',String(v));return O(await sha('SHA-256',h1))});
+  ['SHA-1','SHA-256','SHA-512'].forEach(a=>add('HMAC-'+a,'CRYPTO','text|key','msg|secret',async v=>{const[t,k]=two(v);const key=await crypto.subtle.importKey('raw',te(k),{name:'HMAC',hash:a},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,te(t));return O([...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join(''))}));
+ 
+  /* ---- CRYPTO: generators / tokens ---- */
+  add('UUID v4','CRYPTO','(Run)','',()=>O(crypto.randomUUID()));
+  add('Random hex (32B)','CRYPTO','bytes','32',v=>{const n=Math.min(+v||32,256);const a=new Uint8Array(n);crypto.getRandomValues(a);return O([...a].map(x=>x.toString(16).padStart(2,'0')).join(''))});
+  add('Random base64 (24B)','CRYPTO','bytes','24',v=>{const n=Math.min(+v||24,256);const a=new Uint8Array(n);crypto.getRandomValues(a);return O(btoa(String.fromCharCode(...a)))});
+  add('Password generator','CRYPTO','length','20',v=>{const n=Math.min(+v||20,128);const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';const a=new Uint8Array(n);crypto.getRandomValues(a);return O([...a].map(x=>cs[x%cs.length]).join(''))});
+  add('Passphrase (diceware-ish)','CRYPTO','words','5',v=>{const n=Math.min(+v||5,12);const W=['anvtang','vahan','mitk','pashtpan','hartak','canc','kod','bots','tirax','zcanc','himn','ujeg','sporte','hska','bari'];const a=new Uint32Array(n);crypto.getRandomValues(a);return O([...a].map(x=>W[x%W.length]).join('-'))});
+  add('TOTP code','CRYPTO','base32 secret','JBSWY3DPEHPK3PXP',async v=>{const b32=String(v).replace(/=+$/,'').toUpperCase();const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const c of b32){const i=A.indexOf(c);if(i<0)continue;bits+=i.toString(2).padStart(5,'0')}const bytes=bits.match(/.{8}/g).map(b=>parseInt(b,2));const key=await crypto.subtle.importKey('raw',new Uint8Array(bytes),{name:'HMAC',hash:'SHA-1'},false,['sign']);const ctr=Math.floor(Date.now()/30000);const msg=new Uint8Array(8);let c=ctr;for(let i=7;i>=0;i--){msg[i]=c&255;c=Math.floor(c/256)}const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg));const off=sig[19]&15;const code=((sig[off]&127)<<24|sig[off+1]<<16|sig[off+2]<<8|sig[off+3])%1000000;return O(String(code).padStart(6,'0'))});
+  add('JWT decode','CRYPTO','token','eyJ...',v=>{const p=String(v).split('.');if(p.length<2)return O('⚠ անվավեր JWT');try{const h=JSON.parse(atob(p[0].replace(/-/g,'+').replace(/_/g,'/')));const b=JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/')));return O(JSON.stringify(h,null,1))+row('—','—')+O(JSON.stringify(b,null,1))}catch(e){return O('⚠ decode սխալ')}});
+  add('AES-GCM encrypt','CRYPTO','text|pass','secret|pw123',async v=>{const[t,p]=two(v);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const km=await crypto.subtle.importKey('raw',te(p),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:1e5,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te(t)));const out=new Uint8Array([...salt,...iv,...ct]);return O(btoa(String.fromCharCode(...out)))});
+  add('AES-GCM decrypt','CRYPTO','blob|pass','...|pw123',async v=>{const[b,p]=two(v);const raw=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);const km=await crypto.subtle.importKey('raw',te(p),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:1e5,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);return O(new TextDecoder().decode(pt))});
+ 
+  /* ---- CONV: base/text encodings ---- */
+  add('Base64 encode','CONV','text','vahan',v=>O(b64(String(v))));
+  add('Base64 decode','CONV','b64','dmFoYW4=',v=>{try{return O(b64d(String(v)))}catch(e){return O('⚠')}});
+  add('Base64URL encode','CONV','text','vahan',v=>O(b64(String(v)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')));
+  add('Base64URL decode','CONV','b64url','dmFoYW4',v=>{try{let s=String(v).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return O(b64d(s))}catch(e){return O('⚠')}});
+  add('Hex encode','CONV','text','vahan',v=>O([...te(v)].map(x=>x.toString(16).padStart(2,'0')).join('')));
+  add('Hex decode','CONV','hex','766168616e',v=>{try{return O(new TextDecoder().decode(Uint8Array.from(String(v).replace(/\s/g,'').match(/../g),h=>parseInt(h,16))))}catch(e){return O('⚠')}});
+  add('Binary encode','CONV','text','Hi',v=>O([...te(v)].map(x=>x.toString(2).padStart(8,'0')).join(' ')));
+  add('Binary decode','CONV','bits','01001000',v=>{try{return O(String(v).trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join(''))}catch(e){return O('⚠')}});
+  add('Octal encode','CONV','text','Hi',v=>O([...te(v)].map(x=>x.toString(8)).join(' ')));
+  add('Decimal (ASCII) encode','CONV','text','Hi',v=>O([...te(v)].join(' ')));
+  add('Decimal (ASCII) decode','CONV','nums','72 105',v=>O(String(v).trim().split(/\s+/).map(n=>String.fromCharCode(+n)).join('')));
+  add('URL encode','CONV','text','a b&c',v=>O(encodeURIComponent(String(v))));
+  add('URL decode','CONV','text','a%20b',v=>{try{return O(decodeURIComponent(String(v)))}catch(e){return O('⚠')}});
+  add('HTML entity encode','CONV','text','<b>&',v=>O(String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')));
+  add('HTML entity decode','CONV','text','&lt;b&gt;',v=>O(String(v).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')));
+  add('Unicode escape','CONV','text','Ա',v=>O([...String(v)].map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join('')));
+  add('Unicode unescape','CONV','\\uXXXX','\\u0531',v=>{try{return O(String(v).replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))))}catch(e){return O('⚠')}});
+  add('Quoted-printable encode','CONV','text','café',v=>O([...te(v)].map(b=>b===32?' ':(b<33||b>126||b===61)?'='+b.toString(16).padStart(2,'0').toUpperCase():String.fromCharCode(b)).join('')));
+  add('Base32 encode','CONV','text','vahan',v=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const b of te(v))bits+=b.toString(2).padStart(8,'0');let o='';for(let i=0;i<bits.length;i+=5)o+=A[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];while(o.length%8)o+='=';return O(o)});
+  add('Base58 encode','CONV','text','vahan',v=>{const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let bytes=[...te(v)];let zeros=0;while(zeros<bytes.length&&bytes[zeros]===0)zeros++;let num=bytes.slice();let out='';let b=num.slice();while(b.some(x=>x)){let rem=0;for(let i=0;i<b.length;i++){const cur=rem*256+b[i];b[i]=Math.floor(cur/58);rem=cur%58}out=A[rem]+out}return O('1'.repeat(zeros)+out)});
+  add('Reverse text','CONV','text','vahan',v=>O([...String(v)].reverse().join('')));
+ 
+  /* ---- CONV: case transforms ---- */
+  const cases={'UPPERCASE':s=>s.toUpperCase(),'lowercase':s=>s.toLowerCase(),'Title Case':s=>s.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()),'Sentence case':s=>s.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g,c=>c.toUpperCase()),'camelCase':s=>s.toLowerCase().replace(/[^a-z0-9]+(.)/g,(_,c)=>c.toUpperCase()),'snake_case':s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_'),'kebab-case':s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'),'CONSTANT_CASE':s=>s.trim().toUpperCase().replace(/[^A-Z0-9]+/g,'_'),'swapCASE':s=>[...s].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join(''),'aLtErNaTiNg':s=>[...s].map((c,i)=>i%2?c.toUpperCase():c.toLowerCase()).join('')};
+  Object.entries(cases).forEach(([n,fn])=>add('Case: '+n,'CONV','text','Hello World',v=>O(fn(String(v)))));
+  add('Slugify','CONV','text','Իմ Հոդվածը 1',v=>O(String(v).toLowerCase().trim().replace(/[^\wա-և]+/g,'-').replace(/^-+|-+$/g,'')));
+  add('Strip HTML','CONV','html','<b>Hi</b>',v=>O(String(v).replace(/<[^>]+>/g,'')));
+  add('Collapse spaces','CONV','text','a   b',v=>O(String(v).replace(/\s+/g,' ').trim()));
+  add('Tabs → spaces','CONV','text','a\tb',v=>O(String(v).replace(/\t/g,'    ')));
+ 
+  /* ---- ANALYZE: text/data ---- */
+  add('Word count','ANALYZE','text','...',true&&'Hello world foo',v=>row('Words',(String(v).trim().match(/\S+/g)||[]).length)+row('Chars',String(v).length)+row('Lines',String(v).split('\n').length)+row('Bytes',te(v).length));
+  add('Character frequency','ANALYZE','text','hello',v=>{const m={};for(const c of String(v))m[c]=(m[c]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([c,n])=>row(c===' '?'␠':esc(c),n)).join('')},true);
+  add('Shannon entropy','ANALYZE','text','password',v=>{const H=shannon(String(v));return row('Entropy',H.toFixed(3)+' bits/char')+row('Total',(H*String(v).length).toFixed(1)+' bits')});
+  add('N-gram','ANALYZE','text|n','hello|2',v=>{const[t,n]=two(v);const N=+n||2;const g=[];for(let i=0;i<=t.length-N;i++)g.push(t.slice(i,i+N));return O(g.join(' · '))},true);
+  add('Levenshtein distance','ANALYZE','a|b','kitten|sitting',v=>{const[a,b]=two(v);const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return row('Distance',d[m][n])});
+  add('Sort lines','ANALYZE','lines','c\na\nb',v=>O(String(v).split('\n').sort().join('\n')),true);
+  add('Dedupe lines','ANALYZE','lines','a\na\nb',v=>O([...new Set(String(v).split('\n'))].join('\n')),true);
+  add('Reverse lines','ANALYZE','lines','a\nb\nc',v=>O(String(v).split('\n').reverse().join('\n')),true);
+  add('Number lines','ANALYZE','lines','a\nb',v=>O(String(v).split('\n').map((l,i)=>(i+1)+'. '+l).join('\n')),true);
+  add('Remove blank lines','ANALYZE','lines','a\n\nb',v=>O(String(v).split('\n').filter(l=>l.trim()).join('\n')),true);
+  add('Count matches','ANALYZE','text|needle','abcabc|bc',v=>{const[t,n]=two(v);if(!n)return O('text|needle');return row('Matches',t.split(n).length-1)});
+  add('Find & replace','ANALYZE','text|find|repl','aaa|a|b',v=>{const[t,f,r]=parts(v);return O(String(t).split(f).join(r||''))},true);
+  add('Extract numbers','ANALYZE','text','a12 b3.5',v=>{const ns=(String(v).match(/-?\d+\.?\d*/g)||[]).map(Number);return O(ns.join(', '))+row('Sum',ns.reduce((a,b)=>a+b,0))+row('Avg',ns.length?(ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(2):'—')},true);
+  add('JSON pretty','ANALYZE','json','{"a":1}',v=>{try{return O(JSON.stringify(JSON.parse(v),null,2))}catch(e){return O('⚠ '+e.message)}},true);
+  add('JSON minify','ANALYZE','json','{ "a": 1 }',v=>{try{return O(JSON.stringify(JSON.parse(v)))}catch(e){return O('⚠ '+e.message)}},true);
+  add('JSON validate','ANALYZE','json','{"a":1}',v=>{try{JSON.parse(v);return row('Valid','✓ ԱՅՈ')}catch(e){return row('Valid','✗ '+esc(e.message))}},true);
+  add('CSV → JSON','ANALYZE','csv','a,b\n1,2',v=>{const[h,...rows]=String(v).trim().split('\n').map(l=>l.split(','));return O(JSON.stringify(rows.map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),(r[i]||'').trim()]))),null,1))},true);
+  add('Defang IOC','ANALYZE','ioc','http://evil.com 1.2.3.4',v=>O(String(v).replace(/\./g,'[.]').replace(/https?:\/\//gi,m=>m.replace(':','[:]')).replace(/@/g,'[@]')),true);
+  add('Refang IOC','ANALYZE','ioc','hxxp://evil[.]com',v=>O(String(v).replace(/\[\.\]/g,'.').replace(/\[:\]/g,':').replace(/\[@\]/g,'@').replace(/hxxp/gi,'http')),true);
+  add('Hexdump','ANALYZE','text','Vahan',v=>{const b=te(v);let o='';for(let i=0;i<b.length;i+=16){const sl=[...b.slice(i,i+16)];o+=i.toString(16).padStart(8,'0')+'  '+sl.map(x=>x.toString(16).padStart(2,'0')).join(' ').padEnd(48)+' '+sl.map(x=>x>=32&&x<127?String.fromCharCode(x):'.').join('')+'\n'}return O(o)},true);
+ 
+  /* ---- IPNET: IP / subnet math ---- */
+  add('IP → integer','IPNET','IP','8.8.8.8',v=>row('Int',ip2int(String(v).trim())));
+  add('Integer → IP','IPNET','int','134744072',v=>row('IP',int2ip(+v)));
+  add('IP class','IPNET','IP','10.0.0.1',v=>{const o=+String(v).split('.')[0];const c=o<128?'A':o<192?'B':o<224?'C':o<240?'D (multicast)':'E';return row('Class',c)});
+  add('IP is private?','IPNET','IP','192.168.1.1',v=>{const n=ip2int(String(v).trim());const pr=[[ip2int('10.0.0.0'),ip2int('10.255.255.255')],[ip2int('172.16.0.0'),ip2int('172.31.255.255')],[ip2int('192.168.0.0'),ip2int('192.168.255.255')]];return row('Private',pr.some(([a,b])=>n>=a&&n<=b)?'✓ ԱՅՈ':'✗ Ոչ')});
+  add('IP → binary','IPNET','IP','192.168.0.1',v=>O(String(v).trim().split('.').map(o=>(+o).toString(2).padStart(8,'0')).join('.')));
+  add('CIDR → range','IPNET','CIDR','192.168.1.0/24',v=>{const[ip,p]=String(v).trim().split('/');const b=+p;const base=ip2int(ip)&(b===0?0:(~0<<(32-b))>>>0);const last=(base|(b===0?0xFFFFFFFF:(~(~0<<(32-b))>>>0)))>>>0;return row('Network',int2ip(base))+row('Broadcast',int2ip(last))+row('Hosts',b>=31?2:(last-base-1))});
+  add('CIDR → netmask','IPNET','prefix','24',v=>{const b=+v;return row('Netmask',int2ip((b===0?0:(~0<<(32-b)))>>>0))});
+  add('Netmask → prefix','IPNET','mask','255.255.255.0',v=>{const n=ip2int(String(v).trim());let c=0,x=n;while(x){c+=x&1;x>>>=1}return row('Prefix','/'+c)});
+  add('Wildcard mask','IPNET','prefix','24',v=>{const b=+v;return row('Wildcard',int2ip((~(~0<<(32-b)))>>>0))});
+  add('PTR (reverse) name','IPNET','IP','8.8.8.8',v=>O(String(v).trim().split('.').reverse().join('.')+'.in-addr.arpa'));
+  add('IPv6 expand','IPNET','IPv6','2001:db8::1',v=>{let s=String(v).trim();const[h,t]=s.split('::');const hp=h?h.split(':'):[],tp=t?t.split(':'):[];const mid=Array(8-hp.length-tp.length).fill('0');const all=[...hp,...mid,...tp].map(x=>x.padStart(4,'0'));return O(all.join(':'))});
+  add('EUI-64 from MAC','IPNET','MAC','00:11:22:33:44:55',v=>{const m=String(v).trim().replace(/[:-]/g,'').match(/../g);if(!m||m.length!==6)return O('⚠');const b=parseInt(m[0],16)^2;return O([b.toString(16).padStart(2,'0'),m[1],m[2],'ff','fe',m[3],m[4],m[5]].join('').match(/..../g).join(':'))});
+  add('MAC normalize','IPNET','MAC','0011.2233.4455',v=>{const h=String(v).replace(/[^0-9a-f]/gi,'');if(h.length!==12)return O('⚠');return O(h.match(/../g).join(':').toLowerCase())});
+ 
+  /* ---- IPNET: regex IOC extractors ---- */
+  const EX={'Emails':/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi,'IPv4':/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'IPv6':/\b(?:[a-f0-9]{1,4}:){2,7}[a-f0-9]{1,4}\b/gi,'URLs':/https?:\/\/[^\s"'<>]+/gi,'Domains':/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi,'MD5':/\b[a-f0-9]{32}\b/gi,'SHA-1':/\b[a-f0-9]{40}\b/gi,'SHA-256':/\b[a-f0-9]{64}\b/gi,'BTC addr':/\b(?:bc1|[13])[a-zA-HJ-NP-Z0-9]{25,39}\b/g,'ETH addr':/\b0x[a-f0-9]{40}\b/gi,'CVE':/CVE-\d{4}-\d{4,7}/gi,'MAC':/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi,'UUID':/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,'JWT':/\beyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\b/g,'Credit-card-like':/\b(?:\d[ -]?){13,16}\b/g,'Hashtags':/#\w+/g,'Mentions':/@\w+/g};
+  Object.entries(EX).forEach(([n,re])=>add('Extract: '+n,'IPNET','տեքստ/լոգ','sample 8.8.8.8 a@b.com',v=>{const m=[...new Set(String(v).match(re)||[])];return m.length?O(m.join('\n'))+row('Count',m.length):O('— չգտնվեց')},true));
+ 
+  /* ---- IPNET: validators ---- */
+  const VAL={'Email':s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),'URL':s=>{try{new URL(s);return true}catch(e){return false}},'IPv4':s=>/^(\d{1,3}\.){3}\d{1,3}$/.test(s)&&s.split('.').every(o=>+o<256),'MAC':s=>/^(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(s),'CIDR':s=>/^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(s),'Domain':s=>/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(s),'UUID':s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s),'Luhn (card)':s=>luhn(s),'Hex color':s=>/^#?[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(s),'Semver':s=>/^\d+\.\d+\.\d+(?:[-+].+)?$/.test(s),'ISO date':s=>!isNaN(Date.parse(s))};
+  Object.entries(VAL).forEach(([n,fn])=>add('Validate: '+n,'IPNET','արժեք','test',v=>row(n,fn(String(v).trim())?'✓ վավեր':'✗ անվավեր')));
+ 
+  /* ---- CONV: number / time / unit ---- */
+  add('Unix → ISO','CONV','epoch','1700000000',v=>O(new Date((+v)*(String(v).length>11?1:1000)).toISOString()));
+  add('ISO → Unix','CONV','date','2024-01-01',v=>row('Epoch',Math.floor(Date.parse(v)/1000)));
+  add('Now (epoch)','CONV','(Run)','',()=>row('Unix',Math.floor(Date.now()/1000))+row('ISO',new Date().toISOString()));
+  add('Dec → Hex','CONV','n','255',v=>O((+v).toString(16)));
+  add('Dec → Binary','CONV','n','10',v=>O((+v).toString(2)));
+  add('Dec → Octal','CONV','n','64',v=>O((+v).toString(8)));
+  add('Hex → Dec','CONV','hex','ff',v=>row('Dec',parseInt(v,16)));
+  add('Binary → Dec','CONV','bits','1010',v=>row('Dec',parseInt(v,2)));
+  add('Base-N convert','CONV','num|from|to','ff|16|2',v=>{const[n,f,t]=parts(v);return O(parseInt(n,+f).toString(+t))});
+  add('Bytes → human','CONV','bytes','1536000',v=>{let n=+v;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return row('Size',n.toFixed(2)+' '+u[i])});
+  add('Roman numeral','CONV','n','2024',v=>{let n=+v;const M=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const[x,s]of M)while(n>=x){o+=s;n-=x}return O(o)});
+  add('GCD / LCM','CONV','a|b','12|18',v=>{const[a,b]=two(v).map(Number);const g=(x,y)=>y?g(y,x%y):x;const gg=g(a,b);return row('GCD',gg)+row('LCM',a*b/gg)});
+  add('Percentage','CONV','part|whole','25|200',v=>{const[p,w]=two(v).map(Number);return row('%',(p/w*100).toFixed(2)+'%')});
+  add('Hex color → RGB','CONV','#hex','#f4a73b',v=>{const h=String(v).replace('#','');const n=parseInt(h,16);return row('RGB','rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')')});
+  add('RGB → Hex','CONV','r,g,b','244,167,59',v=>{const[r,g,b]=String(v).split(',').map(Number);return O('#'+[r,g,b].map(x=>(x&255).toString(16).padStart(2,'0')).join(''))});
+  add('°C → °F','CONV','celsius','36.6',v=>row('°F',(+v*9/5+32).toFixed(1)));
+  add('km → miles','CONV','km','42.2',v=>row('mi',(+v*0.621371).toFixed(2)));
+ 
+  /* ---- GEOINT (IPNET disc) ---- */
+  add('Haversine distance','IPNET','lat,lon|lat,lon','40.18,44.51|55.75,37.61',v=>{const[a,b]=two(v);const[la1,lo1]=a.split(',').map(Number),[la2,lo2]=b.split(',').map(Number);const R=6371,d2r=Math.PI/180;const dLa=(la2-la1)*d2r,dLo=(lo2-lo1)*d2r;const x=Math.sin(dLa/2)**2+Math.cos(la1*d2r)*Math.cos(la2*d2r)*Math.sin(dLo/2)**2;return row('Distance',(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))).toFixed(1)+' km')});
+  add('Bearing','IPNET','lat,lon|lat,lon','40.18,44.51|55.75,37.61',v=>{const[a,b]=two(v);const[la1,lo1]=a.split(',').map(Number),[la2,lo2]=b.split(',').map(Number);const d2r=Math.PI/180;const y=Math.sin((lo2-lo1)*d2r)*Math.cos(la2*d2r);const x=Math.cos(la1*d2r)*Math.sin(la2*d2r)-Math.sin(la1*d2r)*Math.cos(la2*d2r)*Math.cos((lo2-lo1)*d2r);return row('Bearing',((Math.atan2(y,x)/d2r+360)%360).toFixed(1)+'°')});
+  add('DMS → decimal','IPNET','40 10 48 N','40 10 48 N',v=>{const[d,m,s,dir]=String(v).trim().split(/\s+/);let dec=+d+ +m/60+ +s/3600;if(/[sw]/i.test(dir))dec=-dec;return row('Decimal',dec.toFixed(6))});
+ 
+  /* ---- NET: live OSINT lookups ---- */
+  add('IP geolocation (live)','NET','IP','8.8.8.8',async v=>{const d=await J('https://ipwho.is/'+encodeURIComponent(String(v).trim()));if(d.success===false)return O('⚠');return row('Loc',((d.flag&&d.flag.emoji)||'')+' '+esc((d.city||'')+', '+(d.country||'')))+row('ASN',esc((d.connection&&('AS'+d.connection.asn))||'—'))+row('ISP',esc((d.connection&&d.connection.isp)||'—'))+row('Coord',d.latitude+', '+d.longitude)});
+  add('InternetDB ports (live)','NET','IP','1.1.1.1',async v=>{const L=await api('/ip',{ip:String(v).trim()});return row('Ports',(L.ports||[]).join(', ')||'—')+row('CVEs',(L.vulns||[]).length)+row('Tags',(L.tags||[]).join(', ')||'—')});
+  add('crt.sh subdomains (live)','NET','domain','github.com',async v=>{const j=await J('https://crt.sh/?q=%25.'+encodeURIComponent(String(v).trim())+'&output=json');const s=[...new Set((j||[]).map(x=>x.name_value).join('\n').split('\n').filter(x=>x&&!x.includes('*')))];return O(s.slice(0,50).join('\n'))+row('Count',s.length)});
+  add('npm package (live)','NET','package','express',async v=>{const j=await J('https://registry.npmjs.org/'+encodeURIComponent(String(v).trim()));const l=j['dist-tags']&&j['dist-tags'].latest;return row('Latest',esc(l||'—'))+row('License',esc(j.license||'—'))+row('Desc',esc((j.description||'').slice(0,80)))});
+  add('PyPI package (live)','NET','package','requests',async v=>{const j=await J('https://pypi.org/pypi/'+encodeURIComponent(String(v).trim())+'/json');const i=j.info||{};return row('Version',esc(i.version||'—'))+row('License',esc(i.license||'—'))+row('Summary',esc((i.summary||'').slice(0,80)))});
+  add('GitHub user (live)','NET','username','torvalds',async v=>{const j=await J('https://api.github.com/users/'+encodeURIComponent(String(v).trim()));return row('Name',esc(j.name||'—'))+row('Repos',j.public_repos||0)+row('Followers',j.followers||0)+row('Since',(j.created_at||'').slice(0,10))});
+  add('GitHub repo (live)','NET','owner/repo','torvalds/linux',async v=>{const j=await J('https://api.github.com/repos/'+String(v).trim());return row('Stars',j.stargazers_count||0)+row('Forks',j.forks_count||0)+row('Lang',esc(j.language||'—'))+row('Issues',j.open_issues_count||0)});
+  add('Wikipedia summary (live)','NET','topic','Armenia',async v=>{const j=await J('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(v).trim()));return O(esc((j.extract||'—').slice(0,400)))});
+  add('Country info (live)','NET','country','Armenia',async v=>{const j=await J('https://restcountries.com/v3.1/name/'+encodeURIComponent(String(v).trim()));const c=j[0]||{};return row('Capital',esc((c.capital||['—'])[0]))+row('Region',esc(c.region||'—'))+row('Pop',(c.population||0).toLocaleString())+row('Cur',esc(Object.keys(c.currencies||{})[0]||'—'))});
+  add('Crypto price (live)','NET','coin id','bitcoin',async v=>{const j=await J('https://api.coingecko.com/api/v3/simple/price?ids='+encodeURIComponent(String(v).trim())+'&vs_currencies=usd,eur');const c=j[String(v).trim().toLowerCase()]||{};return row('USD','$'+(c.usd||'—'))+row('EUR','€'+(c.eur||'—'))});
+  add('FX rate (live)','NET','base','USD',async v=>{const j=await J('https://open.er-api.com/v6/latest/'+encodeURIComponent(String(v).trim().toUpperCase()));const r=j.rates||{};return row('EUR',r.EUR||'—')+row('RUB',r.RUB||'—')+row('AMD',r.AMD||'—')+row('GBP',r.GBP||'—')});
+  add('MAC vendor (live)','NET','MAC','00:1A:2B:3C:4D:5E',async v=>{const r=await fetch('https://api.macvendors.com/'+encodeURIComponent(String(v).trim()));return row('Vendor',esc(await r.text()))});
+  add('EPSS score (live)','NET','CVE','CVE-2021-44228',async v=>{const j=await J('https://api.first.org/data/v1/epss?cve='+encodeURIComponent(String(v).trim().toUpperCase()));const d=(j.data||[])[0]||{};return row('EPSS',d.epss?(d.epss*100).toFixed(2)+'%':'—')+row('Percentile',d.percentile?(d.percentile*100).toFixed(1)+'%':'—')});
+  add('Domain age (live)','NET','domain','google.com',async v=>{const j=await J('https://rdap.org/domain/'+encodeURIComponent(String(v).trim()));const e=(j.events||[]).find(x=>x.eventAction==='registration');if(!e)return O('—');return row('Registered',e.eventDate.slice(0,10))+row('Age',((Date.now()-new Date(e.eventDate))/3.15e10).toFixed(1)+' yr')});
+  add('Reverse DNS (live)','NET','IP','8.8.8.8',async v=>{const name=String(v).trim().split('.').reverse().join('.')+'.in-addr.arpa';const a=await dns(name,'PTR');return row('PTR',esc(a[0]||'—'))});
+  add('Pwned password (k-anon, live)','NET','password','password',async v=>{const h=(await sha('SHA-1',String(v))).toUpperCase();const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5));const t=await r.text();const row2=t.split('\n').find(l=>l.startsWith(h.slice(5)));return row('Pwned',row2?('✗ '+row2.split(':')[1].trim()+' անգամ'):'✓ չի հայտնաբերվել')});
+ 
+  /* ---- NET: DNS record types (live) ---- */
+  ['A','AAAA','MX','NS','TXT','SOA','CAA','CNAME','SRV','DNSKEY','DS','TLSA','NAPTR','CERT','SSHFP','HTTPS','SVCB','PTR','HINFO','LOC'].forEach(t=>add('DNS '+t,'NET','domain','example.com',dnsTool(t)));
+ 
+  /* ---- NET: RIPEstat endpoints (live) ---- */
+  const RIPE={'AS overview':'as-overview','Network info':'network-info','Prefix overview':'prefix-overview','Announced prefixes':'announced-prefixes','ASN neighbours':'asn-neighbours','Routing status':'routing-status','Whois':'whois','RPKI validation':'rpki-validation','Address space usage':'address-space-usage','Routing history':'routing-history','Visibility':'visibility','Related prefixes':'related-prefixes','Prefix routing consistency':'prefix-routing-consistency','AS path length':'as-path-length','BGP state':'bgp-state'};
+  Object.entries(RIPE).forEach(([n,ep])=>add('RIPEstat: '+n,'NET','AS/IP/prefix','AS15169',async v=>{const j=await J('https://stat.ripe.net/data/'+ep+'/data.json?resource='+encodeURIComponent(String(v).trim()));const d=j.data||{};const keys=Object.keys(d).slice(0,8);return keys.map(k=>row(esc(k),esc(JSON.stringify(d[k]).slice(0,90)))).join('')||O('—')}));
+ 
+  /* ===================== BATCH 2 ===================== */
+  /* Caesar decrypt 1..25 */
+  for(let k=1;k<=25;k++){add('Caesar decrypt -'+k,'CRYPTO','տեքստ','Khoor',v=>O(String(v).replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b-k+26*2)%26+b)})))}
+ 
+  /* ciphers / encodings 2 */
+  add('Base32 decode','CONV','b32','OZQWYZLM',v=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const c of String(v).replace(/=+$/,'').toUpperCase()){const i=A.indexOf(c);if(i<0)continue;bits+=i.toString(2).padStart(5,'0')}const by=bits.match(/.{8}/g)||[];return O(by.map(b=>String.fromCharCode(parseInt(b,2))).join(''))});
+  add('Base58 decode','CONV','b58','3yZe7d',v=>{const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let num=0n;for(const c of String(v).trim()){const i=A.indexOf(c);if(i<0)return O('⚠');num=num*58n+BigInt(i)}const bytes=[];while(num>0n){bytes.unshift(Number(num&255n));num>>=8n}return O(new TextDecoder().decode(new Uint8Array(bytes)))});
+  add('ASCII85 encode','CONV','text','Man ',v=>{const b=te(v);let o='';for(let i=0;i<b.length;i+=4){let n=0;const ch=b.slice(i,i+4);for(let j=0;j<4;j++)n=n*256+(ch[j]||0);const grp=[];for(let j=0;j<5;j++){grp.unshift(n%85+33);n=Math.floor(n/85)}o+=grp.slice(0,ch.length+1).map(x=>String.fromCharCode(x)).join('')}return O('<~'+o+'~>')});
+  add('Base36 (number)','CONV','n','123456',v=>O((+v).toString(36)));
+  add('Rail-fence decode','CRYPTO','text|rails','WECRLTEERDSOEEFEAOCAIVDEN|3',v=>{const[t,r]=two(v);const R=+r||3;const len=t.length;const pat=[];let x=0,d=1;for(let i=0;i<len;i++){pat.push(x);if(x===0)d=1;else if(x===R-1)d=-1;x+=d}const idx=pat.map((p,i)=>[p,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=Array(len);let k=0;for(const[,i]of idx)out[i]=t[k++];return O(out.join(''))});
+  add('Affine decode','CRYPTO','text|a|b','ILHHS|5|8',v=>{const[t,a,b]=parts(v);const A=+a,B=+b;const inv=(x=>{for(let i=1;i<26;i++)if((x*i)%26===1)return i;return 1})(A);return O(String(t).replace(/[a-z]/gi,c=>{const base=c<='Z'?65:97;return String.fromCharCode((inv*((c.charCodeAt(0)-base)-B+26*2))%26+base)}))});
+  add('Scytale','CRYPTO','text|cols','WEAREDISCOVERED|5',v=>{const[t,c]=two(v);const C=+c||3;let o='';for(let i=0;i<C;i++)for(let j=i;j<t.length;j+=C)o+=t[j];return O(o)});
+  add('Polybius square','CRYPTO','text','HELLO',v=>{const sq='ABCDEFGHIKLMNOPQRSTUVWXYZ';return O([...String(v).toUpperCase().replace(/J/g,'I')].map(c=>{const i=sq.indexOf(c);return i<0?c:((Math.floor(i/5)+1)+''+(i%5+1))}).join(' '))});
+ 
+  /* non-crypto hashes */
+  add('FNV-1a (32)','CRYPTO','text','vahan',v=>{let h=0x811c9dc5;for(const b of te(v)){h^=b;h=Math.imul(h,0x01000193)>>>0}return O(h.toString(16).padStart(8,'0'))});
+  add('djb2','CRYPTO','text','vahan',v=>{let h=5381;for(const b of te(v))h=(Math.imul(h,33)+b)>>>0;return O(h.toString(16))});
+  add('sdbm','CRYPTO','text','vahan',v=>{let h=0;for(const b of te(v))h=(b+(h<<6)+(h<<16)-h)>>>0;return O(h.toString(16))});
+  add('CRC16 (CCITT)','CRYPTO','text','vahan',v=>{let crc=0xFFFF;for(const b of te(v)){crc^=b<<8;for(let i=0;i<8;i++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF}return O(crc.toString(16).padStart(4,'0'))});
+  add('Luhn checksum','CRYPTO','number','79927398713',v=>row('Valid',luhn(String(v))?'✓':'✗'));
+ 
+  /* text analysis 2 */
+  add('Sentence count','ANALYZE','text','Hi. Bye! Ok?',v=>row('Sentences',(String(v).match(/[.!?]+/g)||[]).length),true);
+  add('Longest line','ANALYZE','lines','a\nabcd\nab',v=>{const L=String(v).split('\n').reduce((a,b)=>b.length>a.length?b:a,'');return row('Longest',esc(L))+row('Len',L.length)},true);
+  add('Reverse words','ANALYZE','text','one two three',v=>O(String(v).trim().split(/\s+/).reverse().join(' ')),true);
+  add('Word frequency','ANALYZE','text','a a b',v=>{const m={};(String(v).toLowerCase().match(/[\wա-ֆ]+/g)||[]).forEach(w=>m[w]=(m[w]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([w,n])=>row(esc(w),n)).join('')},true);
+  add('Count vowels/consonants','ANALYZE','text','hello',v=>{const vw=(String(v).match(/[aeiouաեէըիոու]/gi)||[]).length;return row('Vowels',vw)+row('Letters',(String(v).match(/[a-zա-ֆ]/gi)||[]).length)},true);
+  add('Wrap text (72)','ANALYZE','text','long text...',v=>O(String(v).replace(/(.{1,72})(\s|$)/g,'$1\n')),true);
+  add('Remove punctuation','ANALYZE','text','a,b.c!',v=>O(String(v).replace(/[^\w\sա-ֆ]/g,'')),true);
+  add('Strip ANSI','ANALYZE','text','\\x1b[31mred',v=>O(String(v).replace(/\u001b\[[0-9;]*m/g,'')),true);
+  add('Acronym','ANALYZE','phrase','Security Operations Center',v=>O(String(v).trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase()));
+  add('Pig Latin','ANALYZE','text','hello world',v=>O(String(v).replace(/\b([a-z]+)\b/gi,w=>/^[aeiou]/i.test(w)?w+'way':w.replace(/^([^aeiou]+)(.*)/i,'$2$1ay'))),true);
+ 
+  /* IPNET 2 */
+  add('Next IP','IPNET','IP','1.2.3.4',v=>row('Next',int2ip((ip2int(String(v).trim())+1)>>>0)));
+  add('Previous IP','IPNET','IP','1.2.3.4',v=>row('Prev',int2ip((ip2int(String(v).trim())-1)>>>0)));
+  add('CIDR contains IP?','IPNET','ip|cidr','1.2.3.4|1.2.0.0/16',v=>{const[ip,cidr]=two(v);const[net,p]=cidr.split('/');const b=+p;const mask=b===0?0:(~0<<(32-b))>>>0;return row('Contains',((ip2int(ip)&mask)>>>0)===((ip2int(net)&mask)>>>0)?'✓ ԱՅՈ':'✗ Ոչ')});
+  add('IP range size','IPNET','a|b','1.2.3.0|1.2.3.255',v=>{const[a,b]=two(v);return row('Count',(ip2int(b)-ip2int(a)+1))});
+  add('Is multicast?','IPNET','IP','224.0.0.1',v=>{const o=+String(v).split('.')[0];return row('Multicast',o>=224&&o<=239?'✓':'✗')});
+  add('Is link-local?','IPNET','IP','169.254.1.1',v=>row('Link-local',/^169\.254\./.test(String(v).trim())?'✓':'✗'));
+  add('IPv6 compress','IPNET','IPv6','2001:0db8:0000:0000:0000:0000:0000:0001',v=>{let s=String(v).trim().split(':').map(h=>h.replace(/^0+/,'')||'0').join(':');s=s.replace(/(^|:)0(:0)+(:|$)/,'::').replace(/:{3,}/,'::');return O(s)});
+  add('MAC → IPv6 link-local','IPNET','MAC','00:11:22:33:44:55',v=>{const m=String(v).trim().replace(/[:-]/g,'').match(/../g);if(!m)return O('⚠');const b=(parseInt(m[0],16)^2).toString(16).padStart(2,'0');return O('fe80::'+[b+m[1],m[2]+'ff',m[3]+m[4]? 'fe'+m[3]:'fe'+m[3],m[4]+m[5]].join(':').replace('fe'+m[3],'fe'+m[3]))});
+ 
+  /* validators 2 */
+  add('Validate: IBAN','IPNET','IBAN','GB82WEST12345698765432',v=>{const s=String(v).replace(/\s/g,'').toUpperCase();const r=s.slice(4)+s.slice(0,4);const n=r.replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let rem=0;for(const d of n)rem=(rem*10+ +d)%97;return row('IBAN',rem===1?'✓ վավեր':'✗ անվավեր')});
+  add('Validate: ISBN-13','IPNET','ISBN','9780306406157',v=>{const d=String(v).replace(/\D/g,'');if(d.length!==13)return row('ISBN','✗ երկարություն');let s=0;for(let i=0;i<13;i++)s+=(+d[i])*(i%2?3:1);return row('ISBN',s%10===0?'✓ վավեր':'✗ անվավեր')});
+  add('Validate: EAN-13','IPNET','EAN','4006381333931',v=>{const d=String(v).replace(/\D/g,'');if(d.length!==13)return row('EAN','✗');let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return row('EAN',(10-s%10)%10===+d[12]?'✓ վավեր':'✗ անվավեր')});
+  add('Validate: E.164 phone','IPNET','phone','+37410200000',v=>row('E.164',/^\+[1-9]\d{6,14}$/.test(String(v).trim())?'✓ վավեր':'✗ անվավեր'));
+  add('Validate: port','IPNET','port','443',v=>{const n=+v;return row('Port',Number.isInteger(n)&&n>=0&&n<=65535?'✓ վավեր':'✗ 0–65535')});
+  add('Validate: JSON pointer','IPNET','/a/b','/data/0/id',v=>row('Pointer',/^(\/(([^/~]|~0|~1)*))*$/.test(String(v))?'✓':'✗'));
+ 
+  /* converters 2 */
+  add('Now (ms)','CONV','(Run)','',()=>row('ms',Date.now()));
+  add('Duration → h:m:s','CONV','seconds','3725',v=>{let s=+v;const h=Math.floor(s/3600);s%=3600;return O(h+':'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))});
+  add('Ordinal','CONV','n','21',v=>{const n=+v,s=['th','st','nd','rd'],mod=n%100;return O(n+(s[(mod-20)%10]||s[mod]||s[0]))});
+  add('Prime check','CONV','n','97',v=>{let n=+v;if(n<2)return row('Prime','✗');for(let i=2;i*i<=n;i++)if(n%i===0)return row('Prime','✗ (= '+i+'×'+n/i+')');return row('Prime','✓ ԱՅՈ')});
+  add('Factorial','CONV','n','10',v=>{let n=+v,r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return O(r.toString())});
+  add('Fibonacci(n)','CONV','n','20',v=>{let a=0n,b=1n;for(let i=0;i<+v;i++){[a,b]=[b,a+b]}return O(a.toString())});
+  add('Power of 2?','CONV','n','1024',v=>{const n=+v;return row('Pow2',n>0&&(n&(n-1))===0?'✓':'✗')});
+  add('lb → kg','CONV','lb','150',v=>row('kg',(+v*0.453592).toFixed(2)));
+  add('ft → m','CONV','ft','6',v=>row('m',(+v*0.3048).toFixed(3)));
+  add('Hex → Base64','CONV','hex','766168616e',v=>{try{return O(btoa(String.fromCharCode(...String(v).replace(/\s/g,'').match(/../g).map(h=>parseInt(h,16)))))}catch(e){return O('⚠')}});
+  add('Base64 → Hex','CONV','b64','dmFoYW4=',v=>{try{return O([...atob(String(v))].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))}catch(e){return O('⚠')}});
+ 
+  /* color utils (VIZ) */
+  const hx2rgb=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
+  add('Contrast ratio','VIZ','#hex|#hex','#ffffff|#080a0e',v=>{const[a,b]=two(v);const lum=h=>{const[r,g,bl]=hx2rgb(h).map(x=>{x/=255;return x<=0.03928?x/12.92:((x+0.055)/1.055)**2.4});return 0.2126*r+0.7152*g+0.0722*bl};const l1=lum(a),l2=lum(b);const cr=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);return row('Ratio',cr.toFixed(2)+':1')+row('WCAG AA',cr>=4.5?'✓ անցնում է':'✗')});
+  add('Lighten color','VIZ','#hex|%','#f4a73b|20',v=>{const[h,p]=two(v);const f=+p/100;const[r,g,b]=hx2rgb(h).map(x=>Math.round(x+(255-x)*f));return O('#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''))});
+  add('Complementary color','VIZ','#hex','#f4a73b',v=>{const[r,g,b]=hx2rgb(String(v));return O('#'+[255-r,255-g,255-b].map(x=>x.toString(16).padStart(2,'0')).join(''))});
+  add('Random palette','VIZ','count','5',v=>{const n=Math.min(+v||5,10);let o=[];for(let i=0;i<n;i++){const a=new Uint8Array(3);crypto.getRandomValues(a);o.push('#'+[...a].map(x=>x.toString(16).padStart(2,'0')).join(''))}return O(o.join('  '))});
+ 
+  /* VIZ: chart generators */
+  const chart=(nm,draw)=>add(nm,'VIZ','թվեր՝ 5,8,3,9','12,7,18,9,15,6',v=>{const vals=String(v).split(/[,\s]+/).map(Number).filter(x=>!isNaN(x));return {html:'<canvas id="gchart" style="width:100%;height:200px"></canvas>',after:o=>{const c=o.querySelector('#gchart');if(c)draw(c,vals)}}});
+  chart('Chart: bar',(cv,vals)=>drawBarsLocal(cv,vals,'#f4a73b'));
+  chart('Chart: line',(cv,vals)=>drawLineLocal(cv,vals,'#78a2c8'));
+  chart('Chart: histogram',(cv,vals)=>{const bins=Array(10).fill(0);const mn=Math.min(...vals),mx=Math.max(...vals)||1;vals.forEach(x=>bins[Math.min(9,Math.floor((x-mn)/((mx-mn)||1)*9))]++);drawBarsLocal(cv,bins,'#a78bfa')});
+  add('Chart: pie','VIZ','թվեր','30,20,50',v=>{const vals=String(v).split(/[,\s]+/).map(Number).filter(x=>!isNaN(x));return{html:'<canvas id="gpie" style="width:100%;height:220px"></canvas>',after:o=>{const cv=o.querySelector('#gpie');if(!cv)return;const ctx=cv.getContext('2d');const DPR=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);const tot=vals.reduce((a,b)=>a+b,0)||1;const cols=['#f4a73b','#78a2c8','#49c08a','#a78bfa','#ef4e58','#f2c14e','#f0743c'];let ang=-Math.PI/2;vals.forEach((x,i)=>{const a2=ang+x/tot*Math.PI*2;ctx.beginPath();ctx.moveTo(W/2,H/2);ctx.arc(W/2,H/2,Math.min(W,H)/2-10,ang,a2);ctx.closePath();ctx.fillStyle=cols[i%cols.length];ctx.fill();ang=a2})}}});
+ 
+  /* intel utils */
+  add('Hash identify','ANALYZE','hash','5d41402abc4b2a76b9719d911017c592',v=>{const h=String(v).trim();const t={32:'MD5 / NTLM',40:'SHA-1',56:'SHA-224',64:'SHA-256',96:'SHA-384',128:'SHA-512'}[h.length]||'անհայտ';return row('Length',h.length)+row('Likely',/^[a-f0-9]+$/i.test(h)?t:'ոչ-hex')});
+  add('User-Agent parse','ANALYZE','UA','Mozilla/5.0 ... Chrome/120',v=>{const s=String(v);const br=(s.match(/(Chrome|Firefox|Safari|Edge|OPR|MSIE)\/?\s?([\d.]+)?/i)||[])[0];const os=(s.match(/Windows NT [\d.]+|Mac OS X [\d_]+|Android [\d.]+|iPhone OS [\d_]+|Linux/i)||[])[0];return row('Browser',esc(br||'—'))+row('OS',esc(os||'—'))+row('Mobile',/Mobi|Android|iPhone/i.test(s)?'✓':'✗')});
+  add('URI parse','ANALYZE','url','https://u:p@h.com:8443/a?b=1#c',v=>{try{const u=new URL(String(v).trim());return row('Scheme',u.protocol.replace(':',''))+row('Host',esc(u.hostname))+row('Port',esc(u.port||'—'))+row('Path',esc(u.pathname))+row('Query',esc(u.search||'—'))+row('Fragment',esc(u.hash||'—'))}catch(e){return O('⚠ անվավեր URL')}});
+  add('Query-string parse','ANALYZE','a=1&b=2','user=admin&role=1',v=>{const p=new URLSearchParams(String(v).replace(/^\?/,''));return [...p].map(([k,x])=>row(esc(k),esc(x))).join('')||O('—')});
+  add('Email parse','ANALYZE','email','John <a@b.com>',v=>{const m=String(v).match(/([^<]+)?<?([^\s@<>]+@[^\s@<>]+)>?/);if(!m)return O('⚠');const[,name,addr]=m;const[u,d]=addr.split('@');return row('Name',esc((name||'').trim()||'—'))+row('User',esc(u))+row('Domain',esc(d))});
+  add('TLD extract','ANALYZE','domain','a.b.co.uk',v=>{const p=String(v).trim().toLowerCase().split('.');const two2=['co.uk','com.au','co.jp','com.tr','org.uk','gov.uk','net.au'];const last2=p.slice(-2).join('.');const tld=two2.includes(last2)?p.slice(-3):p.slice(-2);return row('Domain',esc(tld.join('.')))+row('TLD',esc(tld.slice(1).join('.')))+row('Sub',esc(p.slice(0,p.length-tld.length).join('.')||'—'))});
+  add('Typosquat generator','ANALYZE','domain','example.com',v=>{const[name,...rest]=String(v).trim().split('.');const tld='.'+rest.join('.');const out=new Set();for(let i=0;i<name.length;i++){out.add(name.slice(0,i)+name.slice(i+1)+tld);if(i<name.length-1)out.add(name.slice(0,i)+name[i+1]+name[i]+name.slice(i+2)+tld)}const m={o:'0',l:'1',i:'1',e:'3',a:'4',s:'5'};out.add([...name].map(c=>m[c]||c).join('')+tld);return O([...out].slice(0,25).join('\n'))});
+  add('Homoglyph detect','ANALYZE','text','pаypal',v=>{const sus=[...String(v)].filter(c=>c.charCodeAt(0)>127);return sus.length?row('Suspicious',sus.map(c=>esc(c)+' (U+'+c.charCodeAt(0).toString(16).toUpperCase()+')').join(', ')):row('Clean','✓ միայն ASCII')});
+  add('Cron explain','ANALYZE','cron','0 9 * * 1-5',v=>{const[mi,h,dom,mo,dow]=String(v).trim().split(/\s+/);const dn=['Կիր','Երկ','Երք','Չրք','Հնգ','Ուրբ','Շբթ'];return row('Րոպե',esc(mi))+row('Ժամ',esc(h))+row('Օր',esc(dom))+row('Ամիս',esc(mo))+row('Շաբ.օր',esc(dow)+(/^\d(-\d)?$/.test(dow||'')?' ('+(dn[+dow[0]]||'')+')':''))});
+ 
+  /* live OSINT 2 */
+  add('HackerNews top (live)','NET','count','5',async v=>{const ids=await J('https://hacker-news.firebaseio.com/v0/topstories.json');const top=await Promise.all(ids.slice(0,Math.min(+v||5,10)).map(id=>J('https://hacker-news.firebaseio.com/v0/item/'+id+'.json')));return top.map(s=>row(esc((s.title||'').slice(0,50)),(s.score||0)+'↑')).join('')});
+  add('Wayback first snapshot (live)','NET','url','example.com',async v=>{const j=await J('https://archive.org/wayback/available?url='+encodeURIComponent(String(v).trim())+'&timestamp=19960101');const s=j.archived_snapshots&&j.archived_snapshots.closest;return s?row('First',esc(s.timestamp))+row('Status',s.status):O('— snapshot չկա')});
+  add('GitHub org (live)','NET','org','github',async v=>{const j=await J('https://api.github.com/orgs/'+encodeURIComponent(String(v).trim()));return row('Name',esc(j.name||'—'))+row('Repos',j.public_repos||0)+row('Since',(j.created_at||'').slice(0,10))});
+  add('GitLab user (live)','NET','username','gitlab-bot',async v=>{const j=await J('https://gitlab.com/api/v4/users?username='+encodeURIComponent(String(v).trim()));const u=(j||[])[0];return u?row('Name',esc(u.name))+row('ID',u.id)+row('State',esc(u.state)):O('— չգտնվեց')});
+  add('CVE detail (live)','NET','CVE','CVE-2021-44228',async v=>{const j=await J('https://cvedb.shodan.io/cve/'+encodeURIComponent(String(v).trim().toUpperCase()));return row('CVSS',j.cvss_v3||j.cvss||'—')+row('KEV',j.kev?'✓':'✗')+row('Summary',esc((j.summary||'—').slice(0,120)))});
+  add('Geocode (live)','NET','place','Yerevan',async v=>{const j=await J('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(String(v).trim()));const r=(j||[])[0];return r?row('Lat',r.lat)+row('Lon',r.lon)+row('Name',esc((r.display_name||'').slice(0,80))):O('— չգտնվեց')});
+  add('Reverse geocode (live)','NET','lat,lon','40.18,44.51',async v=>{const[la,lo]=String(v).split(',');const j=await J('https://nominatim.openstreetmap.org/reverse?format=json&lat='+encodeURIComponent(la)+'&lon='+encodeURIComponent(lo));return O(esc((j.display_name||'—').slice(0,120)))});
+  add('ASN from IP (live)','NET','IP','8.8.8.8',async v=>{const j=await J('https://stat.ripe.net/data/network-info/data.json?resource='+encodeURIComponent(String(v).trim()));const d=j.data||{};return row('ASN',esc((d.asns||['—'])[0]))+row('Prefix',esc(d.prefix||'—'))});
+ 
+  /* ---- REFERENCE: well-known ports ---- */
+  const PORTS={20:['FTP-data','TCP'],21:['FTP','TCP'],22:['SSH','TCP'],23:['Telnet','TCP ⚠'],25:['SMTP','TCP'],53:['DNS','TCP/UDP'],67:['DHCP','UDP'],69:['TFTP','UDP ⚠'],80:['HTTP','TCP'],110:['POP3','TCP'],111:['RPCbind','TCP/UDP'],123:['NTP','UDP'],135:['MS-RPC','TCP ⚠'],137:['NetBIOS-ns','UDP ⚠'],139:['NetBIOS-ssn','TCP ⚠'],143:['IMAP','TCP'],161:['SNMP','UDP ⚠'],162:['SNMP-trap','UDP'],179:['BGP','TCP'],389:['LDAP','TCP'],443:['HTTPS','TCP'],445:['SMB','TCP ⚠'],465:['SMTPS','TCP'],500:['IKE/IPsec','UDP'],514:['Syslog','UDP'],515:['LPD','TCP'],587:['SMTP-submission','TCP'],631:['IPP','TCP'],636:['LDAPS','TCP'],873:['rsync','TCP'],993:['IMAPS','TCP'],995:['POP3S','TCP'],1080:['SOCKS','TCP'],1433:['MSSQL','TCP ⚠'],1521:['Oracle','TCP ⚠'],1723:['PPTP','TCP ⚠'],2049:['NFS','TCP'],3306:['MySQL','TCP ⚠'],3389:['RDP','TCP ⚠'],5060:['SIP','TCP/UDP'],5432:['PostgreSQL','TCP ⚠'],5900:['VNC','TCP ⚠'],6379:['Redis','TCP ⚠'],8080:['HTTP-proxy','TCP'],8443:['HTTPS-alt','TCP'],9200:['Elasticsearch','TCP ⚠'],11211:['Memcached','TCP ⚠'],27017:['MongoDB','TCP ⚠']};
+  Object.entries(PORTS).forEach(([p,[svc,proto]])=>add('Port '+p+' · '+svc,'IPNET','(Run)','',()=>row('Պորտ',p)+row('Ծառայություն',esc(svc))+row('Տրանսպորտ',esc(proto))+(proto.includes('⚠')?row('Ռիսկ','հաճախ թիրախ — սահմանափակիր արտաքին հասանելիությունը'):'')));
+ 
+  /* ---- REFERENCE: HTTP status codes ---- */
+  const HTTP={100:'Continue',101:'Switching Protocols',200:'OK',201:'Created',202:'Accepted',204:'No Content',206:'Partial Content',301:'Moved Permanently',302:'Found',303:'See Other',304:'Not Modified',307:'Temporary Redirect',308:'Permanent Redirect',400:'Bad Request',401:'Unauthorized',402:'Payment Required',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',406:'Not Acceptable',407:'Proxy Auth Required',408:'Request Timeout',409:'Conflict',410:'Gone',413:'Payload Too Large',414:'URI Too Long',415:'Unsupported Media Type',418:"I'm a teapot",421:'Misdirected Request',422:'Unprocessable Entity',425:'Too Early',426:'Upgrade Required',429:'Too Many Requests',431:'Headers Too Large',451:'Unavailable For Legal Reasons',500:'Internal Server Error',501:'Not Implemented',502:'Bad Gateway',503:'Service Unavailable',504:'Gateway Timeout',505:'HTTP Version Not Supported',511:'Network Auth Required'};
+  Object.entries(HTTP).forEach(([c,m])=>{const cat=c<200?'Informational':c<300?'Success':c<400?'Redirect':c<500?'Client error':'Server error';add('HTTP '+c+' · '+m,'ANALYZE','(Run)','',()=>row('Կոդ',c)+row('Իմաստ',esc(m))+row('Դաս',cat))});
+ 
+  /* ---- REFERENCE: ISO 4217 currencies ---- */
+  const CUR={USD:['US Dollar','$'],EUR:['Euro','€'],GBP:['Pound Sterling','£'],JPY:['Yen','¥'],CNY:['Renminbi','¥'],RUB:['Russian Ruble','₽'],AMD:['Armenian Dram','֏'],GEL:['Georgian Lari','₾'],TRY:['Turkish Lira','₺'],INR:['Indian Rupee','₹'],CHF:['Swiss Franc','Fr'],CAD:['Canadian Dollar','$'],AUD:['Australian Dollar','$'],AED:['UAE Dirham','د.إ'],SAR:['Saudi Riyal','﷼'],KRW:['Won','₩'],BRL:['Brazilian Real','R$'],ZAR:['Rand','R'],SEK:['Swedish Krona','kr'],NOK:['Norwegian Krone','kr'],PLN:['Zloty','zł'],UAH:['Hryvnia','₴'],KZT:['Tenge','₸'],ILS:['Shekel','₪'],SGD:['Singapore Dollar','$'],HKD:['Hong Kong Dollar','$'],MXN:['Mexican Peso','$'],THB:['Baht','฿'],IRR:['Iranian Rial','﷼'],EGP:['Egyptian Pound','£']};
+  Object.entries(CUR).forEach(([c,[n,sym]])=>add('Currency '+c+' · '+n,'CONV','(Run)','',()=>row('Կոդ',c)+row('Անուն',esc(n))+row('Նշան',esc(sym))));
+ 
+  /* ===================== BATCH 3 (reach 500+) ===================== */
+  const PORTS2={7:['Echo','TCP/UDP'],19:['CharGen','UDP ⚠'],37:['Time','TCP'],43:['WHOIS','TCP'],79:['Finger','TCP ⚠'],88:['Kerberos','TCP'],102:['S7 (SCADA)','TCP ⚠'],113:['Ident','TCP'],119:['NNTP','TCP'],194:['IRC','TCP'],502:['Modbus (ICS)','TCP ⚠'],548:['AFP','TCP'],554:['RTSP','TCP'],593:['MS-RPC-HTTP','TCP'],623:['IPMI','UDP ⚠'],1194:['OpenVPN','UDP'],1701:['L2TP','UDP'],1812:['RADIUS','UDP'],1883:['MQTT','TCP'],2082:['cPanel','TCP'],2083:['cPanel-SSL','TCP'],3128:['Squid proxy','TCP'],4444:['Metasploit/alt','TCP ⚠'],4786:['Cisco Smart Install','TCP ⚠'],5222:['XMPP','TCP'],5353:['mDNS','UDP'],5601:['Kibana','TCP ⚠'],5672:['AMQP','TCP'],5985:['WinRM','TCP'],6000:['X11','TCP ⚠'],6667:['IRC','TCP'],7001:['WebLogic','TCP ⚠'],8000:['HTTP-alt','TCP'],8086:['InfluxDB','TCP'],8089:['Splunk','TCP'],8888:['HTTP-alt','TCP'],9000:['SonarQube/PHP-FPM','TCP'],9090:['Prometheus','TCP'],9418:['Git','TCP'],9443:['HTTPS-alt','TCP'],10000:['Webmin','TCP ⚠'],11211:['Memcached','UDP ⚠'],25565:['Minecraft','TCP'],27015:['Source engine','UDP'],47808:['BACnet (ICS)','UDP ⚠']};
+  Object.entries(PORTS2).forEach(([p,[svc,proto]])=>add('Port '+p+' · '+svc,'IPNET','(Run)','',()=>row('Պորտ',p)+row('Ծառայություն',esc(svc))+row('Տրանսպորտ',esc(proto))+(proto.includes('⚠')?row('Ռիսկ','զգայուն — սահմանափակիր հասանելիությունը'):'')));
+ 
+  const HTTP2={203:'Non-Authoritative Information',205:'Reset Content',207:'Multi-Status',226:'IM Used',300:'Multiple Choices',305:'Use Proxy',411:'Length Required',412:'Precondition Failed',416:'Range Not Satisfiable',417:'Expectation Failed',423:'Locked',424:'Failed Dependency',428:'Precondition Required',444:'No Response (nginx)',499:'Client Closed Request',506:'Variant Also Negotiates',507:'Insufficient Storage',508:'Loop Detected',510:'Not Extended',520:'Unknown Error (CF)',521:'Web Server Down (CF)',522:'Connection Timed Out (CF)',523:'Origin Unreachable (CF)',524:'A Timeout Occurred (CF)',525:'SSL Handshake Failed (CF)',526:'Invalid SSL Cert (CF)'};
+  Object.entries(HTTP2).forEach(([c,m])=>{const cat=c<300?'Success':c<400?'Redirect':c<500?'Client error':'Server error';add('HTTP '+c+' · '+m,'ANALYZE','(Run)','',()=>row('Կոդ',c)+row('Իմաստ',esc(m))+row('Դաս',cat))});
+ 
+  ['URI','APL','SMIMEA','NSEC','RRSIG','CDS','CDNSKEY','OPENPGPKEY','KEY','DHCID','CSYNC','ZONEMD','AFSDB','RP','KX'].forEach(t=>add('DNS '+t,'NET','domain','example.com',dnsTool(t)));
+ 
+  const RIPE2={'Country ASNs':'country-asns','Country resources':'country-resource-list','RIS prefixes':'ris-prefixes','Abuse contact finder':'abuse-contact-finder','Prefix count':'prefix-count','Address space hierarchy':'address-space-hierarchy','AS routing consistency':'as-routing-consistency','Related prefixes':'related-prefixes','DNS chain':'dns-chain','Historical whois':'historical-whois','RIS peer count':'ris-peer-count','BGP updates':'bgp-updates'};
+  Object.entries(RIPE2).forEach(([n,ep])=>add('RIPEstat: '+n,'NET','AS/IP/CC','AS15169',async v=>{const j=await J('https://stat.ripe.net/data/'+ep+'/data.json?resource='+encodeURIComponent(String(v).trim()));const d=j.data||{};return Object.keys(d).slice(0,8).map(k=>row(esc(k),esc(JSON.stringify(d[k]).slice(0,90)))).join('')||O('—')}));
+ 
+  function drawBarsLocal(cv,vals,color){const ctx=cv.getContext('2d');const DPR=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,W,H);const max=Math.max(...vals,1),gap=(W-20)/vals.length;vals.forEach((v,i)=>{const h=(H-24)*(v/max),x=10+i*gap,y=H-18-h;ctx.fillStyle=color;ctx.fillRect(x,y,gap*0.7,h);ctx.fillStyle='#95a0b3';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(String(v),x+gap*0.35,y-3)})}
+  function drawLineLocal(cv,vals,color){const ctx=cv.getContext('2d');const DPR=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,W,H);const max=Math.max(...vals,1),min=Math.min(...vals,0),gap=(W-20)/Math.max(1,vals.length-1);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();vals.forEach((v,i)=>{const x=10+i*gap,y=H-14-(H-28)*((v-min)/((max-min)||1));i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+ 
+ })();
  const DISC={DOSSIER:['🎯 Հետախուզական dossier','#f4a73b'],CONV:['Կոդավորում/փոխակերպ','#f4a73b'],CRYPTO:['Կրիպտո/հեշ','#a78bfa'],ANALYZE:['Վերլուծություն','#f2c14e'],IPNET:['IP/ցանց մաթ','#49c08a'],NET:['Ցանց/OSINT live','#78a2c8'],VIZ:['Վիզուալ/գրաֆ','#f472b6'],VIEW:['Մոդուլներ','#f0743c']};
  el.innerHTML=`<div class="page-head"><h1>Հետախուզական զինանոց</h1><span class="sub">· ${T.length} գործիք · ամեն ինչ ներսում · ոչ մի արտաքին հղում</span></div>
  <div class="ip-search" style="max-width:480px"><input id="arsQ" placeholder="որոնել գործիք (hash, dns, cidr, cve...)"></div>
