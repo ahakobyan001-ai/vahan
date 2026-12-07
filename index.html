@@ -2352,6 +2352,16 @@ function vCommand(){
    <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">16</span><span class="cmd-ttl">Threat radar</span><span class="cmd-sub">sweep</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0;display:flex;justify-content:center"><canvas id="crRadar" style="width:100%;height:230px;display:block"></canvas></div></div>
    <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">17</span><span class="cmd-ttl">Data-stream</span><span class="cmd-sub">live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0"><canvas id="cmMatrix" style="width:100%;height:230px;display:block"></canvas></div></div>
   </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">18</span><span class="cmd-ttl">Pwned password</span><span class="cmd-sub">HIBP k-anon · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cpwIn" type="text" placeholder="գաղտնաբառ (չի ուղարկվում ամբողջությամբ)"><button class="btn primary" id="cpwGo">Ստուգել</button></div><div id="cpwRes"></div><div class="mini" style="color:var(--muted2);margin-top:6px">SHA-1-ի միայն 5 նիշ է ուղարկվում (k-anonymity)</div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">19</span><span class="cmd-ttl">Reverse DNS</span><span class="cmd-sub">PTR · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="crIp" placeholder="IP" value="8.8.8.8"><button class="btn primary" id="crGo">PTR</button></div><div id="crRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">20</span><span class="cmd-ttl">MAC vendor</span><span class="cmd-sub">OUI · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cmacIn" placeholder="MAC (44:38:39:...)" value="44:38:39:ff:ef:57"><button class="btn primary" id="cmacGo">Vendor</button></div><div id="cmacRes"></div></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">21</span><span class="cmd-ttl">BGP / ASN</span><span class="cmd-sub">RIPEstat · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cbAsn" placeholder="ASN (AS13335)" value="AS13335"><button class="btn primary" id="cbGo">Lookup</button></div><div id="cbRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">22</span><span class="cmd-ttl">Abuse contact</span><span class="cmd-sub">RIPEstat · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cabIp" placeholder="IP" value="1.1.1.1"><button class="btn primary" id="cabGo">Abuse</button></div><div id="cabRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">23</span><span class="cmd-ttl">Իմ exposure</span><span class="cmd-sub">ipwho.is · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div id="cmeRes"><div class="spin"></div></div><button class="btn" id="cmeGo" style="margin-top:8px;width:100%;justify-content:center">Թարմացնել</button></div></div>
+  </div>
  </div>`;
  document.getElementById('cs3').textContent=Object.keys(VIEWS).length;
  /* --- 01 IP intel --- */
@@ -2473,7 +2483,45 @@ function vCommand(){
    function rd(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==w)sz();ctx.fillStyle='rgba(6,12,24,0.18)';ctx.fillRect(0,0,w,h);ctx.font='12px JetBrains Mono,monospace';
      for(let i=0;i<cols;i++){const c=ch[Math.floor(Math.random()*ch.length)];const x=i*11,y=drops[i]*13;ctx.fillStyle=Math.random()<0.08?'#dfeefc':'#22d3ee';ctx.fillText(c,x,y);if(y>h&&Math.random()>0.975)drops[i]=0;drops[i]+=0.6}}
    viewTimers.push(setInterval(rd,55));rd();})();
- cwRun();csRun();ceRun();chRun();enc('b64');jwt();
+ /* --- 18 Pwned password (HIBP k-anonymity, real) --- */
+ async function cpwRun(){const p=document.getElementById('cpwIn').value;if(!p){toast('Մուտքագրիր');return}const box=document.getElementById('cpwRes');box.innerHTML='<div class="spin"></div>';
+   try{const buf=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(p));const hex=[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();const pre=hex.slice(0,5),suf=hex.slice(5);
+     const txt=await (await fetch('https://api.pwnedpasswords.com/range/'+pre)).text();let cnt=0;txt.split('\n').forEach(l=>{const[s,c]=l.trim().split(':');if(s===suf)cnt=parseInt(c)});
+     box.innerHTML=cnt>0?`<div class="ip-row"><span class="l">Արդյունք</span><span class="v" style="color:#ff3b63">⚠ արտահոսել է ${fmt(cnt)} անգամ</span></div><div class="mini" style="color:var(--muted2)">այս գաղտնաբառը breach-բազաներում է — մի՛ օգտագործիր</div>`:`<div class="ip-row"><span class="l">Արդյունք</span><span class="v" style="color:#34d399">✓ չի գտնվել breach-ում</span></div>`;logAudit('pwned-pw check');
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց (preview-ում արգելափակ)</div>'}}
+ document.getElementById('cpwGo').onclick=cpwRun;document.getElementById('cpwIn').addEventListener('keydown',e=>{if(e.key==='Enter')cpwRun()});
+ /* --- 19 Reverse DNS (PTR, real) --- */
+ async function crRun(){const ip=document.getElementById('crIp').value.trim();if(!ip)return;const box=document.getElementById('crRes');box.innerHTML='<div class="spin"></div>';
+   const rev=ip.split('.').reverse().join('.')+'.in-addr.arpa';
+   try{const j=await (await fetch('https://dns.google/resolve?name='+rev+'&type=PTR')).json();const ans=(j.Answer||[]).map(a=>a.data);
+     box.innerHTML=ans.length?`<div class="ip-row"><span class="l">PTR</span><span class="v mono" style="text-align:right">${ans.map(esc).join('<br>')}</span></div>`:'<div class="note">PTR չկա</div>';logAudit('reverse DNS → '+ip);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('crGo').onclick=crRun;document.getElementById('crIp').addEventListener('keydown',e=>{if(e.key==='Enter')crRun()});
+ /* --- 20 MAC vendor (real) --- */
+ async function cmacRun(){const m=document.getElementById('cmacIn').value.trim();if(!m)return;const box=document.getElementById('cmacRes');box.innerHTML='<div class="spin"></div>';
+   try{const r=await fetch('https://api.macvendors.com/'+encodeURIComponent(m));if(r.ok){const v=await r.text();box.innerHTML=`<div class="ip-row"><span class="l">Վենդոր</span><span class="v">${esc(v)}</span></div><div class="ip-row"><span class="l">OUI</span><span class="v mono">${esc(m.slice(0,8).toUpperCase())}</span></div>`}else box.innerHTML='<div class="note">Չգտնվեց (կամ rate-limit)</div>';logAudit('MAC vendor → '+m);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('cmacGo').onclick=cmacRun;document.getElementById('cmacIn').addEventListener('keydown',e=>{if(e.key==='Enter')cmacRun()});
+ /* --- 21 BGP/ASN (RIPEstat, real) --- */
+ async function cbRun(){let a=document.getElementById('cbAsn').value.trim().toUpperCase().replace(/^AS/,'');if(!a)return;const box=document.getElementById('cbRes');box.innerHTML='<div class="spin"></div>';
+   try{const [ov,pf]=await Promise.all([fetch('https://stat.ripe.net/data/as-overview/data.json?resource=AS'+a).then(r=>r.json()),fetch('https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS'+a).then(r=>r.json())]);
+     const holder=(ov.data&&ov.data.holder)||'—';const n=(pf.data&&pf.data.prefixes&&pf.data.prefixes.length)||0;
+     box.innerHTML=`<div class="ip-row"><span class="l">AS${a}</span><span class="v">${esc(holder)}</span></div><div class="ip-row"><span class="l">Announced prefixes</span><span class="v" style="color:var(--cyan)">${n}</span></div>${(pf.data&&pf.data.prefixes||[]).slice(0,5).map(p=>`<div class="mini mono" style="color:var(--muted)">${esc(p.prefix)}</div>`).join('')}`;logAudit('BGP → AS'+a);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('cbGo').onclick=cbRun;document.getElementById('cbAsn').addEventListener('keydown',e=>{if(e.key==='Enter')cbRun()});
+ /* --- 22 Abuse contact (RIPEstat, real) --- */
+ async function cabRun(){const ip=document.getElementById('cabIp').value.trim();if(!ip)return;const box=document.getElementById('cabRes');box.innerHTML='<div class="spin"></div>';
+   try{const j=await (await fetch('https://stat.ripe.net/data/abuse-contact-finder/data.json?resource='+encodeURIComponent(ip))).json();const em=(j.data&&j.data.abuse_contacts)||[];
+     box.innerHTML=em.length?`<div class="ip-row"><span class="l">Abuse email</span><span class="v mono" style="text-align:right">${em.slice(0,3).map(esc).join('<br>')}</span></div>`:'<div class="note">Չգտնվեց</div>';logAudit('abuse → '+ip);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('cabGo').onclick=cabRun;document.getElementById('cabIp').addEventListener('keydown',e=>{if(e.key==='Enter')cabRun()});
+ /* --- 23 My exposure (ipwho self, real) --- */
+ async function cmeRun(){const box=document.getElementById('cmeRes');box.innerHTML='<div class="spin"></div>';
+   try{const d=await (await fetch('https://ipwho.is/')).json();
+     box.innerHTML=`<div class="ip-row"><span class="l">Իմ IP</span><span class="v mono" style="color:var(--cyan)">${esc(d.ip||'—')}</span></div><div class="ip-row"><span class="l">Լոկ.</span><span class="v">${(d.flag&&d.flag.emoji)||''} ${esc((d.city||'')+', '+(d.country||''))}</span></div><div class="ip-row"><span class="l">ISP</span><span class="v" style="text-align:right;font-size:11px">${esc((d.connection&&d.connection.isp)||'—')}</span></div><div class="ip-row"><span class="l">ASN</span><span class="v mono">${(d.connection&&('AS'+d.connection.asn))||'—'}</span></div>`;
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց (preview-ում արգելափակ)</div>'}}
+ document.getElementById('cmeGo').onclick=cmeRun;
+ cwRun();csRun();ceRun();chRun();enc('b64');jwt();crRun();cmacRun();cbRun();cabRun();cmeRun();
  ciRun();cdRun();
 }
 
