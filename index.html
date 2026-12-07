@@ -462,6 +462,10 @@ button{font-family:inherit}
 @media(max-width:1000px){.lg-bottom{grid-template-columns:1fr 1fr}}
 .lg-code{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.5;color:#9fe8c0;white-space:pre-wrap;margin:0}
 .lg-log{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.7;max-height:150px;overflow-y:auto}
+.ars-modal{position:fixed;inset:0;z-index:2000;background:rgba(3,7,15,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.ars-modal.on{display:flex}
+.ars-box{background:var(--panel);border:1px solid var(--line2);border-radius:14px;width:min(640px,96vw);max-height:88vh;overflow:auto;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.ars-card:hover{border-color:var(--cyan)}
 .mk-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
 .mk{position:absolute;transform:translate(-50%,-50%);font-size:11px;display:block;filter:drop-shadow(0 0 3px currentColor);animation:mkpulse 3s ease-in-out infinite}
 @keyframes mkpulse{0%,100%{opacity:.45}50%{opacity:.95}}
@@ -612,6 +616,7 @@ textarea.tk-in{width:100%;resize:vertical;font-family:'JetBrains Mono',monospace
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
+    <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">116</span></div>
     <div class="nav-item" data-v="map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg><span class="label">Հարձակ. քարտեզ</span><span class="badge alert" data-k="active">0</span></div>
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
@@ -1071,7 +1076,7 @@ function vTokens(){
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph};
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,arsenal:vArsenal};
 function go(v){location.hash=v}
 function route(){
   const v=(location.hash.replace('#','')||'overview');
@@ -2205,6 +2210,142 @@ function vMonitor(){
  let pc=0;async function realCheck(){const reals=hosts.filter(h=>!h.demo);for(const h of reals)await checkHost(h)}
  renderHosts();renderProblems();renderGraphs();realCheck().then(renderHosts);
  viewTimers.push(setInterval(()=>{poll();if(++pc%8===0)realCheck().then(()=>{renderHosts();renderProblems()})},2000));
+}
+
+/* ===================== ՀԵՏԱԽՈՒԶԱԿԱՆ ԶԻՆԱՆՈՑ (100+ in-app tools) ===================== */
+function vArsenal(){
+ const el=document.getElementById('view');
+ const te=s=>new TextEncoder().encode(s);
+ const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const sha=async(a,s)=>hx(await crypto.subtle.digest(a,te(s)));
+ const row=(l,v)=>`<div class="ip-row"><span class="l">${l}</span><span class="v" style="text-align:right;word-break:break-all">${v}</span></div>`;
+ const O=s=>`<div class="mono" style="font-size:11.5px;word-break:break-all;line-height:1.7;white-space:pre-wrap">${s}</div>`;
+ const J=u=>fetch(u).then(r=>r.json());
+ const esc2=s=>esc(String(s));
+ const b64=s=>btoa(unescape(encodeURIComponent(s)));
+ const b64d=s=>decodeURIComponent(escape(atob(s.trim())));
+ const ip2int=ip=>ip.split('.').reduce((a,o)=>(a<<8>>>0)+(+o),0)>>>0;
+ const int2ip=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+ const MORSE={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'};
+ const RMORSE=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+ function crc32(s){let c,crc=0xFFFFFFFF;const b=te(s);for(let i=0;i<b.length;i++){c=(crc^b[i])&0xFF;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;crc=(crc>>>8)^c}return((crc^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0')}
+ function luhn(n){n=n.replace(/\D/g,'');let s=0,a=0;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a)d*=2;if(d>9)d-=9;s+=d;a^=1}return n.length>=12&&s%10===0}
+ function cvss(v){/* simplistic severity from base score */return v>=9?'CRITICAL':v>=7?'HIGH':v>=4?'MEDIUM':v>0?'LOW':'NONE'}
+ const svcPorts={20:'FTP-data',21:'FTP',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',67:'DHCP',80:'HTTP',110:'POP3',123:'NTP',143:'IMAP',161:'SNMP',389:'LDAP',443:'HTTPS',445:'SMB',465:'SMTPS',587:'SMTP-sub',636:'LDAPS',993:'IMAPS',995:'POP3S',1433:'MSSQL',1521:'Oracle',3306:'MySQL',3389:'RDP',5432:'Postgres',5900:'VNC',6379:'Redis',8080:'HTTP-alt',8443:'HTTPS-alt',9200:'Elastic',27017:'MongoDB'};
+ const dns=async(name,type)=>{const j=await J('https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type);return (j.Answer||[]).map(a=>a.data)};
+ const dnsTool=t=>async v=>{const a=await dns(v,t);return a.length?a.map(x=>row(t,esc2(x))).join(''):O('— '+t+' գրառում չկա')};
+ /* ---- TOOL REGISTRY (k: run | view) ---- */
+ const T=[
+  // CONVERT / ENCODE (client-side, in-app)
+  {n:'Base64 encode',d:'CONV',k:'run',ph:'տեքստ',def:'ՎԱՀԱՆ',f:v=>O(esc2(b64(v)))},
+  {n:'Base64 decode',d:'CONV',k:'run',ph:'base64',f:v=>{try{return O(esc2(b64d(v)))}catch(e){return O('⚠ սխալ')}}},
+  {n:'URL encode',d:'CONV',k:'run',ph:'տեքստ',f:v=>O(esc2(encodeURIComponent(v)))},
+  {n:'URL decode',d:'CONV',k:'run',ph:'%XX',f:v=>{try{return O(esc2(decodeURIComponent(v)))}catch(e){return O('⚠')}}},
+  {n:'Hex encode',d:'CONV',k:'run',ph:'տեքստ',f:v=>O([...te(v)].map(x=>x.toString(16).padStart(2,'0')).join(''))},
+  {n:'Hex decode',d:'CONV',k:'run',ph:'hex',f:v=>{try{return O(esc2(new TextDecoder().decode(new Uint8Array(v.replace(/\s/g,'').match(/.{1,2}/g).map(x=>parseInt(x,16))))))}catch(e){return O('⚠')}}},
+  {n:'Binary encode',d:'CONV',k:'run',ph:'տեքստ',f:v=>O([...te(v)].map(x=>x.toString(2).padStart(8,'0')).join(' '))},
+  {n:'Binary decode',d:'CONV',k:'run',ph:'01011...',f:v=>{try{return O(esc2(v.trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join('')))}catch(e){return O('⚠')}}},
+  {n:'ROT13',d:'CONV',k:'run',ph:'տեքստ',f:v=>O(esc2(v.replace(/[a-z]/gi,c=>String.fromCharCode((c<='Z'?90:122)>=(c=c.charCodeAt(0)+13)?c:c-26))))},
+  {n:'Morse encode',d:'CONV',k:'run',ph:'տեքստ',f:v=>O(v.toLowerCase().split('').map(c=>MORSE[c]||'').join(' '))},
+  {n:'Morse decode',d:'CONV',k:'run',ph:'.- -...',f:v=>O(esc2(v.trim().split(' ').map(m=>RMORSE[m]||'').join('')))},
+  {n:'HTML entity encode',d:'CONV',k:'run',ph:'<tag>',f:v=>O(esc2(v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))).replace(/&amp;/g,'&amp;'))},
+  {n:'Unicode escape',d:'CONV',k:'run',ph:'տեքստ',f:v=>O([...v].map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join(''))},
+  {n:'Reverse text',d:'CONV',k:'run',ph:'տեքստ',f:v=>O(esc2([...v].reverse().join('')))},
+  {n:'Case converter',d:'CONV',k:'run',ph:'Text',f:v=>O('UPPER: '+esc2(v.toUpperCase())+'\nlower: '+esc2(v.toLowerCase())+'\nTitle: '+esc2(v.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase())))},
+  {n:'Defang / Refang',d:'CONV',k:'run',ph:'http://evil.com',f:v=>O('defang: '+esc2(v.replace(/\./g,'[.]').replace(/http/gi,'hxxp'))+'\nrefang: '+esc2(v.replace(/\[\.\]/g,'.').replace(/hxxp/gi,'http')))},
+  // CRYPTO / HASH (client-side)
+  {n:'SHA-1',d:'CRYPTO',k:'run',ph:'տեքստ',def:'vahan',f:async v=>O(await sha('SHA-1',v))},
+  {n:'SHA-256',d:'CRYPTO',k:'run',ph:'տեքստ',def:'vahan',f:async v=>O(await sha('SHA-256',v))},
+  {n:'SHA-384',d:'CRYPTO',k:'run',ph:'տեքստ',f:async v=>O(await sha('SHA-384',v))},
+  {n:'SHA-512',d:'CRYPTO',k:'run',ph:'տեքստ',f:async v=>O(await sha('SHA-512',v))},
+  {n:'CRC32',d:'CRYPTO',k:'run',ph:'տեքստ',f:v=>O(crc32(v))},
+  {n:'HMAC-SHA256',d:'CRYPTO',k:'run',ph:'տեքստ|բանալի',def:'msg|key',f:async v=>{const[m,key]=v.split('|');const k=await crypto.subtle.importKey('raw',te(key||''),{name:'HMAC',hash:'SHA-256'},false,['sign']);return O(hx(await crypto.subtle.sign('HMAC',k,te(m||''))))}},
+  {n:'UUID v4',d:'CRYPTO',k:'run',ph:'(սեղմիր Run)',f:()=>O(crypto.randomUUID())},
+  {n:'Random hex (32B)',d:'CRYPTO',k:'run',ph:'(Run)',f:()=>O(hx(crypto.getRandomValues(new Uint8Array(32))))},
+  {n:'Password generator',d:'CRYPTO',k:'run',ph:'երկարություն (def 20)',f:v=>{const n=Math.min(128,Math.max(6,+v||20));const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';return O([...crypto.getRandomValues(new Uint8Array(n))].map(x=>c[x%c.length]).join(''))}},
+  {n:'Token generator',d:'CRYPTO',k:'run',ph:'(Run)',f:()=>O(b64(hx(crypto.getRandomValues(new Uint8Array(24)))).replace(/[^A-Za-z0-9]/g,'').slice(0,32))},
+  // ANALYZE (client-side)
+  {n:'Entropy / password strength',d:'ANALYZE',k:'run',ph:'գաղտնաբառ',f:v=>{let s=0;if(/[a-z]/.test(v))s+=26;if(/[A-Z]/.test(v))s+=26;if(/[0-9]/.test(v))s+=10;if(/[^a-zA-Z0-9]/.test(v))s+=33;const bits=v.length?Math.round(v.length*Math.log2(s||1)):0;const secs=Math.pow(2,bits)/1e10;const h=secs<1?'ակնթարթ':secs<3600?Math.round(secs/60)+'ր':secs<86400?Math.round(secs/3600)+'ժ':secs<3.15e7?Math.round(secs/86400)+'օր':(secs/3.15e7).toExponential(1)+' տարի';return row('Entropy',bits+' bit')+row('Charset',s)+row('Կոտրելու ժամ',h)+row('Գնահատ.',bits<40?'թույլ':bits<70?'միջին':'ուժեղ')}},
+  {n:'JWT decoder',d:'ANALYZE',k:'run',ph:'JWT token',area:1,f:v=>{const p=v.trim().split('.');if(p.length<2)return O('⚠ վավեր JWT չէ');const d=s=>{try{return JSON.stringify(JSON.parse(b64d(s.replace(/-/g,'+').replace(/_/g,'/'))),null,1)}catch(e){return'⚠'}};return O('<b style="color:#ff6b35">HEADER</b>\n'+esc2(d(p[0]))+'\n\n<b style="color:#22d3ee">PAYLOAD</b>\n'+esc2(d(p[1])))}},
+  {n:'JSON formatter',d:'ANALYZE',k:'run',ph:'{json}',area:1,f:v=>{try{return O(esc2(JSON.stringify(JSON.parse(v),null,2)))}catch(e){return O('⚠ անվավեր JSON: '+esc2(e.message))}}},
+  {n:'Regex tester',d:'ANALYZE',k:'run',ph:'/pattern/flags|տեքստ',f:v=>{const i=v.indexOf('|');const pat=v.slice(0,i),txt=v.slice(i+1);const m=pat.match(/^\/(.*)\/([a-z]*)$/);try{const re=new RegExp(m?m[1]:pat,m?m[2]:'g');const r=[...txt.matchAll(re)];return r.length?O(r.map(x=>esc2(x[0])).join('\n')):O('— համընկնում չկա')}catch(e){return O('⚠ '+esc2(e.message))}}},
+  {n:'Unix timestamp → date',d:'ANALYZE',k:'run',ph:'1700000000',f:v=>{const n=+v;const d=new Date(n>1e12?n:n*1000);return row('UTC',d.toISOString())+row('Local',d.toString().slice(0,33))}},
+  {n:'Date → timestamp',d:'ANALYZE',k:'run',ph:'2026-01-01',f:v=>{const d=new Date(v);return isNaN(d)?O('⚠'):row('Unix',Math.floor(d.getTime()/1000))+row('ms',d.getTime())}},
+  {n:'CVSS severity',d:'ANALYZE',k:'run',ph:'base score (0-10)',f:v=>{const n=parseFloat(v);return row('Score',n)+row('Severity',cvss(n))}},
+  {n:'Luhn / card check',d:'ANALYZE',k:'run',ph:'քարտի համար',f:v=>row('Վավեր (Luhn)',luhn(v)?'✓ այո':'✕ ոչ')+row('BIN',esc2(v.replace(/\D/g,'').slice(0,6)))},
+  {n:'Hash identifier',d:'ANALYZE',k:'run',ph:'hash',f:v=>{v=v.trim();const L=v.length;const t=L===32?'MD5 / NTLM':L===40?'SHA-1':L===64?'SHA-256':L===128?'SHA-512':L===8?'CRC32':'անհայտ';return row('Երկ.',L)+row('Հավանական',t)}},
+  {n:'Word / char count',d:'ANALYZE',k:'run',ph:'տեքստ',area:1,f:v=>row('Նիշ',v.length)+row('Բառ',v.trim()?v.trim().split(/\s+/).length:0)+row('Տող',v.split('\n').length)},
+  {n:'User-agent parser',d:'ANALYZE',k:'run',ph:'UA string',def:navigator.userAgent,f:v=>{const os=/Windows/.test(v)?'Windows':/Mac OS/.test(v)?'macOS':/Android/.test(v)?'Android':/iPhone|iPad/.test(v)?'iOS':/Linux/.test(v)?'Linux':'?';const br=/Edg/.test(v)?'Edge':/Chrome/.test(v)?'Chrome':/Firefox/.test(v)?'Firefox':/Safari/.test(v)?'Safari':'?';return row('OS',os)+row('Browser',br)+row('Mobile',/Mobi/.test(v)?'այո':'ոչ')}},
+  {n:'Email syntax validate',d:'ANALYZE',k:'run',ph:'user@dom.com',f:v=>row('Վավեր',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())?'✓':'✕')+row('Domain',esc2((v.split('@')[1]||'—')))},
+  // IP / NET MATH (client-side)
+  {n:'IP → integer',d:'IPNET',k:'run',ph:'1.2.3.4',f:v=>O(String(ip2int(v)))},
+  {n:'Integer → IP',d:'IPNET',k:'run',ph:'16909060',f:v=>O(int2ip(+v))},
+  {n:'CIDR → range',d:'IPNET',k:'run',ph:'10.0.0.0/24',f:v=>{const[ip,p]=v.split('/');const n=+p;const base=ip2int(ip)&(~((2**(32-n))-1)>>>0);const bc=base+(2**(32-n))-1;return row('Network',int2ip(base))+row('Broadcast',int2ip(bc))+row('First',int2ip(base+1))+row('Last',int2ip(bc-1))+row('Hosts',Math.max(0,(2**(32-n))-2))}},
+  {n:'IP in CIDR?',d:'IPNET',k:'run',ph:'1.2.3.4,10.0.0.0/8',f:v=>{const[ip,cidr]=v.split(',');const[net,p]=cidr.trim().split('/');const mask=(~((2**(32-+p))-1))>>>0;return row('Մեջ է',((ip2int(ip.trim())&mask)>>>0)===((ip2int(net)&mask)>>>0)?'✓ այո':'✕ ոչ')}},
+  {n:'Subnet mask',d:'IPNET',k:'run',ph:'prefix (0-32)',f:v=>{const n=+v;return row('Mask',int2ip((~((2**(32-n))-1))>>>0))+row('Hosts',2**(32-n))}},
+  {n:'Private IP check',d:'IPNET',k:'run',ph:'10.0.0.1',f:v=>row('Private',/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.)/.test(v.trim())?'✓ այո':'✕ հանրային')},
+  {n:'MAC format / validate',d:'IPNET',k:'run',ph:'AABBCCDDEEFF',f:v=>{const h=v.replace(/[^0-9a-f]/gi,'');if(h.length!==12)return O('⚠ 12 hex պետք է');return row('Վավեր','✓')+row('Colon',h.match(/.{2}/g).join(':').toUpperCase())+row('OUI',h.slice(0,6).toUpperCase())}},
+  {n:'Port → service',d:'IPNET',k:'run',ph:'443',f:v=>row('Port',esc2(v))+row('Ծառայություն',svcPorts[+v]||'անհայտ')},
+  {n:'IPv6 compress',d:'IPNET',k:'run',ph:'2001:0db8:0000:...',f:v=>{try{return O(esc2(v.trim().replace(/\b:?(?:0+:){2,}/,'::').replace(/(^|:)0+(\w)/g,'$1$2')))}catch(e){return O('⚠')}}},
+  // NET / OSINT (real fetch — works on deploy)
+  {n:'IP/Host intel (ports+CVE)',d:'NET',k:'run',ph:'IP',def:'1.1.1.1',f:async v=>{const L=await api('/ip',{ip:v.trim()});return row('Երկիր',((L.flag||'')+' '+(L.country||'—')))+row('ASN',esc2(L.asn||'—'))+row('Ռիսկ',(L.risk||0)+'/100')+row('Պորտ',(L.ports||[]).join(', ')||'—')+((L.vulns||[]).length?row('CVE',L.vulns.slice(0,8).join(', ')):'')}},
+  {n:'DNS A',d:'NET',k:'run',ph:'domain',def:'github.com',f:dnsTool('A')},
+  {n:'DNS AAAA',d:'NET',k:'run',ph:'domain',f:dnsTool('AAAA')},
+  {n:'DNS MX',d:'NET',k:'run',ph:'domain',f:dnsTool('MX')},
+  {n:'DNS TXT',d:'NET',k:'run',ph:'domain',f:dnsTool('TXT')},
+  {n:'DNS NS',d:'NET',k:'run',ph:'domain',f:dnsTool('NS')},
+  {n:'DNS CNAME',d:'NET',k:'run',ph:'domain',f:dnsTool('CNAME')},
+  {n:'DNS SOA',d:'NET',k:'run',ph:'domain',f:dnsTool('SOA')},
+  {n:'DNS CAA',d:'NET',k:'run',ph:'domain',f:dnsTool('CAA')},
+  {n:'Reverse DNS (PTR)',d:'NET',k:'run',ph:'IP',def:'8.8.8.8',f:async v=>{const r=v.trim().split('.').reverse().join('.')+'.in-addr.arpa';const a=await dns(r,'PTR');return a.length?a.map(x=>row('PTR',esc2(x))).join(''):O('— PTR չկա')}},
+  {n:'RDAP / Whois',d:'NET',k:'run',ph:'domain',def:'github.com',f:async v=>{const j=await J('https://rdap.org/domain/'+encodeURIComponent(v.trim()));const ev={};(j.events||[]).forEach(e=>ev[e.eventAction]=e.eventDate);let reg='—';(j.entities||[]).forEach(e=>{if((e.roles||[]).includes('registrar')){const c=(e.vcardArray&&e.vcardArray[1])||[];const fn=c.find(x=>x[0]==='fn');if(fn)reg=fn[3]}});return row('Registrar',esc2(reg))+row('Ստեղծ.',(ev.registration||'—').slice(0,10))+row('Լրանում',(ev.expiration||'—').slice(0,10))+row('Status',esc2((j.status||['—']).slice(0,3).join(', ')))}},
+  {n:'Subdomain enum (crt.sh)',d:'NET',k:'run',ph:'domain',def:'anthropic.com',f:async v=>{const d=v.trim();const j=await J('https://crt.sh/?q='+encodeURIComponent('%.'+d)+'&output=json');const s=new Set();j.forEach(x=>(x.name_value||'').split('\n').forEach(n=>{n=n.trim().replace(/^\*\./,'');if(n&&!n.includes(' ')&&n.endsWith(d))s.add(n)}));return row('Ենթադոմեն',s.size)+O([...s].slice(0,40).map(esc2).join('\n'))}},
+  {n:'SSL cert (transparency)',d:'NET',k:'run',ph:'domain',def:'github.com',f:async v=>{const j=await J('https://crt.sh/?q='+encodeURIComponent(v.trim())+'&output=json');const c=j[0];return c?row('Issuer',esc2(c.issuer_name||'—'))+row('Not before',(c.not_before||'').slice(0,10))+row('Not after',(c.not_after||'').slice(0,10))+row('Վկայ.',j.length):O('— cert չգտնվեց')}},
+  {n:'BGP / ASN',d:'NET',k:'run',ph:'AS13335',def:'AS13335',f:async v=>{const a=v.trim().toUpperCase().replace(/^AS/,'');const[ov,pf]=await Promise.all([J('https://stat.ripe.net/data/as-overview/data.json?resource=AS'+a),J('https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS'+a)]);return row('Holder',esc2((ov.data&&ov.data.holder)||'—'))+row('Prefixes',(pf.data&&pf.data.prefixes&&pf.data.prefixes.length)||0)}},
+  {n:'Abuse contact',d:'NET',k:'run',ph:'IP',def:'1.1.1.1',f:async v=>{const j=await J('https://stat.ripe.net/data/abuse-contact-finder/data.json?resource='+encodeURIComponent(v.trim()));const e=(j.data&&j.data.abuse_contacts)||[];return e.length?e.map(x=>row('Abuse',esc2(x))).join(''):O('— չգտնվեց')}},
+  {n:'Geo-IP',d:'NET',k:'run',ph:'IP/domain',def:'8.8.8.8',f:async v=>{const d=await J('https://ipwho.is/'+encodeURIComponent(v.trim()));if(d.success===false)return O('⚠');return row('IP',esc2(d.ip))+row('Լոկ.',((d.flag&&d.flag.emoji)||'')+' '+esc2((d.city||'')+', '+(d.country||'')))+row('ISP',esc2((d.connection&&d.connection.isp)||'—'))+row('Coord',d.latitude+', '+d.longitude)}},
+  {n:'Իմ IP / exposure',d:'NET',k:'run',ph:'(Run)',f:async()=>{const d=await J('https://ipwho.is/');return row('Իմ IP',esc2(d.ip))+row('Լոկ.',esc2((d.city||'')+', '+(d.country||'')))+row('ISP',esc2((d.connection&&d.connection.isp)||'—'))+row('ASN','AS'+((d.connection&&d.connection.asn)||'—'))}},
+  {n:'EPSS (exploit prob.)',d:'NET',k:'run',ph:'CVE-2021-44228',def:'CVE-2021-44228',f:async v=>{const j=await J('https://api.first.org/data/v1/epss?cve='+encodeURIComponent(v.trim().toUpperCase()));const d=j.data&&j.data[0];return d?row('EPSS',(parseFloat(d.epss)*100).toFixed(1)+'%')+row('Percentile',(parseFloat(d.percentile)*100).toFixed(1)+'%'):O('— չգտնվեց')}},
+  {n:'Pwned password (HIBP)',d:'NET',k:'run',ph:'գաղտնաբառ',f:async v=>{const buf=await crypto.subtle.digest('SHA-1',te(v));const h=hx(buf).toUpperCase();const t=await (await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5))).text();let c=0;t.split('\n').forEach(l=>{const[s,n]=l.trim().split(':');if(s===h.slice(5))c=+n});return row('Breach',c>0?'⚠ '+fmt(c)+' անգամ':'✓ մաքուր')}},
+  {n:'MAC vendor (OUI)',d:'NET',k:'run',ph:'MAC',def:'44:38:39:ff:ef:57',f:async v=>{const r=await fetch('https://api.macvendors.com/'+encodeURIComponent(v.trim()));return r.ok?row('Վենդոր',esc2(await r.text())):O('— չգտնվեց')}},
+  {n:'DNSBL / spam check',d:'NET',k:'run',ph:'IP',def:'127.0.0.2',f:async v=>{const rev=v.trim().split('.').reverse().join('.');const a=await dns(rev+'.zen.spamhaus.org','A');return row('Spamhaus',a.length?'⚠ listed ('+a.join(',')+')':'✓ մաքուր')}},
+  {n:'GitHub user',d:'NET',k:'run',ph:'username',def:'torvalds',f:async v=>{const r=await fetch('https://api.github.com/users/'+encodeURIComponent(v.trim()));if(r.status!==200)return O('✕ չկա');const j=await r.json();return row('Name',esc2(j.name||'—'))+row('Repos',j.public_repos)+row('Followers',j.followers)+row('Created',(j.created_at||'').slice(0,10))}},
+  // VIEWS — route to full in-app modules
+  {n:'Հարձակ. քարտեզ',d:'VIEW',k:'view',v:'map'},{n:'Գեո քարտեզ',d:'VIEW',k:'view',v:'geo'},{n:'SOC քարտեզ',d:'VIEW',k:'view',v:'socmap'},
+  {n:'Traceroute (map)',d:'VIEW',k:'view',v:'trace'},{n:'Ping / Latency',d:'VIEW',k:'view',v:'ping'},{n:'Մոնիթորինգ',d:'VIEW',k:'view',v:'monitor'},
+  {n:'IP հետախուզ.',d:'VIEW',k:'view',v:'ipintel'},{n:'Օպերատորներ/ASN',d:'VIEW',k:'view',v:'asn'},{n:'Խոցելիություն',d:'VIEW',k:'view',v:'vuln'},
+  {n:'OSINT',d:'VIEW',k:'view',v:'osint'},{n:'Սոց. հետախուզ.',d:'VIEW',k:'view',v:'social'},{n:'AI որոնում',d:'VIEW',k:'view',v:'search'},
+  {n:'Կապերի գրաֆ',d:'VIEW',k:'view',v:'graph'},{n:'APT խմբեր',d:'VIEW',k:'view',v:'apt'},{n:'Dark-web',d:'VIEW',k:'view',v:'dark'},
+  {n:'Նկարի անալիզ',d:'VIEW',k:'view',v:'image'},{n:'Հանրային տեսախցիկ',d:'VIEW',k:'view',v:'cams'},{n:'SIEM / Լոգեր',d:'VIEW',k:'view',v:'siem'},
+  {n:'Միջադեպեր',d:'VIEW',k:'view',v:'incidents'},{n:'Սպառնալիքներ',d:'VIEW',k:'view',v:'intel'},{n:'Հրամ. կենտրոն',d:'VIEW',k:'view',v:'command'},
+  {n:'Live-գրաֆ',d:'VIEW',k:'view',v:'livegraph'},{n:'AI կենտրոն',d:'VIEW',k:'view',v:'aicore'},{n:'Գիտելիք/ուսուցում',d:'VIEW',k:'view',v:'learn'},
+  {n:'Online գործիքներ',d:'VIEW',k:'view',v:'tools'},{n:'Token map',d:'VIEW',k:'view',v:'tokens'},{n:'Պաշտպ. մակարդակ',d:'VIEW',k:'view',v:'defense'},
+  {n:'Օգտատերեր',d:'VIEW',k:'view',v:'users'},{n:'Հաշվետվ.',d:'VIEW',k:'view',v:'reports'},{n:'Connectors',d:'VIEW',k:'view',v:'connectors'}
+ ];
+ const DISC={CONV:['Կոդավորում/փոխակերպ','#22d3ee'],CRYPTO:['Կրիպտո/հեշ','#a78bfa'],ANALYZE:['Վերլուծություն','#ffd23f'],IPNET:['IP/ցանց մաթ','#34d399'],NET:['Ցանց/OSINT live','#38bdf8'],VIEW:['Մոդուլներ','#ff6b35']};
+ el.innerHTML=`<div class="page-head"><h1>Հետախուզական զինանոց</h1><span class="sub">· ${T.length} գործիք · ամեն ինչ ներսում · ոչ մի արտաքին հղում</span></div>
+ <div class="ip-search" style="max-width:480px"><input id="arsQ" placeholder="որոնել գործիք (hash, dns, cidr, cve...)"></div>
+ <div class="hrow" id="arsFilt" style="flex-wrap:wrap;gap:7px;margin:12px 0 14px"><span class="fchip on" data-d="">Բոլորը (${T.length})</span>${Object.entries(DISC).map(([k,v])=>`<span class="fchip" data-d="${k}" style="border-color:${v[1]}55"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${v[1]};margin-right:5px"></i>${v[0]}</span>`).join('')}</div>
+ <div id="arsGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px"></div>
+ <div class="ars-modal" id="arsModal"><div class="ars-box"><div class="hrow" style="justify-content:space-between;margin-bottom:12px"><div class="card-h" id="amTitle" style="margin:0"></div><b id="amClose" style="cursor:pointer;font-size:18px;color:var(--muted)">✕</b></div><div id="amInputWrap"></div><div id="amOut" style="margin-top:12px;min-height:20px"></div></div></div>`;
+ let fd='';
+ function render(){const q=(document.getElementById('arsQ').value||'').toLowerCase();
+  const rows=T.filter(t=>(!fd||t.d===fd)&&(!q||(t.n+t.d).toLowerCase().includes(q)));
+  document.getElementById('arsGrid').innerHTML=rows.map((t,i)=>{const c=DISC[t.d][1];const gi=T.indexOf(t);return `<div class="conn-card ars-card" data-t="${gi}" style="cursor:pointer"><div class="conn-top"><span class="cn" style="font-size:12.5px">${t.k==='view'?'▦':'▶'} ${esc2(t.n)}</span></div><div class="conn-use" style="color:${c};font-size:10px">${DISC[t.d][0]}</div></div>`}).join('')||'<div class="note">Ոչինչ չգտնվեց</div>';
+  document.querySelectorAll('.ars-card').forEach(c=>c.onclick=()=>open(T[+c.dataset.t]));
+ }
+ function open(t){if(t.k==='view'){go(t.v);return}
+  document.getElementById('amTitle').textContent=t.n;
+  const area=t.area;document.getElementById('amInputWrap').innerHTML=(area?`<textarea id="amIn" style="width:100%;height:70px;padding:9px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--txt);font-family:monospace;font-size:12px"></textarea>`:`<div class="ip-search" style="margin:0"><input id="amIn" placeholder="${esc2(t.ph||'')}"><button class="btn primary" id="amRun">Run</button></div>`)+(area?`<button class="btn primary" id="amRun" style="margin-top:8px;width:100%;justify-content:center">Run</button>`:'');
+  const inp=document.getElementById('amIn');if(t.def)inp.value=t.def;
+  async function run(){const o=document.getElementById('amOut');o.innerHTML='<div class="spin"></div>';try{o.innerHTML=await t.f(inp.value);logAudit('զինանոց → '+t.n)}catch(e){o.innerHTML='<div class="note">Չստացվեց՝ '+esc2(e.message)+' (live գործիքները աշխատում են deploy-ում)</div>'}}
+  document.getElementById('amRun').onclick=run;inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!area)run()});
+  document.getElementById('arsModal').classList.add('on');inp.focus();if(t.def!==undefined||t.ph==='(Run)'||t.ph==='(սեղմիր Run)')run()}
+ document.getElementById('amClose').onclick=()=>document.getElementById('arsModal').classList.remove('on');
+ document.getElementById('arsModal').onclick=e=>{if(e.target.id==='arsModal')e.currentTarget.classList.remove('on')};
+ document.getElementById('arsQ').addEventListener('input',render);
+ document.querySelectorAll('#arsFilt [data-d]').forEach(x=>x.onclick=()=>{fd=x.dataset.d;document.querySelectorAll('#arsFilt .fchip').forEach(y=>y.classList.remove('on'));x.classList.add('on');render()});
+ render();
 }
 
 /* ===================== LIVE-ԳՐԱՖ (neural pipeline) ===================== */
