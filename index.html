@@ -2337,6 +2337,21 @@ function vCommand(){
   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">08</span><span class="cmd-ttl">Արագ հետախուզություն</span><span class="cmd-sub">մեկ հարցում → բոլոր մոդուլները</span></div><div class="cmd-bd">
     <div class="ip-search" style="margin:0 0 10px;max-width:560px"><input id="cqQ" placeholder="IP / դոմեն / username / CVE / email"><button class="btn primary" id="cqGo">Ուղղորդել</button></div>
     <div class="hrow" id="cqLinks" style="flex-wrap:wrap;gap:7px"></div></div></div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">09</span><span class="cmd-ttl">RDAP / Whois</span><span class="cmd-sub">rdap.org · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 10px"><input id="cwDom" placeholder="դոմեն" value="github.com"><button class="btn primary" id="cwGo">Whois</button></div><div id="cwRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">10</span><span class="cmd-ttl">Subdomain enum</span><span class="cmd-sub">crt.sh · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 10px"><input id="csDom" placeholder="դոմեն" value="anthropic.com"><button class="btn primary" id="csGo">Enum</button></div><div id="csRes"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">11</span><span class="cmd-ttl">CVE / EPSS</span><span class="cmd-sub">first.org · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="ceCve" placeholder="CVE-2021-44228" value="CVE-2021-44228"><button class="btn primary" id="ceGo">Scan</button></div><div style="display:flex;gap:10px;align-items:center"><svg id="ceGauge" viewBox="0 0 120 70" style="width:120px;height:70px;flex:0 0 auto"></svg><div id="ceRes" style="flex:1"></div></div></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">12</span><span class="cmd-ttl">Hash forge</span><span class="cmd-sub">SubtleCrypto</span><span class="cmd-rdy">SHA</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 10px"><input id="chTxt" placeholder="տեքստ → hash" value="vahan"><button class="btn primary" id="chGo">Hash</button></div><div id="chRes" class="mono" style="font-size:10px;word-break:break-all"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">13</span><span class="cmd-ttl">Encoder</span><span class="cmd-sub">b64 · url · hex</span><span class="cmd-rdy">CODEC</span></div><div class="cmd-bd"><input id="cnTxt" class="mono" placeholder="տեքստ" value="ՎԱՀԱՆ" style="width:100%;padding:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);margin-bottom:8px"><div class="hrow" style="flex-wrap:wrap;gap:5px"><button class="btn" data-enc="b64">B64↑</button><button class="btn" data-enc="b64d">B64↓</button><button class="btn" data-enc="url">URL↑</button><button class="btn" data-enc="hex">HEX↑</button></div><div id="cnRes" class="mono" style="font-size:10.5px;word-break:break-all;margin-top:8px"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">14</span><span class="cmd-ttl">Entropy meter</span><span class="cmd-sub">password</span><span class="cmd-rdy">bits</span></div><div class="cmd-bd"><input id="cpTxt" class="mono" placeholder="գաղտնաբառ" style="width:100%;padding:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);margin-bottom:10px"><div class="hbar-t" style="height:12px"><div class="hbar-f" id="cpBar" style="width:0;background:#ff3b63"></div></div><div id="cpRes" style="margin-top:8px"></div></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">15</span><span class="cmd-ttl">JWT decoder</span><span class="cmd-sub">header · payload</span><span class="cmd-rdy">JWT</span></div><div class="cmd-bd"><textarea id="cjTok" placeholder="փակցրու JWT token" style="width:100%;height:46px;padding:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);font-family:monospace;font-size:10px;resize:vertical;margin-bottom:8px"></textarea><button class="btn primary" id="cjGo" style="width:100%;justify-content:center">Decode</button><pre id="cjRes" class="mono" style="font-size:10px;white-space:pre-wrap;margin-top:8px;max-height:130px;overflow:auto"></pre></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">16</span><span class="cmd-ttl">Threat radar</span><span class="cmd-sub">sweep</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0;display:flex;justify-content:center"><canvas id="crRadar" style="width:100%;height:230px;display:block"></canvas></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">17</span><span class="cmd-ttl">Data-stream</span><span class="cmd-sub">live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd" style="padding:0"><canvas id="cmMatrix" style="width:100%;height:230px;display:block"></canvas></div></div>
+  </div>
  </div>`;
  document.getElementById('cs3').textContent=Object.keys(VIEWS).length;
  /* --- 01 IP intel --- */
@@ -2390,6 +2405,75 @@ function vCommand(){
  /* live strip */
  function tick(){document.getElementById('cs2').textContent=fmt(rnd(900,2400));document.getElementById('cs5').textContent=fmt((S.active||0)+rnd(3,18))}
  tick();viewTimers.push(setInterval(tick,1600));
+ /* --- 09 RDAP/Whois --- */
+ async function cwRun(){const d=document.getElementById('cwDom').value.trim();if(!d)return;const box=document.getElementById('cwRes');box.innerHTML='<div class="spin"></div>';
+   try{const j=await (await fetch('https://rdap.org/domain/'+encodeURIComponent(d))).json();const ev={};(j.events||[]).forEach(e=>ev[e.eventAction]=e.eventDate);
+     let reg='—';(j.entities||[]).forEach(e=>{if((e.roles||[]).includes('registrar')){const v=(e.vcardArray&&e.vcardArray[1])||[];const fn=v.find(x=>x[0]==='fn');if(fn)reg=fn[3]}});
+     box.innerHTML=`<div class="ip-row"><span class="l">Registrar</span><span class="v">${esc(reg)}</span></div><div class="ip-row"><span class="l">Ստեղծ.</span><span class="v mono">${(ev.registration||'—').slice(0,10)}</span></div><div class="ip-row"><span class="l">Լրանում</span><span class="v mono">${(ev.expiration||'—').slice(0,10)}</span></div><div class="ip-row"><span class="l">Status</span><span class="v" style="text-align:right;font-size:10px">${esc((j.status||['—']).slice(0,3).join(', '))}</span></div>`;logAudit('RDAP → '+d);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց / preview-ում արգելափակ</div>'}}
+ document.getElementById('cwGo').onclick=cwRun;document.getElementById('cwDom').addEventListener('keydown',e=>{if(e.key==='Enter')cwRun()});
+ /* --- 10 Subdomain enum --- */
+ async function csRun(){const d=document.getElementById('csDom').value.trim();if(!d)return;const box=document.getElementById('csRes');box.innerHTML='<div class="spin"></div>';
+   try{const j=await (await fetch('https://crt.sh/?q='+encodeURIComponent('%.'+d)+'&output=json')).json();const set=new Set();j.forEach(x=>(x.name_value||'').split('\n').forEach(n=>{n=n.trim().replace(/^\*\./,'');if(n&&!n.includes(' ')&&n.endsWith(d))set.add(n)}));const arr=[...set];
+     box.innerHTML=`<div class="ip-row"><span class="l">Ենթադոմեն</span><span class="v" style="color:var(--cyan)">${arr.length}</span></div><div style="max-height:120px;overflow:auto;margin-top:6px;font-size:10.5px" class="mono">${arr.slice(0,30).map(s=>`<div style="padding:2px 0;color:var(--muted)">${esc(s)}</div>`).join('')}</div>`;logAudit('subdomains → '+d);
+   }catch(e){box.innerHTML='<div class="note">crt.sh rate-limit — կրկնիր</div>'}}
+ document.getElementById('csGo').onclick=csRun;document.getElementById('csDom').addEventListener('keydown',e=>{if(e.key==='Enter')csRun()});
+ /* --- 11 CVE/EPSS gauge --- */
+ function gauge(pct,col){const a=Math.PI*(1-pct);const x=60+50*Math.cos(a),y=60-50*Math.sin(a);const big=pct>0.5?1:0;return `<path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#1a2740" stroke-width="10"/><path d="M10 60 A50 50 0 ${big} 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><text x="60" y="52" text-anchor="middle" fill="#eaf6ff" font-size="19" font-weight="700" font-family="JetBrains Mono,monospace">${Math.round(pct*100)}</text><text x="60" y="66" text-anchor="middle" fill="#7fa6d6" font-size="8">EPSS %</text>`}
+ async function ceRun(){const c=document.getElementById('ceCve').value.trim().toUpperCase();if(!c)return;const box=document.getElementById('ceRes');box.innerHTML='<div class="spin"></div>';
+   try{const j=await (await fetch('https://api.first.org/data/v1/epss?cve='+encodeURIComponent(c))).json();const d=(j.data&&j.data[0]);if(!d){box.innerHTML='<div class="note">Չգտնվեց</div>';document.getElementById('ceGauge').innerHTML=gauge(0,'#555');return}
+     const ep=parseFloat(d.epss),pc=parseFloat(d.percentile);const col=ep>0.5?'#ff3b63':ep>0.1?'#ff9f1a':'#34d399';document.getElementById('ceGauge').innerHTML=gauge(ep,col);
+     box.innerHTML=`<div class="ip-row"><span class="l">EPSS</span><span class="v" style="color:${col}">${(ep*100).toFixed(1)}%</span></div><div class="ip-row"><span class="l">Percentile</span><span class="v">${(pc*100).toFixed(1)}%</span></div><div class="mini" style="color:var(--muted2);margin-top:4px">exploit-ի հավանականություն 30 օրում</div>`;logAudit('EPSS → '+c);
+   }catch(e){box.innerHTML='<div class="note">Չստացվեց</div>'}}
+ document.getElementById('ceGo').onclick=ceRun;document.getElementById('ceCve').addEventListener('keydown',e=>{if(e.key==='Enter')ceRun()});
+ /* --- 12 Hash forge --- */
+ async function chRun(){const t=document.getElementById('chTxt').value;const box=document.getElementById('chRes');const enc=new TextEncoder().encode(t);
+   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+   try{const [s256,s512]=await Promise.all([crypto.subtle.digest('SHA-256',enc),crypto.subtle.digest('SHA-512',enc)]);
+     box.innerHTML=`<div style="color:var(--muted);margin-bottom:3px">SHA-256</div><div style="color:var(--cyan);margin-bottom:8px">${hex(s256)}</div><div style="color:var(--muted);margin-bottom:3px">SHA-512</div><div style="color:#a78bfa">${hex(s512)}</div>`}catch(e){box.textContent='err'}}
+ document.getElementById('chGo').onclick=chRun;document.getElementById('chTxt').addEventListener('keydown',e=>{if(e.key==='Enter')chRun()});
+ /* --- 13 Encoder --- */
+ function enc(mode){const t=document.getElementById('cnTxt').value;let r='';try{
+   if(mode==='b64')r=btoa(unescape(encodeURIComponent(t)));
+   else if(mode==='b64d')r=decodeURIComponent(escape(atob(t)));
+   else if(mode==='url')r=encodeURIComponent(t);
+   else if(mode==='hex')r=[...new TextEncoder().encode(t)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ }catch(e){r='⚠ սխալ ֆորմատ'}document.getElementById('cnRes').textContent=r}
+ document.querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>enc(b.dataset.enc));
+ /* --- 14 Entropy meter --- */
+ function entropy(){const p=document.getElementById('cpTxt').value;let set=0;if(/[a-z]/.test(p))set+=26;if(/[A-Z]/.test(p))set+=26;if(/[0-9]/.test(p))set+=10;if(/[^a-zA-Z0-9]/.test(p))set+=33;
+   const bits=p.length?Math.round(p.length*Math.log2(set||1)):0;const guesses=Math.pow(2,bits);const secs=guesses/1e10;
+   const human=secs<1?'ակնթարթ':secs<3600?Math.round(secs/60)+' ր':secs<86400?Math.round(secs/3600)+' ժ':secs<3.15e7?Math.round(secs/86400)+' օր':secs<3.15e9?Math.round(secs/3.15e7)+' տարի':(secs/3.15e7).toExponential(1)+' տարի';
+   const pct=Math.min(100,bits/100*100);const col=bits<40?'#ff3b63':bits<70?'#ff9f1a':'#34d399';const lvl=bits<40?'թույլ':bits<70?'միջին':bits<100?'ուժեղ':'շատ ուժեղ';
+   const bar=document.getElementById('cpBar');bar.style.width=pct+'%';bar.style.background=col;
+   document.getElementById('cpRes').innerHTML=`<div class="ip-row"><span class="l">Entropy</span><span class="v" style="color:${col}">${bits} bit · ${lvl}</span></div><div class="ip-row"><span class="l">Կոտրելու ժամ</span><span class="v mono">${human}</span></div><div class="mini" style="color:var(--muted2)">@10B փորձ/վրկ · charset ${set}</div>`}
+ document.getElementById('cpTxt').addEventListener('input',entropy);entropy();
+ /* --- 15 JWT decoder --- */
+ function jwt(){const t=document.getElementById('cjTok').value.trim();const box=document.getElementById('cjRes');if(!t){box.textContent='';return}
+   const parts=t.split('.');if(parts.length<2){box.textContent='⚠ վավեր JWT չէ (3 մաս՝ header.payload.sig)';return}
+   const dec=s=>{try{return JSON.stringify(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))),null,1)}catch(e){return'⚠ decode error'}};
+   const pl=parts[1];let exp='';try{const o=JSON.parse(decodeURIComponent(escape(atob(pl.replace(/-/g,'+').replace(/_/g,'/')))));if(o.exp){const d=new Date(o.exp*1000);exp='\n\n⏱ exp: '+d.toISOString().slice(0,16)+(d<new Date()?' (ЖАМК. ԱՆՑԵԼ)':' (վավեր)')}}catch(e){}
+   box.innerHTML=`<span style="color:#ff6b35">HEADER</span>\n${esc(dec(parts[0]))}\n\n<span style="color:#22d3ee">PAYLOAD</span>\n${esc(dec(parts[1]))}${esc(exp)}`;logAudit('JWT decode')}
+ document.getElementById('cjGo').onclick=jwt;
+ /* --- 16 Threat radar --- */
+ (function(){const cv=document.getElementById('crRadar');if(!cv)return;const ctx=cv.getContext('2d');let w,h,blips=[];
+   function sz(){w=cv.width=cv.offsetWidth||260;h=cv.height=230}sz();
+   for(let i=0;i<9;i++)blips.push({a:Math.random()*6.28,r:Math.random()*0.8+0.1,life:Math.random()});
+   function rd(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==w)sz();const cx=w/2,cy=h/2,R=Math.min(w,h)/2-8;const t=Date.now()/1000;ctx.clearRect(0,0,w,h);
+     ctx.strokeStyle='rgba(34,211,238,.18)';for(let k=1;k<=3;k++){ctx.beginPath();ctx.arc(cx,cy,R*k/3,0,6.28);ctx.stroke()}
+     ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+     const sweep=(t*1.3)%6.28;const grad=ctx.createConicGradient?null:null;
+     for(let s=0;s<40;s++){const a=sweep-s*0.03;ctx.strokeStyle='rgba(52,211,153,'+(0.25*(1-s/40))+')';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.stroke()}
+     ctx.strokeStyle='#34d399';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(sweep)*R,cy+Math.sin(sweep)*R);ctx.stroke();ctx.lineWidth=1;
+     blips.forEach(b=>{const diff=((sweep-b.a)%6.28+6.28)%6.28;if(diff<0.15)b.life=1;b.life-=0.012;if(b.life<0){b.a=Math.random()*6.28;b.r=Math.random()*0.8+0.1;b.life=0}const x=cx+Math.cos(b.a)*R*b.r,y=cy+Math.sin(b.a)*R*b.r;ctx.fillStyle='rgba(255,59,99,'+Math.max(0,b.life)+')';ctx.beginPath();ctx.arc(x,y,3.5,0,6.28);ctx.fill()})}
+   viewTimers.push(setInterval(rd,45));rd();})();
+ /* --- 17 Data-stream (matrix) --- */
+ (function(){const cv=document.getElementById('cmMatrix');if(!cv)return;const ctx=cv.getContext('2d');let w,h,cols,drops;const ch='01ՎԱՀԱՆ10SOC<>{}#@';
+   function sz(){w=cv.width=cv.offsetWidth||260;h=cv.height=230;cols=Math.floor(w/11);drops=Array(cols).fill(0).map(()=>Math.random()*h/13)}sz();
+   function rd(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==w)sz();ctx.fillStyle='rgba(6,12,24,0.18)';ctx.fillRect(0,0,w,h);ctx.font='12px JetBrains Mono,monospace';
+     for(let i=0;i<cols;i++){const c=ch[Math.floor(Math.random()*ch.length)];const x=i*11,y=drops[i]*13;ctx.fillStyle=Math.random()<0.08?'#dfeefc':'#22d3ee';ctx.fillText(c,x,y);if(y>h&&Math.random()>0.975)drops[i]=0;drops[i]+=0.6}}
+   viewTimers.push(setInterval(rd,55));rd();})();
+ cwRun();csRun();ceRun();chRun();enc('b64');jwt();
  ciRun();cdRun();
 }
 
