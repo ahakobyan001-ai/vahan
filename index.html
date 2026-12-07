@@ -715,7 +715,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
-    <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">302</span></div>
+    <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">313</span></div>
     <div class="nav-item" data-v="map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg><span class="label">Հարձակ. քարտեզ</span><span class="badge alert" data-k="active">0</span></div>
     <div class="nav-item" data-v="geo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="label">Գեո քարտեզ</span><span class="badge">real</span></div>
     <div class="nav-section">Մոդուլներ</div>
@@ -2335,8 +2335,207 @@ function vArsenal(){
  const svcPorts={20:'FTP-data',21:'FTP',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',67:'DHCP',80:'HTTP',110:'POP3',123:'NTP',143:'IMAP',161:'SNMP',389:'LDAP',443:'HTTPS',445:'SMB',465:'SMTPS',587:'SMTP-sub',636:'LDAPS',993:'IMAPS',995:'POP3S',1433:'MSSQL',1521:'Oracle',3306:'MySQL',3389:'RDP',5432:'Postgres',5900:'VNC',6379:'Redis',8080:'HTTP-alt',8443:'HTTPS-alt',9200:'Elastic',27017:'MongoDB'};
  const dns=async(name,type)=>{const j=await J('https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type);return (j.Answer||[]).map(a=>a.data)};
  const dnsTool=t=>async v=>{const a=await dns(v,t);return a.length?a.map(x=>row(t,esc2(x))).join(''):O('— '+t+' գրառում չկա')};
+ /* ---- DOSSIER helpers ---- */
+ const DC={CRITICAL:'#ef4e58',HIGH:'#f0743c',MEDIUM:'#f2c14e',LOW:'#49c08a',NONE:'#95a0b3'};
+ const sev=s=>s>=9?'CRITICAL':s>=7?'HIGH':s>=4?'MEDIUM':s>0?'LOW':'NONE';
+ const pill=(t,c)=>`<span style="display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;background:${c}22;border:1px solid ${c}55;color:${c};margin:2px 3px">${t}</span>`;
+ const sect=(t,b)=>`<div style="margin:12px 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);font-weight:700">${t}</div>${b}`;
+ const dhead=(big,sub,badges)=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,var(--panel2),var(--panel));border:1px solid var(--line2);margin-bottom:6px"><div style="flex:1"><div style="font-family:var(--font-display);font-size:18px;font-weight:800">${big}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${sub}</div></div><div style="text-align:right">${badges||''}</div></div>`;
+ const grade=(g,c)=>`<div style="width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-display);font-size:26px;font-weight:800;background:${c}1a;border:1px solid ${c}66;color:${c}">${g}</div>`;
+ function shannon(s){const m={};for(const ch of s)m[ch]=(m[ch]||0)+1;let H=0;const n=s.length;for(const k in m){const p=m[k]/n;H-=p*Math.log2(p)}return H}
+ function drawBars(cv,labels,vals,color){const ctx=cv.getContext('2d');const DPR=devicePixelRatio||1;const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,W,H);const max=Math.max(...vals,1),pad=24,bw=(W-pad*2)/vals.length*0.64,gap=(W-pad*2)/vals.length;ctx.font='9px JetBrains Mono';vals.forEach((v,i)=>{const h=(H-34)*(v/max),x=pad+i*gap+gap*0.18,y=H-24-h;const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,color);gr.addColorStop(1,color+'44');ctx.fillStyle=gr;ctx.fillRect(x,y,bw,h);ctx.fillStyle='#95a0b3';ctx.textAlign='center';ctx.fillText(String(labels[i]).slice(0,7),x+bw/2,H-10);ctx.fillStyle='#eef1f6';ctx.fillText(String(v),x+bw/2,y-4)})}
+ function miniMap(id,lat,lon,label){if(!window.L||lat==null)return;const m=L.map(id,{zoomControl:false,attributionControl:false}).setView([lat,lon],5);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:11}).addTo(m);L.circleMarker([lat,lon],{radius:8,color:'#f4a73b',fillColor:'#f4a73b',fillOpacity:.6,weight:2}).addTo(m).bindPopup(label);}
  /* ---- TOOL REGISTRY (k: run | view) — exposed as window.VT for the ⌘K palette ---- */
  const T=window.VT=[
+{n:'IP Dossier — լրիվ հետախուզություն',d:'DOSSIER',k:'run',ph:'IP հասցե',def:'1.1.1.1',f:async v=>{
+ v=v.trim();
+ const [geoR,idbR,pfxR,ptrR]=await Promise.allSettled([
+   J('https://ipwho.is/'+encodeURIComponent(v)),
+   api('/ip',{ip:v}),
+   J('https://stat.ripe.net/data/prefix-overview/data.json?resource='+encodeURIComponent(v)),
+   dns(v.split('.').reverse().join('.')+'.in-addr.arpa','PTR')
+ ]);
+ const g=geoR.value||{}, idb=idbR.value||{}, pfx=(pfxR.value&&pfxR.value.data)||{}, ptr=ptrR.value||[];
+ const asn=g.connection&&('AS'+g.connection.asn);
+ const ports=(idb.ports||[]); const vulns=(idb.vulns||[]);
+ let html=dhead((g.flag&&g.flag.emoji||'🌐')+' '+esc2(v),esc2((g.city||'')+(g.city?', ':'')+(g.country||'—'))+' · '+esc2((g.connection&&(g.connection.isp||g.connection.org))||'—'),
+   pill(asn||'ASN —','#78a2c8')+(vulns.length?pill(vulns.length+' CVE','#ef4e58'):pill('0 CVE','#49c08a')));
+ html+=sect('Գեոլոկացիա',row('Երկիր',(g.flag&&g.flag.emoji||'')+' '+esc2(g.country||'—')+' ('+esc2(g.country_code||'')+')')+row('Քաղաք',esc2((g.region||'')+' '+(g.city||'')))+row('Կոորդ.',g.latitude!=null?g.latitude+', '+g.longitude:'—')+row('Ժամ.գոտի',esc2((g.timezone&&g.timezone.id)||'—')));
+ html+='<div id="ipdMap" style="height:230px;border-radius:10px;overflow:hidden;margin:8px 0;border:1px solid var(--line2)"></div>';
+ html+=sect('Ցանց / ASN',row('ASN',esc2(asn||'—'))+row('ISP',esc2((g.connection&&g.connection.isp)||'—'))+row('Org',esc2((g.connection&&g.connection.org)||'—'))+row('Prefix',esc2((pfx.resource)||'—'))+row('Reverse DNS',esc2(ptr[0]||'—')));
+ html+=sect('Բաց պորտեր ('+ports.length+')',ports.length?('<div>'+ports.map(p=>pill(p+(svcPorts[p]?' '+svcPorts[p]:''),'#78a2c8')).join('')+'</div>'):O('— InternetDB-ում բաց պորտ չկա (կամ live անհասանելի)'));
+ if(vulns.length)html+=sect('Հայտնի խոցելիություններ',vulns.slice(0,20).map(c=>pill(c,'#f0743c')).join(''));
+ if(idb.hostnames&&idb.hostnames.length)html+=sect('Hostname-եր',idb.hostnames.map(h=>pill(h,'#95a0b3')).join(''));
+ if(idb.tags&&idb.tags.length)html+=sect('Tags',idb.tags.map(t=>pill(t,'#a78bfa')).join(''));
+ return {html,after:()=>miniMap('ipdMap',g.latitude,g.longitude,esc2(v))};
+}},
+
+{n:'Domain Dossier — DNS/WHOIS/subdomains',d:'DOSSIER',k:'run',ph:'domain',def:'github.com',f:async v=>{
+ v=v.trim().replace(/^https?:\/\//,'').split('/')[0];
+ const types=['A','AAAA','MX','NS','TXT','SOA','CAA'];
+ const [rd, crt, ...dnsR]=await Promise.allSettled([
+   J('https://rdap.org/domain/'+encodeURIComponent(v)),
+   J('https://crt.sh/?q=%25.'+encodeURIComponent(v)+'&output=json'),
+   ...types.map(t=>dns(v,t))
+ ]);
+ const j=rd.value||{}, ev={}; (j.events||[]).forEach(e=>ev[e.eventAction]=e.eventDate);
+ let reg='—'; (j.entities||[]).forEach(e=>{if((e.roles||[]).includes('registrar')){const c=(e.vcardArray&&e.vcardArray[1])||[];const fn=c.find(x=>x[0]==='fn');if(fn)reg=fn[3]}});
+ const subs=[...new Set(((crt.value)||[]).map(x=>x.name_value).join('\n').split('\n').map(s=>s.trim().toLowerCase()).filter(s=>s&&!s.includes('*')))];
+ let html=dhead('🌐 '+esc2(v),esc2(reg)+' · ստեղծվ. '+((ev.registration||'—').slice(0,10)),pill(subs.length+' subdomain','#78a2c8')+pill((j.status||['—'])[0],'#a78bfa'));
+ html+=sect('Գրանցում (RDAP)',row('Registrar',esc2(reg))+row('Ստեղծված',(ev.registration||'—').slice(0,10))+row('Լրանում',(ev.expiration||'—').slice(0,10))+row('Թարմ.',(ev.lastChanged||'—').slice(0,10))+row('Status',esc2((j.status||['—']).slice(0,4).join(', '))));
+ let dnsBlock='';
+ types.forEach((t,i)=>{const rec=(dnsR[i]&&dnsR[i].value)||[];if(rec.length)dnsBlock+=row(t,rec.slice(0,5).map(esc2).join('<br>'));});
+ html+=sect('DNS գրառումներ',dnsBlock||O('—'));
+ html+=sect('Subdomain-ներ (crt.sh · '+subs.length+')',subs.length?('<div style="max-height:180px;overflow:auto">'+subs.slice(0,60).map(s=>pill(s,'#95a0b3')).join('')+'</div>'):O('—'));
+ return {html};
+}},
+
+{n:'Mail Security Auditor — SPF/DKIM/DMARC',d:'DOSSIER',k:'run',ph:'domain',def:'gmail.com',f:async v=>{
+ v=v.trim();
+ const [mxR,txtR,dmR,dsR]=await Promise.allSettled([dns(v,'MX'),dns(v,'TXT'),dns('_dmarc.'+v,'TXT'),dns(v,'DS')]);
+ const mx=(mxR.value||[]), txt=(txtR.value||[]), dm=(dmR.value||[]).join(' '), ds=(dsR.value||[]);
+ const spf=txt.find(t=>/v=spf1/i.test(t))||'';
+ const dmarc=/v=dmarc1/i.test(dm)?dm:'';
+ const pol=(dmarc.match(/p=(\w+)/)||[])[1]||'none';
+ let score=0,notes=[];
+ if(mx.length){score+=25;notes.push(['✓','MX գրառում կա ('+mx.length+')','#49c08a'])}else notes.push(['✗','MX գրառում չկա','#ef4e58']);
+ if(spf){score+=25;const strict=/[-~]all/.test(spf);notes.push(['✓','SPF կա'+(strict?' (hardfail/softfail)':' (թույլ ~all/չունի all)'),strict?'#49c08a':'#f2c14e']);if(strict)score+=5}else notes.push(['✗','SPF չկա','#ef4e58']);
+ if(dmarc){score+=25;notes.push([pol==='reject'?'✓':'⚠','DMARC p='+pol,pol==='reject'?'#49c08a':pol==='quarantine'?'#f2c14e':'#f0743c']);if(pol==='reject')score+=15;else if(pol==='quarantine')score+=8}else notes.push(['✗','DMARC չկա','#ef4e58']);
+ if(ds.length){score+=5;notes.push(['✓','DNSSEC միացված','#49c08a'])}else notes.push(['⚠','DNSSEC չկա','#f2c14e']);
+ const g=score>=90?'A':score>=75?'B':score>=55?'C':score>=35?'D':'F';
+ const gc=score>=75?'#49c08a':score>=55?'#f2c14e':score>=35?'#f0743c':'#ef4e58';
+ let html='<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">'+grade(g,gc)+'<div><div style="font-family:var(--font-display);font-size:16px;font-weight:700">'+esc2(v)+'</div><div style="font-size:12px;color:var(--muted)">Փոստի անվտանգության գնահատական · '+score+'/100</div></div></div>';
+ html+=sect('Ստուգումներ',notes.map(n=>`<div class="ip-row"><span class="l" style="color:${n[2]}">${n[0]} ${n[1]}</span></div>`).join(''));
+ if(spf)html+=sect('SPF',O(esc2(spf)));
+ if(dmarc)html+=sect('DMARC',O(esc2(dmarc)));
+ html+=sect('MX',mx.length?mx.map(m=>pill(esc2(m),'#78a2c8')).join(''):O('—'));
+ return {html};
+}},
+
+{n:'CVE Dossier — CVSS/EPSS/KEV',d:'DOSSIER',k:'run',ph:'CVE-YYYY-NNNN',def:'CVE-2021-44228',f:async v=>{
+ v=v.trim().toUpperCase();
+ const [cR,eR]=await Promise.allSettled([J('https://cvedb.shodan.io/cve/'+encodeURIComponent(v)),J('https://api.first.org/data/v1/epss?cve='+encodeURIComponent(v))]);
+ const c=cR.value||{}; const ep=(eR.value&&eR.value.data&&eR.value.data[0])||{};
+ const score=c.cvss_v3||c.cvss||0; const s=sev(+score); const col=DC[s];
+ const epss=ep.epss?Math.round(ep.epss*1000)/10:(c.epss?Math.round(c.epss*1000)/10:null);
+ let html=dhead('🐞 '+esc2(v),esc2((c.summary||'—').slice(0,140)),grade(score||'?',col));
+ html+=sect('Գնահատական',row('CVSS',`<span style="color:${col};font-weight:700">${score||'—'} · ${s}</span>`)+row('EPSS',epss!=null?epss+'% (շահագործման հավանականություն)':'—')+row('KEV',c.kev?'<span style="color:#ef4e58;font-weight:700">ԱՅՈ · ակտիվ շահագործվող (CISA)</span>':'<span style="color:#49c08a">Ոչ</span>')+row('Հրապարակ.',esc2((c.published||'—').slice(0,10))));
+ if(c.cpes&&c.cpes.length)html+=sect('Ազդակիր ('+c.cpes.length+' CPE)',c.cpes.slice(0,12).map(x=>pill(esc2(x.split(':').slice(3,5).join(' ')||x),'#a78bfa')).join(''));
+ if(c.references&&c.references.length)html+=sect('Հղումներ (ներքին)',O(c.references.slice(0,8).map(esc2).join('\n')));
+ return {html};
+}},
+
+{n:'ASN / BGP Explorer',d:'DOSSIER',k:'run',ph:'ASN կամ IP',def:'AS15169',f:async v=>{
+ v=v.trim();
+ let num; if(/^as\d+$/i.test(v))num=v.replace(/^as/i,''); else{const ni=await J('https://stat.ripe.net/data/network-info/data.json?resource='+encodeURIComponent(v));num=ni.data&&ni.data.asns&&ni.data.asns[0]}
+ if(!num)return O('⚠ ASN չգտնվեց');
+ const [ovR,pxR,nbR]=await Promise.allSettled([
+   J('https://stat.ripe.net/data/as-overview/data.json?resource=AS'+num),
+   J('https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS'+num),
+   J('https://stat.ripe.net/data/asn-neighbours/data.json?resource=AS'+num)
+ ]);
+ const ov=(ovR.value&&ovR.value.data)||{}; const px=((pxR.value&&pxR.value.data&&pxR.value.data.prefixes)||[]); const nb=((nbR.value&&nbR.value.data&&nbR.value.data.neighbours)||[]);
+ const v4=px.filter(p=>p.prefix.includes('.')), v6=px.filter(p=>p.prefix.includes(':'));
+ let html=dhead('🛰 AS'+num,esc2(ov.holder||'—'),pill(px.length+' prefix','#78a2c8')+pill(nb.length+' peer','#a78bfa'));
+ html+=sect('Ակնարկ',row('Holder',esc2(ov.holder||'—'))+row('Announced',ov.announced?'ԱՅՈ':'Ոչ')+row('IPv4 prefix',v4.length)+row('IPv6 prefix',v6.length)+row('Հարևաններ (peers)',nb.length));
+ html+='<canvas id="asnBars" style="width:100%;height:150px;margin:8px 0"></canvas>';
+ html+=sect('Հայտարարված prefix-ներ (առաջին 40)','<div style="max-height:170px;overflow:auto">'+px.slice(0,40).map(p=>pill(esc2(p.prefix),p.prefix.includes(':')?'#a78bfa':'#78a2c8')).join('')+'</div>');
+ return {html,after:cv=>{const c=cv.querySelector('#asnBars');if(c)drawBars(c,['IPv4','IPv6','Peers'],[v4.length,v6.length,nb.length],'#f4a73b')}};
+}},
+
+{n:'Ransomware Group Dossier',d:'DOSSIER',k:'run',ph:'group (lockbit, clop…)',def:'lockbit3',f:async v=>{
+ v=v.trim().toLowerCase();
+ const [gR,pR]=await Promise.allSettled([
+   J('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/groups.json'),
+   J('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/posts.json')
+ ]);
+ const groups=gR.value||[], posts=pR.value||[];
+ const gm=groups.find(g=>g.name.toLowerCase()===v)||groups.find(g=>g.name.toLowerCase().includes(v));
+ const name=gm?gm.name:v;
+ const vic=posts.filter(p=>(p.group_name||'').toLowerCase()===name.toLowerCase());
+ vic.sort((a,b)=>new Date(b.discovered)-new Date(a.discovered));
+ const byMonth={}; vic.forEach(p=>{const m=(p.discovered||'').slice(0,7);if(m)byMonth[m]=(byMonth[m]||0)+1});
+ const months=Object.keys(byMonth).sort().slice(-12);
+ let html=dhead('☠ '+esc2(name),esc2((gm&&gm.description||'Ransomware/extortion խումբ').slice(0,140)),pill(vic.length+' զոհ','#ef4e58'));
+ if(gm&&gm.locations&&gm.locations.length)html+=sect('Leak-site-եր (ներքին հաշվառում)',gm.locations.slice(0,6).map(l=>pill(esc2((l.fqdn||'').slice(0,40)),l.available?'#ef4e58':'#95a0b3')).join(''));
+ html+='<canvas id="rwBars" style="width:100%;height:150px;margin:8px 0"></canvas>';
+ html+=sect('Վերջին զոհեր','<div style="max-height:200px;overflow:auto">'+vic.slice(0,25).map(p=>`<div class="ip-row"><span class="l">${esc2((p.post_title||'—').slice(0,46))}</span><span class="v mono" style="color:var(--muted2)">${esc2((p.discovered||'').slice(0,10))}</span></div>`).join('')+'</div>');
+ return {html,after:cv=>{const c=cv.querySelector('#rwBars');if(c&&months.length)drawBars(c,months.map(m=>m.slice(2)),months.map(m=>byMonth[m]),'#ef4e58')}};
+}},
+
+{n:'Subdomain Recon + resolve',d:'DOSSIER',k:'run',ph:'domain',def:'github.com',f:async v=>{
+ v=v.trim();
+ const crt=await J('https://crt.sh/?q=%25.'+encodeURIComponent(v)+'&output=json');
+ const subs=[...new Set((crt||[]).map(x=>x.name_value).join('\n').split('\n').map(s=>s.trim().toLowerCase()).filter(s=>s&&!s.includes('*')))].slice(0,30);
+ const res=await Promise.allSettled(subs.map(s=>dns(s,'A')));
+ const byIp={}; let rows='';
+ subs.forEach((s,i)=>{const a=(res[i]&&res[i].value)||[];const ip=a[0]||'—';if(ip!=='—'){byIp[ip]=byIp[ip]||[];byIp[ip].push(s)}rows+=`<div class="ip-row"><span class="l mono">${esc2(s)}</span><span class="v mono" style="color:#78a2c8">${esc2(ip)}</span></div>`});
+ const uniq=Object.keys(byIp);
+ let html=dhead('🔭 '+esc2(v),'Subdomain recon · crt.sh + DNS resolve',pill(subs.length+' host','#78a2c8')+pill(uniq.length+' IP','#a78bfa'));
+ html+=sect('Host → IP',rows||O('—'));
+ html+=sect('Ըստ IP-ի խմբավորում',uniq.map(ip=>row(ip,byIp[ip].length+' host')).join('')||O('—'));
+ return {html};
+}},
+
+{n:'Email Dossier — breach/MX/gravatar',d:'DOSSIER',k:'run',ph:'email',def:'test@example.com',f:async v=>{
+ v=v.trim().toLowerCase(); const dom=v.split('@')[1]||''; const user=v.split('@')[0]||'';
+ const [mxR,brR]=await Promise.allSettled([dns(dom,'MX'),api('/breach',{email:v})]);
+ const mx=(mxR.value||[]); const br=brR.value||{};
+ const disp=['mailinator.com','guerrillamail.com','10minutemail.com','tempmail.com','trashmail.com','yopmail.com'].includes(dom);
+ const gmd5=(typeof md5==='function')?md5(v):'';
+ const perms=[user+'@'+dom, user+'.work@'+dom, user.replace(/\d+$/,'')+'@'+dom, user+'1@'+dom].filter((x,i,a)=>a.indexOf(x)===i);
+ let html=dhead('✉ '+esc2(v),esc2(dom),(disp?pill('disposable','#f0743c'):pill('հաստատուն domain','#49c08a')));
+ html+=sect('Ստուգումներ',row('MX (ընդունո՞ւմ է փոստ)',mx.length?'✓ '+mx.length+' MX':'✗ չկա')+row('Disposable',disp?'ԱՅՈ':'Ոչ')+row('Breach (HIBP)',typeof br.count==='number'?`<span style="color:${br.count>0?'#ef4e58':'#49c08a'};font-weight:700">${br.count}</span>`:'— (պետք է backend /breach)')+row('Gravatar',gmd5?'<span class="mono" style="font-size:10px">'+gmd5.slice(0,16)+'…</span>':'—'));
+ html+=sect('MX',mx.length?mx.map(m=>pill(esc2(m),'#78a2c8')).join(''):O('—'));
+ html+=sect('Հնարավոր տարբերակներ (permutation)',perms.map(p=>pill(esc2(p),'#95a0b3')).join(''));
+ return {html};
+}},
+
+{n:'IOC Triage — extract & enrich',d:'DOSSIER',k:'run',ph:'կպցրու տեքստ/լոգ…',area:1,def:'Contact 8.8.8.8 or evil.example.com, hash 44d88612fea8a8f36de82e1278abb02f, CVE-2021-44228',f:async v=>{
+ const ips=[...new Set((v.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[]))];
+ const doms=[...new Set((v.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi)||[]).filter(d=>!/\d{1,3}\.\d{1,3}/.test(d)))];
+ const hashes=[...new Set((v.match(/\b[a-f0-9]{32,64}\b/gi)||[]))];
+ const emails=[...new Set((v.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)||[]))];
+ const cves=[...new Set((v.match(/CVE-\d{4}-\d{4,7}/gi)||[]))];
+ const urls=[...new Set((v.match(/https?:\/\/[^\s"'<>]+/gi)||[]))];
+ const htype=h=>h.length===32?'MD5':h.length===40?'SHA-1':h.length===64?'SHA-256':'hash';
+ let html=dhead('🧪 IOC Triage',ips.length+' IP · '+doms.length+' domain · '+hashes.length+' hash · '+cves.length+' CVE','');
+ const grp=(t,arr,c,fn)=>arr.length?sect(t+' ('+arr.length+')',arr.map(fn||(x=>pill(esc2(x),c))).join('')):'';
+ html+=grp('IP',ips,'#78a2c8');
+ html+=grp('Domain',doms,'#49c08a');
+ html+=grp('Hash',hashes,'#a78bfa',h=>pill(esc2(h.slice(0,18))+'… ['+htype(h)+']','#a78bfa'));
+ html+=grp('Email',emails,'#f2c14e');
+ html+=grp('CVE',cves,'#f0743c');
+ html+=grp('URL',urls,'#95a0b3');
+ // quick-enrich first IP
+ if(ips.length){try{const g=await J('https://ipwho.is/'+ips[0]);html+=sect('Արագ հարստացում · '+esc2(ips[0]),row('Երկիր',(g.flag&&g.flag.emoji||'')+' '+esc2(g.country||'—'))+row('ASN',esc2((g.connection&&('AS'+g.connection.asn))||'—'))+row('ISP',esc2((g.connection&&g.connection.isp)||'—')))}catch(e){}}
+ return {html};
+}},
+
+{n:'Hash & File Forensics',d:'DOSSIER',k:'run',ph:'տեքստ/hex…',area:1,def:'The quick brown fox',f:async v=>{
+ const md=(typeof md5==='function')?md5(v):'—';
+ const [s1,s256,s512]=await Promise.all([sha('SHA-1',v),sha('SHA-256',v),sha('SHA-512',v)]);
+ const H=shannon(v); const bytes=new TextEncoder().encode(v).length;
+ const classes={'տառ':/[a-zA-Zա-ֆ]/,'թիվ':/[0-9]/,'սիմվոլ':/[^\w\sա-ֆ]/,'բացատ':/\s/};
+ const breakdown=Object.entries(classes).map(([k,re])=>k+': '+[...v].filter(c=>re.test(c)).length).join(' · ');
+ const isHex=/^[a-f0-9\s]+$/i.test(v)&&v.replace(/\s/g,'').length%2===0;
+ let html=dhead('🔑 Hash Forensics',bytes+' bytes · entropy '+H.toFixed(2)+' bits/char','');
+ html+=sect('Hash-եր',row('MD5',O(md))+row('SHA-1',O(s1))+row('SHA-256',O(s256))+row('SHA-512',O(s512.slice(0,64)+'…')));
+ html+=sect('Վերլուծություն',row('Երկարություն',v.length+' նիշ / '+bytes+' bytes')+row('Entropy',H.toFixed(3)+' bits/char '+(H>4.5?'(բարձր՝ հնարավոր կոդավորված/խցանված)':'(նորմալ տեքստ)'))+row('Նիշերի դաս',breakdown)+row('Hex-ի՞ նման',isHex?'ԱՅՈ':'Ոչ'));
+ return {html};
+}},
+
+{n:'Phone Number Intelligence',d:'DOSSIER',k:'run',ph:'+374 ...',def:'+37410200000',f:v=>{
+ v=v.trim().replace(/[^\d+]/g,''); const digits=v.replace(/\D/g,'');
+ const CC={'1':'Հս.Ամերիկա (US/CA)','7':'Ռուսաստան/Ղազախ.','20':'Եգիպտոս','27':'ՀԱՀ','30':'Հունաստան','31':'Նիդերլ.','33':'Ֆրանսիա','34':'Իսպանիա','39':'Իտալիա','40':'Ռումին.','44':'ՄԹ','49':'Գերմ.','61':'Ավստրալ.','81':'Ճապոն.','82':'Կորեա','86':'Չինաստան','90':'Թուրքիա','91':'Հնդկ.','92':'Պակիստ.','94':'Շրի-Լանկա','98':'Իրան','212':'Մարոկկո','213':'Ալժիր','351':'Պորտուգ.','352':'Լյուքս.','353':'Իռլանդ.','358':'Ֆինլ.','359':'Բուլղ.','370':'Լիտվա','371':'Լատվիա','372':'Էստոն.','374':'Հայաստան 🇦🇲','375':'Բելառուս','380':'Ուկրաինա','381':'Սերբիա','385':'Խորվ.','386':'Սլովեն.','420':'Չեխիա','421':'Սլովակ.','971':'ԱՄԷ','972':'Իսրայել','994':'Ադրբեջան','995':'Վրաստան','996':'Ղրղզ.','998':'Ուզբեկ.'};
+ let cc='',rest=digits; if(v.startsWith('+')||digits.length>9){for(const len of [3,2,1]){const c=digits.slice(0,len);if(CC[c]){cc=c;rest=digits.slice(len);break}}}
+ const arm=cc==='374';
+ let op='—'; if(arm){const p=rest.slice(0,2);op=['10','11','12','60'].includes(p)?'Ֆիքս./Երևան':['91','94','95','96','98','99','43','44','49','77','33'].includes(p)?'Բջջ. (Beeline/Ucom/Team)':'—'}
+ let html=dhead('📞 +'+esc2(digits),arm?'Հայաստան 🇦🇲':esc2(CC[cc]||'անհայտ երկիր'),'');
+ html+=sect('Վերլուծություն',row('Երկրի կոդ',cc?'+'+cc+' · '+esc2(CC[cc]):'— (չճանաչված)')+row('Ազգ. համար',esc2(rest||'—'))+row('Տիպ',esc2(op))+row('E.164',esc2('+'+digits))+row('Նիշ',digits.length));
+ return {html};
+}},
+
   // CONVERT / ENCODE (client-side, in-app)
   {n:'Base64 encode',d:'CONV',k:'run',ph:'տեքստ',def:'ՎԱՀԱՆ',f:v=>O(esc2(b64(v)))},
   {n:'Base64 decode',d:'CONV',k:'run',ph:'base64',f:v=>{try{return O(esc2(b64d(v)))}catch(e){return O('⚠ սխալ')}}},
@@ -2643,7 +2842,7 @@ function vArsenal(){
   {n:'Online գործիքներ',d:'VIEW',k:'view',v:'tools'},{n:'Token map',d:'VIEW',k:'view',v:'tokens'},{n:'Պաշտպ. մակարդակ',d:'VIEW',k:'view',v:'defense'},
   {n:'Օգտատերեր',d:'VIEW',k:'view',v:'users'},{n:'Հաշվետվ.',d:'VIEW',k:'view',v:'reports'},{n:'Connectors',d:'VIEW',k:'view',v:'connectors'}
  ];
- const DISC={CONV:['Կոդավորում/փոխակերպ','#f4a73b'],CRYPTO:['Կրիպտո/հեշ','#a78bfa'],ANALYZE:['Վերլուծություն','#f2c14e'],IPNET:['IP/ցանց մաթ','#49c08a'],NET:['Ցանց/OSINT live','#78a2c8'],VIZ:['Վիզուալ/գրաֆ','#f472b6'],VIEW:['Մոդուլներ','#f0743c']};
+ const DISC={DOSSIER:['🎯 Հետախուզական dossier','#f4a73b'],CONV:['Կոդավորում/փոխակերպ','#f4a73b'],CRYPTO:['Կրիպտո/հեշ','#a78bfa'],ANALYZE:['Վերլուծություն','#f2c14e'],IPNET:['IP/ցանց մաթ','#49c08a'],NET:['Ցանց/OSINT live','#78a2c8'],VIZ:['Վիզուալ/գրաֆ','#f472b6'],VIEW:['Մոդուլներ','#f0743c']};
  el.innerHTML=`<div class="page-head"><h1>Հետախուզական զինանոց</h1><span class="sub">· ${T.length} գործիք · ամեն ինչ ներսում · ոչ մի արտաքին հղում</span></div>
  <div class="ip-search" style="max-width:480px"><input id="arsQ" placeholder="որոնել գործիք (hash, dns, cidr, cve...)"></div>
  <div class="hrow" id="arsFilt" style="flex-wrap:wrap;gap:7px;margin:12px 0 14px"><span class="fchip on" data-d="">Բոլորը (${T.length})</span>${Object.entries(DISC).map(([k,v])=>`<span class="fchip" data-d="${k}" style="border-color:${v[1]}55"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${v[1]};margin-right:5px"></i>${v[0]}</span>`).join('')}</div>
