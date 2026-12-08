@@ -614,6 +614,34 @@ body{font-family:var(--font-ui)}
  .kpis{grid-template-columns:1fr!important}
  .gsearch .kbd-hint{font-size:9px;padding:2px 5px}
 }
+/* ===== POPOUT MINI-WINDOW ===== */
+.vpop{position:fixed;z-index:2200;width:min(460px,92vw);max-height:76vh;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:13px;box-shadow:0 36px 100px -20px rgba(0,0,0,.85),0 0 0 1px rgba(244,167,59,.06);overflow:hidden;display:flex;flex-direction:column;animation:ckin .16s var(--ease)}
+.vpop-h{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);cursor:move;background:var(--panel2);user-select:none}
+.vpop-t{flex:1;font-family:var(--font-display);font-size:13.5px;font-weight:700;color:var(--txt)}
+.vpop-x{cursor:pointer;color:var(--muted2);font-size:13px;padding:2px 6px;border-radius:6px}
+.vpop-x:hover{background:var(--panel3);color:var(--txt)}
+.vpop-b{padding:14px;overflow:auto}
+.vpop-big{font-size:1.35em;line-height:1.5}
+.vpop-note{margin-top:10px;font-size:11px;color:var(--muted2);border-top:1px dashed var(--line);padding-top:8px}
+.kpi{cursor:pointer;position:relative}
+#view .kpi::after{content:'⤢';position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted2);opacity:0;transition:opacity .15s}
+#view .kpi:hover::after{opacity:.8}
+.card-h .pop-x{margin-left:auto;cursor:pointer;color:var(--muted2);font-size:12px}
+.card-h .pop-x:hover{color:var(--acc)}
+/* ===== FLIGHT RADAR ===== */
+.fr-bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.fr-bar .sel{background:var(--panel2);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px 10px;font-family:var(--font-ui)}
+.fr-ts{font-size:11px;color:var(--muted);margin-left:auto}
+.fr-row{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12px}
+.fr-row span:first-child{flex:0 0 108px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-barw{flex:1;height:7px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.fr-barw i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc-d))}
+.fr-row b{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txt);min-width:38px;text-align:right}
+.fr-note{font-size:12px;color:var(--muted);line-height:1.7}
+.fr-plane{filter:drop-shadow(0 0 3px rgba(0,0,0,.6));font-size:15px;line-height:1}
+.leaflet-popup-content-wrapper{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:10px}
+.leaflet-popup-tip{background:var(--panel2)}
+.leaflet-popup-content{font-size:12px;font-family:var(--font-ui)}
 </style>
 </head>
 <body>
@@ -728,6 +756,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-section">Ինտելեկտ</div>
     <div class="nav-item" data-v="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><span class="label">AI վերլուծիչ</span><span class="badge p">լոկ</span></div>
     <div class="nav-item" data-v="aicore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="label">AI կենտրոն</span><span class="badge p">live</span></div>
+    <div class="nav-item" data-v="flights"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span class="label">Թռիչքային ռադար</span><span class="badge p">LIVE</span></div>
     <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
     <div class="nav-section">Հետախուզ. գործիքներ</div>
@@ -1175,7 +1204,96 @@ function vTokens(){
 /* ============================ ROUTER ============================ */
 let viewTimers=[],rafId=null;
 function clearView(){viewTimers.forEach(t=>clearInterval(t));viewTimers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null;listeners=[]}
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,arsenal:vArsenal};
+/* flight radar + popout (injected) */
+
+/* ===================== POPOUT MINI-WINDOW ===================== */
+function vPop(title,html,after){
+ const n=document.querySelectorAll('.vpop').length;
+ const w=document.createElement('div');w.className='vpop';
+ w.style.left=(70+n*26)+'px';w.style.top=(90+n*26)+'px';
+ w.innerHTML='<div class="vpop-h"><span class="vpop-t">'+title+'</span><span class="vpop-x">✕</span></div><div class="vpop-b">'+html+'</div>';
+ document.body.appendChild(w);
+ const h=w.querySelector('.vpop-h');let dx=0,dy=0,drag=false;
+ h.addEventListener('pointerdown',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('vpop-x'))return;drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;try{h.setPointerCapture(e.pointerId)}catch(_){} });
+ h.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,e.clientX-dx)+'px';w.style.top=Math.max(0,e.clientY-dy)+'px';w.style.right='auto'}});
+ h.addEventListener('pointerup',()=>{drag=false});
+ w.querySelector('.vpop-x').onclick=()=>w.remove();
+ if(after)try{after(w.querySelector('.vpop-b'))}catch(e){}
+ return w;
+}
+/* delegated: any .kpi or [data-pop] opens enlarged */
+document.addEventListener('click',function(e){
+ const dp=e.target.closest&&e.target.closest('[data-pop]');
+ if(dp){const t=dp.getAttribute('data-pop-title')||'Ցուցիչ';vPop(t,dp.getAttribute('data-pop')||'');return}
+ const k=e.target.closest&&e.target.closest('.kpi');
+ if(k&&k.closest('#view')){const lbl=(k.querySelector('.k-l')||k.querySelector('div')||{}).textContent||'Ցուցիչ';vPop(esc(lbl.trim()),'<div class="vpop-big">'+k.innerHTML+'</div><div class="vpop-note">ՎԱՀԱՆ · ցուցիչի ընդլայնված տեսք</div>')}
+},false);
+
+/* ===================== LIVE FLIGHT RADAR (OpenSky ADS-B) ===================== */
+function vFlights(){
+ const el=document.getElementById('view');
+ el.innerHTML='<div class="page-head"><h1>Թռիչքային ռադար</h1><span class="sub">· OpenSky live ADS-B · ողջ աշխարհ · ինտերակտիվ</span><span class="live"><span class="dot"></span>LIVE</span></div>'
+ +'<div class="fr-bar"><select id="frRegion" class="sel"><option value="">🌍 Ողջ աշխարհ</option><option value="?lamin=35&lomin=-12&lamax=62&lomax=42">🇪🇺 Եվրոպա</option><option value="?lamin=24&lomin=-126&lamax=50&lomax=-66">🇺🇸 Հս. Ամերիկա</option><option value="?lamin=38&lomin=40&lamax=45&lomax=51">🇦🇲 Կովկաս</option><option value="?lamin=10&lomin=40&lamax=40&lomax=80">🛢 Մերձավոր Արևելք</option><option value="?lamin=5&lomin=95&lamax=45&lomax=145">🌏 Արևելյան Ասիա</option></select>'
+ +'<button class="btn" id="frRefresh">↻ Թարմացնել</button><span class="fr-ts mono" id="frTs">—</span></div>'
+ +'<div class="grid" style="grid-template-columns:1fr 310px;gap:14px;align-items:start">'
+ +'<div class="card pad0" style="overflow:hidden"><div id="frMap" style="height:560px;width:100%"></div></div>'
+ +'<div class="grid" style="gap:12px;align-content:start"><div id="frStats" class="kpis" style="grid-template-columns:1fr 1fr"></div>'
+ +'<div class="card"><div class="card-h">Ծագման երկրներ<span class="mini">top</span><span class="pop-x" data-popwire="ctry">⤢</span></div><div id="frCtry" style="padding:4px 0"></div></div>'
+ +'<div class="card"><div class="card-h">Բարձրության բաշխում<span class="mini">m</span><span class="pop-x" data-popwire="alt">⤢</span></div><canvas id="frAlt" height="120" style="width:100%"></canvas></div>'
+ +'<div class="card"><div class="card-h">Ուշագրավ<span class="mini">live</span></div><div id="frTop" style="padding:2px 0"></div></div></div></div>';
+ if(!window.L){el.querySelector('#frMap').innerHTML='<div class="note" style="margin:16px">⚠ Քարտեզի գրադարանը չբեռնվեց</div>';return}
+ const map=L.map('frMap',{zoomControl:true,worldCopyJump:true,minZoom:2}).setView([30,20],3);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:12,attribution:'OpenSky · CARTO'}).addTo(map);
+ const layer=L.layerGroup().addTo(map);
+ const altColor=a=>a==null?'#95a0b3':a<1500?'#49c08a':a<6000?'#f2c14e':a<11000?'#f4a73b':'#78a2c8';
+ let last=[];
+ function analyse(states){
+  const air=states.filter(s=>!s[8]),grd=states.filter(s=>s[8]);
+  const cc={};states.forEach(s=>{const c=s[2]||'—';cc[c]=(cc[c]||0)+1});
+  const top=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const bands=[0,0,0,0,0];states.forEach(s=>{const a=s[7];if(a==null)return;bands[a<1500?0:a<6000?1:a<11000?2:a<13000?3:4]++});
+  const fastest=states.filter(s=>s[9]!=null).sort((a,b)=>b[9]-a[9])[0];
+  const highest=states.filter(s=>s[7]!=null).sort((a,b)=>b[7]-a[7])[0];
+  const K=(l,v,c,note)=>'<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+(c||'var(--txt)')+'">'+v+'</div></div>';
+  document.getElementById('frStats').innerHTML=
+    K('Ինքնաթիռ (ընդ.)',fmt(states.length),'#f4a73b','Ընթացիկ հետևվող ADS-B հաղորդումներ OpenSky-ից։')
+   +K('Օդում',fmt(air.length),'#49c08a','Օդում գտնվող (on_ground=false)։')
+   +K('Գետնին',fmt(grd.length),'#78a2c8','Գետնի վրա (on_ground=true)։')
+   +K('Երկրներ',Object.keys(cc).length,'#a78bfa','Տարբեր ծագման երկրների թիվ։');
+  document.getElementById('frCtry').innerHTML=top.map(([c,n])=>{const p=Math.round(n/top[0][1]*100);return '<div class="fr-row"><span>'+esc(c)+'</span><span class="fr-barw"><i style="width:'+p+'%"></i></span><b>'+n+'</b></div>'}).join('');
+  const top3='<div class="fr-note">'+(fastest?'⚡ Ամ. արագ՝ <b>'+esc((fastest[1]||'—').trim())+'</b> '+Math.round(fastest[9]*3.6)+' կմ/ժ ('+esc(fastest[2]||'')+')<br>':'')
+   +(highest?'⛰ Ամ. բարձր՝ <b>'+esc((highest[1]||'—').trim())+'</b> '+Math.round(highest[7])+' մ':'')+'</div>';
+  document.getElementById('frTop').innerHTML=top3;
+  drawAlt(bands);
+  window.__frBands=bands;window.__frCtry=top;
+ }
+ function drawAlt(bands){const c=document.getElementById('frAlt');if(!c)return;const ctx=c.getContext('2d');const w=c.width=c.offsetWidth||260,h=c.height;ctx.clearRect(0,0,w,h);const max=Math.max(...bands,1),labs=['<1.5k','1.5-6k','6-11k','11-13k','>13k'],cols=['#49c08a','#f2c14e','#f4a73b','#78a2c8','#a78bfa'];const bw=w/bands.length;bands.forEach((v,i)=>{const bh=(h-20)*(v/max),x=i*bw+bw*0.15;ctx.fillStyle=cols[i];ctx.fillRect(x,h-16-bh,bw*0.7,bh);ctx.fillStyle='#95a0b3';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(labs[i],x+bw*0.35,h-5);ctx.fillStyle='#eef1f6';ctx.fillText(v,x+bw*0.35,h-20-bh)})}
+ async function load(){
+  const ts=document.getElementById('frTs');if(ts)ts.textContent='բեռնում…';
+  const bbox=(document.getElementById('frRegion')||{}).value||'';
+  try{
+   const r=await fetch('https://opensky-network.org/api/states/all'+bbox);
+   if(!r.ok){if(ts)ts.textContent='⚠ '+r.status+(r.status===429?' (սահմ.՝ սպասիր)':'');return}
+   const j=await r.json();const states=(j.states||[]).filter(s=>s[5]!=null&&s[6]!=null);
+   last=states;
+   layer.clearLayers();
+   const shown=states.slice(0,1400);
+   shown.forEach(s=>{const lon=s[5],lat=s[6],hd=s[10]||0,alt=s[7],cs=(s[1]||'').trim()||s[0];
+     const ic=L.divIcon({className:'fr-plane',html:'<span style="color:'+altColor(alt)+';transform:rotate('+hd+'deg);display:inline-block">✈</span>',iconSize:[16,16]});
+     L.marker([lat,lon],{icon:ic}).addTo(layer).bindPopup('<b>'+esc(cs)+'</b><br>'+esc(s[2]||'')+'<br>Alt: '+(alt!=null?Math.round(alt)+' m':'—')+'<br>Speed: '+(s[9]!=null?Math.round(s[9]*3.6)+' կմ/ժ':'—')+'<br>Heading: '+Math.round(hd)+'°<br>'+(s[8]?'🛬 գետնին':'🛫 օդում'));
+   });
+   analyse(states);
+   if(ts)ts.textContent=new Date((j.time||Date.now()/1000)*1000).toLocaleTimeString()+' · '+states.length+(states.length>1400?' (ցուցադ. 1400)':'');
+  }catch(e){if(ts)ts.textContent='⚠ ցանց ('+(e.message||'').slice(0,40)+')'}
+ }
+ document.getElementById('frRefresh').onclick=load;
+ document.getElementById('frRegion').onchange=load;
+ document.body.addEventListener('click',function frPop(e){const b=e.target.closest&&e.target.closest('[data-popwire]');if(!b||!document.getElementById('frMap'))return;const w=b.getAttribute('data-popwire');if(w==='ctry'&&window.__frCtry){vPop('Ծագման երկրներ · ընդլայնված',window.__frCtry.map(([c,n])=>'<div class="fr-row"><span>'+esc(c)+'</span><b>'+n+'</b></div>').join(''))}if(w==='alt'&&window.__frBands){vPop('Բարձրության բաշխում','<canvas id="frAlt2" height="200" style="width:420px;max-width:80vw"></canvas>',o=>{const c=o.querySelector('#frAlt2');const ctx=c.getContext('2d');const w2=c.width=c.offsetWidth||420,h=c.height,bands=window.__frBands,max=Math.max(...bands,1),labs=['<1.5k','1.5-6k','6-11k','11-13k','>13k'],cols=['#49c08a','#f2c14e','#f4a73b','#78a2c8','#a78bfa'],bw=w2/bands.length;bands.forEach((v,i)=>{const bh=(h-30)*(v/max),x=i*bw+bw*0.15;ctx.fillStyle=cols[i];ctx.fillRect(x,h-22-bh,bw*0.7,bh);ctx.fillStyle='#95a0b3';ctx.font='10px monospace';ctx.textAlign='center';ctx.fillText(labs[i],x+bw*0.35,h-7);ctx.fillStyle='#eef1f6';ctx.fillText(v,x+bw*0.35,h-26-bh)})})}},false);
+ load();
+ viewTimers.push(setInterval(load,20000));
+ setTimeout(()=>map.invalidateSize&&map.invalidateSize(),120);
+}
+const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -2344,7 +2462,7 @@ function vArsenal(){
  const grade=(g,c)=>`<div style="width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-display);font-size:26px;font-weight:800;background:${c}1a;border:1px solid ${c}66;color:${c}">${g}</div>`;
  function shannon(s){const m={};for(const ch of s)m[ch]=(m[ch]||0)+1;let H=0;const n=s.length;for(const k in m){const p=m[k]/n;H-=p*Math.log2(p)}return H}
  function drawBars(cv,labels,vals,color){const ctx=cv.getContext('2d');const DPR=devicePixelRatio||1;const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);ctx.clearRect(0,0,W,H);const max=Math.max(...vals,1),pad=24,bw=(W-pad*2)/vals.length*0.64,gap=(W-pad*2)/vals.length;ctx.font='9px JetBrains Mono';vals.forEach((v,i)=>{const h=(H-34)*(v/max),x=pad+i*gap+gap*0.18,y=H-24-h;const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,color);gr.addColorStop(1,color+'44');ctx.fillStyle=gr;ctx.fillRect(x,y,bw,h);ctx.fillStyle='#95a0b3';ctx.textAlign='center';ctx.fillText(String(labels[i]).slice(0,7),x+bw/2,H-10);ctx.fillStyle='#eef1f6';ctx.fillText(String(v),x+bw/2,y-4)})}
- function miniMap(id,lat,lon,label){if(!window.L||lat==null)return;const m=L.map(id,{zoomControl:false,attributionControl:false}).setView([lat,lon],5);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:11}).addTo(m);L.circleMarker([lat,lon],{radius:8,color:'#f4a73b',fillColor:'#f4a73b',fillOpacity:.6,weight:2}).addTo(m).bindPopup(label);}
+ function miniMap(id,lat,lon,label){if(!window.L||lat==null)return;const m=L.map(id,{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView([lat,lon],6);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:18}).addTo(m);L.circleMarker([lat,lon],{radius:8,color:'#f4a73b',fillColor:'#f4a73b',fillOpacity:.6,weight:2}).addTo(m).bindPopup(label);}
  /* ---- TOOL REGISTRY (k: run | view) — exposed as window.VT for the ⌘K palette ---- */
  const T=window.VT=[
 {n:'IP Dossier — լրիվ հետախուզություն',d:'DOSSIER',k:'run',ph:'IP հասցե',def:'1.1.1.1',f:async v=>{
@@ -3546,32 +3664,51 @@ function vGraph(){
 /* ===================== AI ՕՊԵՐԱՑԻՈՆ ԿԵՆՏՐՈՆ ===================== */
 function vAiCore(){
  const el=document.getElementById('view');
- const MODS=[['SIEM','#f4a73b'],['Threat Intel','#a78bfa'],['OSINT','#49c08a'],['Correlation','#f2c14e'],['Anomaly AI','#f4a73b'],['Auto-Response','#ef4e58'],['Geo-Intel','#78a2c8'],['Vuln Scan','#f472b6']];
- el.innerHTML=`<div class="page-head"><h1>AI Օպերացիոն կենտրոն</h1><span class="sub">· մոդուլների ուղղորդում · live հոսք · մոդելների վիճակ</span><span class="live"><span class="dot"></span>ACTIVE</span></div>
- <div class="grid" style="grid-template-columns:1fr 330px;gap:14px;align-items:start">
-   <div class="card" style="padding:6px"><div class="map-wrap" style="height:480px;background:radial-gradient(circle at 50% 50%,#141924,#0b0e15)"><svg id="aiSvg" viewBox="0 0 700 480" style="width:100%;height:100%"></svg></div></div>
-   <div class="grid" style="gap:14px;align-content:start">
-     <div id="aiStats" class="grid" style="grid-template-columns:1fr 1fr;gap:10px"></div>
-     <div class="card"><div class="card-h">Ներթողունակություն<span class="mini">events/sec</span></div><canvas id="aiSpark" height="56" style="width:100%"></canvas></div>
-     <div class="card pad0"><div class="card-h" style="padding:14px 14px 0">Մոդելներ<span class="mini">${MODS.length}</span></div><div id="aiModels" style="padding:6px 14px 12px"></div></div>
-   </div>
- </div>`;
- const cx=350,cy=240;let svg=`<circle cx="${cx}" cy="${cy}" r="90" fill="none" stroke="#f4a73b" stroke-opacity="0.12"/><circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#f4a73b" stroke-opacity="0.07"/>`;
- const nodes=MODS.map((m,i)=>{const ang=-Math.PI/2+i/MODS.length*2*Math.PI;return {x:cx+Math.cos(ang)*172,y:cy+Math.sin(ang)*172,m}});
- nodes.forEach(p=>{svg+=`<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(0)}" y2="${p.y.toFixed(0)}" stroke="${p.m[1]}" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="4 6"><animate attributeName="stroke-dashoffset" values="20;0" dur="1.1s" repeatCount="indefinite"/></line>`});
- svg+=`<circle cx="${cx}" cy="${cy}" r="46" fill="#141924" stroke="#f4a73b" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="46" fill="none" stroke="#f4a73b" stroke-opacity="0.5"><animate attributeName="r" values="46;60;46" dur="2.4s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.5;0;0.5" dur="2.4s" repeatCount="indefinite"/></circle><text x="${cx}" y="${cy-3}" text-anchor="middle" fill="#eef1f6" font-size="13" font-weight="700">ՎԱՀԱՆ</text><text x="${cx}" y="${cy+13}" text-anchor="middle" fill="#8fa6c2" font-size="9">AI CORE</text>`;
- nodes.forEach(p=>{const side=p.x>=cx;svg+=`<circle cx="${p.x.toFixed(0)}" cy="${p.y.toFixed(0)}" r="8" fill="${p.m[1]}"/><circle cx="${p.x.toFixed(0)}" cy="${p.y.toFixed(0)}" r="13" fill="none" stroke="${p.m[1]}" stroke-opacity="0.4"/><text x="${(p.x+(side?12:-12)).toFixed(0)}" y="${(p.y+4).toFixed(0)}" text-anchor="${side?'start':'end'}" fill="#c9d2de" font-size="11">${p.m[0]}</text>`});
+ const MODS=[['SIEM корреляция','#f4a73b'],['Threat Intel','#a78bfa'],['OSINT engine','#49c08a'],['Anomaly AI','#f2c14e'],['Auto-Response','#ef4e58'],['Geo-Intel','#78a2c8'],['Vuln scan','#f472b6'],['Flight/ADS-B','#f4a73b']];
+ el.innerHTML='<div class="page-head"><h1>AI Օպերացիոն կենտրոն</h1><span class="sub">· մոդուլների ուղղորդում · live հոսք · մոդելների վիճակ</span><span class="live"><span class="dot"></span>ACTIVE</span></div>'
+ +'<div class="grid" style="grid-template-columns:1fr 340px;gap:14px;align-items:start">'
+ +'<div class="grid" style="gap:14px;align-content:start">'
+ +'<div class="card" style="padding:6px"><div class="map-wrap" style="height:420px;background:radial-gradient(circle at 50% 50%,#141924,#0b0e15)"><svg id="aiSvg" viewBox="0 0 700 420" style="width:100%;height:100%"></svg></div></div>'
+ +'<div id="aiStats" class="kpis" style="grid-template-columns:repeat(4,1fr)"></div>'
+ +'<div class="card"><div class="card-h">Օպերացիոն հոսք<span class="mini">events/sec · սիմ</span><span class="pop-x" id="aiSparkPop">⤢</span></div><canvas id="aiSpark" height="64" style="width:100%"></canvas></div>'
+ +'</div>'
+ +'<div class="grid" style="gap:14px;align-content:start">'
+ +'<div class="card"><div class="card-h">Սպառնալիքի մակարդակ<span class="mini" id="aiTlLab">—</span></div><div style="display:flex;justify-content:center;padding:4px"><svg id="aiGauge" viewBox="0 0 200 110" style="width:100%;max-width:230px"></svg></div></div>'
+ +'<div class="card pad0"><div class="card-h" style="padding:14px 14px 0">Մոդելներ<span class="mini">'+MODS.length+'</span></div><div id="aiModels" style="padding:6px 14px 12px"></div></div>'
+ +'<div class="card pad0"><div class="card-h" style="padding:14px 14px 0">Գործակալների հերթ<span class="mini">queue</span></div><div id="aiQueue" style="padding:4px 14px 12px"></div></div>'
+ +'<div class="card"><div class="card-h">Արագ գործարկում</div><div class="ai-launch"><button class="btn" onclick="go(\'flights\')">✈ Ռադար</button><button class="btn" onclick="go(\'arsenal\')">🧰 Զինանոց</button><button class="btn" onclick="go(\'dark\')">🕸 Darknet</button><button class="btn" onclick="go(\'monitor\')">📟 Մոնիտոր</button></div></div>'
+ +'</div></div>';
+ // radial core
+ const cx=350,cy=210;let svg='<circle cx="'+cx+'" cy="'+cy+'" r="86" fill="none" stroke="#f4a73b" stroke-opacity="0.12"/><circle cx="'+cx+'" cy="'+cy+'" r="116" fill="none" stroke="#f4a73b" stroke-opacity="0.07"/>';
+ const nodes=MODS.map((m,i)=>{const ang=-Math.PI/2+i/MODS.length*2*Math.PI;return {x:cx+Math.cos(ang)*160,y:cy+Math.sin(ang)*160,m}});
+ nodes.forEach(p=>{svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p.x.toFixed(0)+'" y2="'+p.y.toFixed(0)+'" stroke="'+p.m[1]+'" stroke-opacity="0.3" stroke-width="1.4" stroke-dasharray="4 6"><animate attributeName="stroke-dashoffset" values="20;0" dur="1.1s" repeatCount="indefinite"/></line>'});
+ svg+='<circle cx="'+cx+'" cy="'+cy+'" r="44" fill="#141924" stroke="#f4a73b" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="44" fill="none" stroke="#f4a73b" stroke-opacity="0.5"><animate attributeName="r" values="44;58;44" dur="2.4s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.5;0;0.5" dur="2.4s" repeatCount="indefinite"/></circle><text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" fill="#eef1f6" font-size="13" font-weight="700">ՎԱՀԱՆ</text><text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" fill="#8fa6c2" font-size="9">AI CORE</text>';
+ nodes.forEach(p=>{const side=p.x>=cx;svg+='<circle cx="'+p.x.toFixed(0)+'" cy="'+p.y.toFixed(0)+'" r="8" fill="'+p.m[1]+'"/><circle cx="'+p.x.toFixed(0)+'" cy="'+p.y.toFixed(0)+'" r="13" fill="none" stroke="'+p.m[1]+'" stroke-opacity="0.4"/><text x="'+(p.x+(side?12:-12)).toFixed(0)+'" y="'+(p.y+4).toFixed(0)+'" text-anchor="'+(side?'start':'end')+'" fill="#c9d2de" font-size="10.5">'+p.m[0]+'</text>'});
  document.getElementById('aiSvg').innerHTML=svg;
- const st=(l,v,c)=>`<div style="padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px"><div style="font-size:10.5px;color:var(--muted)">${l}</div><div style="font-size:17px;font-weight:700;margin-top:3px;color:${c||'var(--txt)'};font-family:'JetBrains Mono',monospace">${v}</div></div>`;
- let hist=[];
+ // KPI tiles (popout-able)
+ const K=(l,v,c,note)=>'<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+(c||'var(--txt)')+'">'+v+'</div></div>';
+ let hist=[],realGroups='—',realVic='—';
  function tick(){const ev=rnd(1200,2600),det=rnd(4,22),load=rnd(38,86),q=rnd(0,40);
-   document.getElementById('aiStats').innerHTML=st('Events/sec',fmt(ev),'#f4a73b')+st('Հայտնաբ./ր',det,'#f4a73b')+st('Pipeline load',load+'%',load>75?'#ef4e58':'#49c08a')+st('Հերթ',q,'#a78bfa');
-   hist.push(ev);if(hist.length>40)hist.shift();sparkA();}
- function sparkA(){const c=document.getElementById('aiSpark');if(!c)return;const w=c.width=c.offsetWidth||280,h=c.height,ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);if(hist.length<2)return;const mn=Math.min(...hist),mx=Math.max(...hist)||1;ctx.beginPath();ctx.strokeStyle='#f4a73b';ctx.lineWidth=2;hist.forEach((v,i)=>{const x=i/(hist.length-1)*w,y=h-((v-mn)/(mx-mn||1))*(h-6)-3;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();}
- document.getElementById('aiModels').innerHTML=MODS.map(m=>`<div class="hrow" style="justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${m[1]};margin-right:7px"></i>${m[0]}</span><span class="pill" style="background:rgba(73,192,138,.12);color:#49c08a;border-color:rgba(73,192,138,.3)">online</span></div>`).join('');
- tick();viewTimers.push(setInterval(tick,1600));
+   document.getElementById('aiStats').innerHTML=
+     K('Events/sec',fmt(ev),'#f4a73b','Օպերացիոն հոսքի սիմուլյացիա՝ մշակվող իրադարձություններ/վրկ։')
+    +K('Հայտնաբ./ր',det,'#f4a73b','Վերջին րոպեի հայտնաբերումների թիվ (սիմ)։')
+    +K('Pipeline load',load+'%',load>75?'#ef4e58':'#49c08a','Մշակման խողովակի ծանրաբեռնվածություն (սիմ)։')
+    +K('Threat groups',realGroups,'#a78bfa','Իրական՝ ransomwatch-ում հետևվող խմբերի թիվ։')
+    +K('Victims 90d',realVic,'#ef4e58','Իրական՝ վերջին ~90 օրվա հրապարակված զոհեր (ransomwatch)։')
+    +K('Հերթ',q,'#a78bfa','Գործակալների սպասող առաջադրանքներ (սիմ)։')
+    +K('Active mods',MODS.length,'#49c08a','Ակտիվ վերլուծական մոդուլներ։')
+    +K('Uptime','99.9%','#49c08a','Հարթակի հասանելիություն։');
+   hist.push(ev);if(hist.length>48)hist.shift();sparkA('aiSpark',64);gauge(load);}
+ function sparkA(id,h){const c=document.getElementById(id);if(!c)return;const w=c.width=c.offsetWidth||280;c.height=h;const ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);if(hist.length<2)return;const mn=Math.min(...hist),mx=Math.max(...hist)||1;const gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(244,167,59,.35)');gr.addColorStop(1,'rgba(244,167,59,0)');ctx.beginPath();hist.forEach((v,i)=>{const x=i/(hist.length-1)*w,y=h-((v-mn)/(mx-mn||1))*(h-8)-4;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#f4a73b';ctx.lineWidth=2;ctx.stroke();}
+ function gauge(load){const g=document.getElementById('aiGauge');if(!g)return;const lvl=load>80?['КРИТ','#ef4e58']:load>60?['ԲԱՐՁՐ','#f0743c']:load>40?['ՄԻՋԻՆ','#f2c14e']:['ՑԱԾՐ','#49c08a'];const a=Math.PI*(1-load/100);const r=80,cx2=100,cy2=100,x=cx2+Math.cos(a)*r,y=cy2-Math.sin(a)*r;document.getElementById('aiTlLab').textContent=lvl[0];g.innerHTML='<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#1b2230" stroke-width="12" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+lvl[1]+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(load/100*251)+' 251"/><line x1="100" y1="100" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+lvl[1]+'" stroke-width="3"/><circle cx="100" cy="100" r="6" fill="'+lvl[1]+'"/><text x="100" y="60" text-anchor="middle" fill="'+lvl[1]+'" font-size="20" font-weight="700" font-family="monospace">'+load+'</text>';}
+ document.getElementById('aiModels').innerHTML=MODS.map(m=>{const h=rnd(82,99);return '<div class="hrow" style="justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+m[1]+';margin-right:7px"></i>'+m[0]+'</span><span class="mono" style="color:#49c08a">'+h+'%</span></div>'}).join('');
+ const tasks=['OSINT sweep · github.com','CVE triage · KEV feed','Geo-enrich · 8.8.8.8','Subdomain recon','Ransomwatch sync','ASN peer map'];
+ document.getElementById('aiQueue').innerHTML=tasks.map((t,i)=>'<div class="hrow" style="justify-content:space-between;padding:6px 0;font-size:12px"><span>'+esc(t)+'</span><span class="pill" style="background:'+(i<2?'rgba(244,167,59,.12);color:#f4a73b;border-color:rgba(244,167,59,.3)':'rgba(73,192,138,.12);color:#49c08a;border-color:rgba(73,192,138,.3)')+'">'+(i<2?'running':'queued')+'</span></div>').join('');
+ const sp=document.getElementById('aiSparkPop');if(sp)sp.onclick=()=>vPop('Օպերացիոն հոսք · ընդլայնված','<canvas id="aiSpark2" height="220" style="width:460px;max-width:82vw"></canvas>',o=>{const c=o.querySelector('#aiSpark2');const w=c.width=c.offsetWidth||460,h=220,ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);if(hist.length<2)return;const mn=Math.min(...hist),mx=Math.max(...hist)||1;ctx.beginPath();hist.forEach((v,i)=>{const x=i/(hist.length-1)*w,y=h-((v-mn)/(mx-mn||1))*(h-20)-10;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#f4a73b';ctx.lineWidth=2;ctx.stroke()});
+ // real data
+ (async()=>{try{const g=await J('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/groups.json');if(Array.isArray(g))realGroups=g.length;const p=await J('https://raw.githubusercontent.com/joshhighet/ransomwatch/main/posts.json');if(Array.isArray(p)){const cut=Date.now()-90*864e5;realVic=p.filter(x=>new Date(x.discovered||0)>cut).length}}catch(e){}})();
+ tick();viewTimers.push(setInterval(tick,1800));
 }
-
 /* ===================== ՕԳՏԱՏԵՐԵՐ · ստեղծում/կառավարում ===================== */
 function vUsers(){
  const el=document.getElementById('view');
