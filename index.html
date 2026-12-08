@@ -326,6 +326,10 @@ button{font-family:inherit}
 .term-leave:hover{color:#eef1f6}
 .term-leave .pw{width:22px;height:22px;border-radius:50%;border:1px solid #2b3545;display:flex;align-items:center;justify-content:center;font-size:12px}
 #authGate.gone{opacity:0;pointer-events:none}
+.otp-enroll{display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px;background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:8px}
+.otp-qr{width:92px;height:92px;flex:0 0 auto;background:#fff;border-radius:6px;padding:4px;display:grid;place-items:center}
+.otp-qr img,.otp-qr canvas{width:84px!important;height:84px!important}
+.otp-enr-txt{font-size:10.5px;color:var(--muted);line-height:1.5}
 #authBg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .auth-scan{position:absolute;left:0;right:0;top:0;height:160px;background:linear-gradient(180deg,transparent,rgba(244,167,59,.06),transparent);animation:authscan 7s linear infinite;z-index:1;pointer-events:none}
 @keyframes authscan{0%{transform:translateY(-160px)}100%{transform:translateY(100vh)}}
@@ -779,9 +783,9 @@ body{font-family:var(--font-ui)}
     <div class="astep" id="step2">
       <h3>Քայլ 2 · Երկգործոն կոդ</h3><div class="d">Մուտքագրիր authenticator-ի 6-նիշ կոդը</div>
       <div class="otp" id="otp"></div>
+      <div class="otp-enroll"><div id="loginQR" class="otp-qr"></div><div class="otp-enr-txt">📱 Սկանավորիր <b>Google Authenticator</b> / Authy-ով<br>կամ ձեռքով secret՝ <b class="mono" id="loginSec" style="color:var(--acc)"></b><br><span style="color:var(--muted2)">ապա մուտքագրիր 6-նիշ ротацион կոդը</span></div></div>
       <div class="auth-hint" id="otpHelp">TOTP · թարմացում <span id="otpT">30</span>վ</div>
       <div class="auth-err" id="err2"></div>
-      <button class="btn" id="otpSkip" style="width:100%;justify-content:center;margin-top:8px">Շարունակել → (demo՝ առանց OTP)</button>
     </div>
     <div class="astep" id="step3">
       <h3>Քայլ 3 · Դեմքի հաստատում</h3><div class="d">Նայիր վեբ-տեսախցիկին</div>
@@ -789,7 +793,7 @@ body{font-family:var(--font-ui)}
       <div class="face-read" id="faceRead"></div>
       <div id="faceMsg" class="auth-hint">Տեսախցիկը միանում է…</div>
       <button class="btn primary" id="faceCapBtn" style="width:100%;justify-content:center;margin-top:8px" disabled>Սկանավորել դեմքը</button>
-      <button class="btn" id="faceSkip" style="width:100%;justify-content:center;margin-top:8px">Շրջանցել → մուտք (demo)</button>
+      <button class="btn" id="faceSkip" style="width:100%;justify-content:center;margin-top:8px;display:none">Շրջանցել (միայն՝ տեսախցիկ չկա)</button>
       <button class="btn" id="faceReenroll" style="width:100%;justify-content:center;margin-top:8px;display:none">Վերագրանցել դեմքը</button>
       <div class="auth-err" id="err3"></div>
     </div>
@@ -5149,7 +5153,7 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   async function checkOtp(){const v=otpVal();if(v.length===6){if(await totpVerify(AUTH.totp,v)){gotoStep(3);startCam()}else{document.getElementById('err2').textContent='Սխալ կոդ';setTimeout(()=>{[...otp.children].forEach(x=>x.value='');otp.children[0].focus();document.getElementById('err2').textContent=''},750)}}}
   function otpTick(){const hp=document.getElementById('otpHelp');if(hp){hp.innerHTML='Authenticator-ի կոդը · թարմ. <b>'+(30-(Math.floor(Date.now()/1000)%30))+'</b>վ · <span style="color:var(--muted2)">enroll secret՝</span> <b class="mono" style="color:var(--cyan)">'+AUTH.totp+'</b>'}}
   setInterval(otpTick,1000);otpTick();
-  const otpSkipB=document.getElementById('otpSkip');if(otpSkipB)otpSkipB.onclick=()=>{gotoStep(3);startCam()};
+  try{renderQR(document.getElementById('loginQR'),totpURI('admin'));const _ls=document.getElementById('loginSec');if(_ls)_ls.textContent=AUTH.totp;}catch(e){}
   let stream=null,fails=0,enrolled=null;
   try{enrolled=AUTH.face?JSON.parse(AUTH.face):null}catch(e){enrolled=null}
   let enroll=!enrolled;
