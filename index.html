@@ -1573,14 +1573,14 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -1898,6 +1898,235 @@ function vNetDesign(){
   ov.innerHTML='<style>'+css+'</style>'+body;document.body.appendChild(ov);
   var sc=document.createElement('script');sc.textContent=SCR;ov.appendChild(sc);
  }
+ /* ===================== DESIGN CANVAS ===================== */
+ var CVK='vahan_netcanvas';
+ var cvs=(function(){try{var o=JSON.parse(localStorage.getItem(CVK));if(o&&o.nodes)return o}catch(e){}return{nodes:[],links:[],seq:1,sel:null}})();
+ var cvsPending=null; // {node,port} awaiting second port for a cable
+ var cvsDrag=null;    // active drag state
+ var NW=138,NH=60;    // node box geometry
+ 
+ function cvsSave(){try{localStorage.setItem(CVK,JSON.stringify({nodes:cvs.nodes,links:cvs.links,seq:cvs.seq}))}catch(e){}}
+ function cvsNode(id){for(var i=0;i<cvs.nodes.length;i++)if(cvs.nodes[i].id===id)return cvs.nodes[i];return null}
+ function cvsPortCount(nd){var d=BY[nd.t];var p=d?d.ports:4;return Math.max(1,Math.min(p||1,12))}
+ function cvsPortRel(nd,i){var n=cvsPortCount(nd);var step=(NW-20)/Math.max(1,n);return {x:12+step*i+step/2,y:NH-3}}
+ function cvsPortAbs(nd,i){var r=cvsPortRel(nd,i);return {x:nd.x+r.x,y:nd.y+r.y}}
+ 
+ function cvsAdd(typeId){var d=BY[typeId];if(!d)return;var k=0;cvs.nodes.forEach(function(x){if(x.t===typeId)k++});
+  var nm=(d.n.split(' ')[0]||'DEV').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+(k+1);
+  var col=cvs.nodes.length%6, rr=Math.floor(cvs.nodes.length/6);
+  var node={id:'n'+(cvs.seq++),t:typeId,name:nm,x:60+col*165,y:70+rr*110,mgmt:'',vlan:'',role:cvsDefRole(d.c)};
+  cvs.nodes.push(node);cvs.sel=node.id;cvsSave();return node}
+ function cvsDefRole(cat){return ({Firewall:'edge',Router:'edge',Core:'core',Access:'access',Wireless:'ap',Compute:'server',Storage:'server',LB:'lb'})[cat]||'node'}
+ function cvsDel(id){cvs.nodes=cvs.nodes.filter(function(x){return x.id!==id});cvs.links=cvs.links.filter(function(l){return l.a.n!==id&&l.b.n!==id});if(cvs.sel===id)cvs.sel=null;cvsSave()}
+ function cvsLink(a,b){ // a,b = {n,p}
+  if(a.n===b.n)return {err:'Նույն սարքի երկու պորտ չես կարող միացնել'};
+  var exists=cvs.links.some(function(l){return (l.a.n===a.n&&l.a.p===a.p&&l.b.n===b.n&&l.b.p===b.p)||(l.a.n===b.n&&l.a.p===b.p&&l.b.n===a.n&&l.b.p===a.p)});
+  if(exists)return {err:'Այս կապն արդեն կա'};
+  var used=cvs.links.some(function(l){return (l.a.n===a.n&&l.a.p===a.p)||(l.b.n===a.n&&l.b.p===a.p)||(l.a.n===b.n&&l.a.p===b.p)||(l.b.n===b.n&&l.b.p===b.p)});
+  var na=cvsNode(a.n),nb=cvsNode(b.n);var media=cvsMedia(na,nb);
+  var link={id:'l'+(cvs.seq++),a:a,b:b,media:media.m,speed:media.s};cvs.links.push(link);cvsSave();return {link:link,warn:used?'Ուշադ.՝ պորտն արդեն զբաղված էր (կրկնակի կապ)':''}}
+ function cvsMedia(a,b){ // choose cable by endpoints
+  var ca=a?(BY[a.t]||{}).c:'',cb=b?(BY[b.t]||{}).c:'';
+  var set=[ca,cb];
+  if(set.indexOf('Core')>=0&&(set.indexOf('Core')!==set.lastIndexOf('Core')))return {m:'fiber',s:'100G QSFP28'};
+  if(set.indexOf('Core')>=0&&set.indexOf('Access')>=0)return {m:'fiber',s:'25G uplink'};
+  if((set.indexOf('Compute')>=0||set.indexOf('Storage')>=0)&&set.indexOf('Core')>=0)return {m:'dac',s:'25G DAC'};
+  if(set.indexOf('Wireless')>=0)return {m:'copper',s:'2.5G PoE'};
+  if(set.indexOf('Firewall')>=0||set.indexOf('Router')>=0)return {m:'copper',s:'10G'};
+  return {m:'copper',s:'1G'}}
+ 
+ /* ---- validation ---- */
+ function cvsIp(ip){if(!ip)return true;return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(\/\d{1,2})?$/.test(ip)&&ip.split('/')[0].split('.').every(function(o){return +o>=0&&+o<=255})}
+ function cvsNeighbors(id){var r=[];cvs.links.forEach(function(l){if(l.a.n===id)r.push(l.b.n);else if(l.b.n===id)r.push(l.a.n)});return r}
+ function cvsHasCycle(){ // union-find over node-level graph; a cross edge = cycle
+  var par={};cvs.nodes.forEach(function(n){par[n.id]=n.id});
+  function find(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
+  var cyc=false;
+  cvs.links.forEach(function(l){if(!par[l.a.n]||!par[l.b.n])return;var ra=find(l.a.n),rb=find(l.b.n);if(ra===rb)cyc=true;else par[ra]=rb});
+  return cyc}
+ function cvsValidate(){
+  var out=[];var byName={},byIp={};
+  cvs.nodes.forEach(function(n){
+    byName[n.name]=(byName[n.name]||0)+1;
+    if(n.mgmt){var ipp=n.mgmt.split('/')[0];byIp[ipp]=(byIp[ipp]||0)+1}
+    if(n.mgmt&&!cvsIp(n.mgmt))out.push({s:2,m:n.name+'՝ սխալ mgmt IP ('+n.mgmt+')'});
+  });
+  Object.keys(byName).forEach(function(nm){if(byName[nm]>1)out.push({s:2,m:'Կրկնվող անուն՝ '+nm+' ×'+byName[nm]})});
+  Object.keys(byIp).forEach(function(ip){if(byIp[ip]>1)out.push({s:2,m:'Կրկնվող mgmt IP՝ '+ip+' ×'+byIp[ip]})});
+  // isolated nodes
+  cvs.nodes.forEach(function(n){if(cvsNeighbors(n.id).length===0)out.push({s:1,m:n.name+'՝ միացված չէ ոչ մի սարքի'})});
+  // gateway presence
+  var hasEdge=cvs.nodes.some(function(n){var c=(BY[n.t]||{}).c;return c==='Firewall'||c==='Router'});
+  var hasEndpoints=cvs.nodes.some(function(n){var c=(BY[n.t]||{}).c;return c==='Access'||c==='Compute'||c==='Wireless'});
+  if(hasEndpoints&&!hasEdge)out.push({s:1,m:'Չկա edge/gateway (Firewall կամ Router) — WAN ելք չկա'});
+  // core redundancy
+  var cores=cvs.nodes.filter(function(n){return (BY[n.t]||{}).c==='Core'}).length;
+  if(cores===1)out.push({s:1,m:'Միայն 1 Core — ռեզերվ չկա (խորհ. 2× core)'});
+  // loop
+  if(cvsHasCycle())out.push({s:1,m:'L2 օղակ (loop) հայտնաբերված — համոզվիր STP/RSTP միացված է'});
+  // self-link (shouldn't happen but check)
+  cvs.links.forEach(function(l){if(l.a.n===l.b.n)out.push({s:2,m:'Սարքն ինքն իրեն միացված է'})});
+  if(!cvs.nodes.length)out.push({s:1,m:'Կտավը դատարկ է — ավելացրու սարքեր պալիտրայից'});
+  if(!out.length)out.push({s:0,m:'Ամեն ինչ կարգին է — սխալ չի հայտնաբերվել ✓'});
+  return out}
+ 
+ /* ---- real CLI per node ---- */
+ function cvsTrunkPorts(id){ // port indices linked to Core/Router (uplinks)
+  var ups=[];cvs.links.forEach(function(l){
+    var self=l.a.n===id?l.a:(l.b.n===id?l.b:null);if(!self)return;
+    var other=l.a.n===id?l.b:l.a;var oc=(BY[(cvsNode(other.n)||{}).t]||{}).c;
+    if(oc==='Core'||oc==='Router'||oc==='Firewall')ups.push(self.p)});
+  return ups}
+ function cvsCLI(n){
+  var d=BY[n.t]||{};var c=d.c;var hn=(n.name||'DEV').replace(/\s+/g,'-');
+  var ip=n.mgmt||'10.0.10.'+(1+(parseInt(n.id.replace(/\D/g,''),10)%250));
+  var vl=n.vlan||'10';var ups=cvsTrunkPorts(n.id);var upr=ups.length?('1-'+Math.max.apply(null,ups.map(function(x){return x+1})) ):'1-2';
+  if(c==='Core')return '! ==== '+hn+' (Core/Distribution L3) ====\nhostname '+hn+'\nip routing\nvlan '+vl+'\n name USERS\ninterface Vlan'+vl+'\n ip address '+ip+' 255.255.255.0\ninterface range Te1/0/'+upr+'\n description UPLINK/PortChannel\n switchport mode trunk\n channel-group 1 mode active\nspanning-tree mode rapid-pvst\nspanning-tree vlan 1-99 priority 4096\nrouter ospf 1\n network 10.0.0.0 0.0.255.255 area 0';
+  if(c==='Access')return '! ==== '+hn+' (Access) ====\nhostname '+hn+'\nvlan '+vl+'\ninterface range Gi1/0/1-'+Math.min(d.ports||24,48)+'\n switchport mode access\n switchport access vlan '+vl+'\n spanning-tree portfast\n spanning-tree bpduguard enable\n power inline auto\ninterface range Te1/1/'+upr+'\n description UPLINK-to-core\n switchport mode trunk\n channel-group 1 mode active';
+  if(c==='Firewall')return '# ==== '+hn+' (NGFW) ====\nconfig system interface\n edit "lan"\n  set ip '+ip+' 255.255.255.0\n  set allowaccess ping https ssh\n next\n edit "wan1"\n  set mode dhcp\n next\nend\nconfig firewall policy\n edit 0\n  set name "LAN-to-WAN"\n  set srcintf "lan"\n  set dstintf "wan1"\n  set action accept\n  set nat enable\n  set utm-status enable\n next\nend';
+  if(c==='Router')return '! ==== '+hn+' (SD-WAN/BGP edge) ====\nhostname '+hn+'\ninterface Gi0/0\n description WAN1\n ip address dhcp\ninterface Gi0/1\n description LAN\n ip address '+ip+' 255.255.255.0\nrouter bgp 65001\n neighbor 203.0.113.1 remote-as 65000\n network 10.0.0.0 mask 255.255.0.0';
+  if(c==='Wireless')return '# ==== '+hn+' (WLAN/AP) ====\nwlan ssid-profile "Corp"\n essid "Corp-WiFi"\n opmode wpa3-aes\n vlan '+vl+'\nwlan ssid-profile "Guest"\n essid "Guest"\n opmode wpa2-psk\n vlan 50\nap-group "default"\n virtual-ap "Corp"\n virtual-ap "Guest"\n rf-band all';
+  if(c==='LB')return '# ==== '+hn+' (Load Balancer/ADC) ====\nltm pool web_pool {\n members { 10.0.20.11:443 { } 10.0.20.12:443 { } }\n monitor https\n load-balancing-mode least-connections-member\n}\nltm virtual vs_web {\n destination '+ip+':443\n pool web_pool\n profiles { clientssl { } http { } }\n}';
+  if(c==='Compute'||c==='Storage')return '# ==== '+hn+' ('+c+') ====\n# netplan / interface\nnetwork:\n  ethernets:\n    eth0:\n      addresses: ['+ip+'/24]\n      gateway4: 10.0.'+vl+'.1\n      nameservers:\n        addresses: [1.1.1.1,8.8.8.8]';
+  return '# ==== '+hn+' ('+(c||'device')+') ====\n# mgmt ip '+ip;
+ }
+ function cvsAllCLI(){if(!cvs.nodes.length)return '# Կտավը դատարկ է';return cvs.nodes.map(cvsCLI).join('\n\n')}
+ 
+ /* ---- SVG build ---- */
+ function cvsLinkPath(l){var a=cvsNode(l.a.n),b=cvsNode(l.b.n);if(!a||!b)return '';
+  var pa=cvsPortAbs(a,l.a.p),pb=cvsPortAbs(b,l.b.p);
+  var my=Math.max(pa.y,pb.y)+34;
+  var col=l.media==='fiber'?'#f4a73b':l.media==='dac'?'#78a2c8':'#49c08a';
+  var d='M'+pa.x+' '+pa.y+' C '+pa.x+' '+my+' '+pb.x+' '+my+' '+pb.x+' '+pb.y;
+  return '<path class="cvs-link" data-id="'+l.id+'" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" opacity="0.85"/>'+
+    '<text x="'+((pa.x+pb.x)/2)+'" y="'+(my-4)+'" text-anchor="middle" fill="'+col+'" font-size="8">'+esc(l.speed||'')+'</text>'}
+ function cvsNodeSvg(nd){var d=BY[nd.t]||{};var sel=cvs.sel===nd.id;var n=cvsPortCount(nd);
+  var ports='';for(var i=0;i<n;i++){var r=cvsPortRel(nd,i);var pend=cvsPending&&cvsPending.n===nd.id&&cvsPending.p===i;
+    ports+='<circle class="cvs-port" data-n="'+nd.id+'" data-p="'+i+'" cx="'+r.x+'" cy="'+r.y+'" r="4.5" fill="'+(pend?'#fff':'#0b0e15')+'" stroke="'+(d.clr||'#888')+'" stroke-width="1.5"/>'}
+  return '<g class="cvs-node" data-id="'+nd.id+'" transform="translate('+nd.x+','+nd.y+')">'+
+    '<rect class="cvs-head" data-id="'+nd.id+'" x="0" y="0" width="'+NW+'" height="'+NH+'" rx="9" fill="#141a26" stroke="'+(sel?'#fff':(d.clr||'#555'))+'" stroke-width="'+(sel?2.4:1.3)+'"/>'+
+    '<rect x="0" y="0" width="5" height="'+NH+'" rx="2" fill="'+(d.clr||'#555')+'"/>'+
+    '<text x="12" y="19" fill="#eef1f6" font-size="11" font-weight="700">'+esc((nd.name||'').slice(0,16))+'</text>'+
+    '<text x="12" y="34" fill="#95a0b3" font-size="8.5">'+esc((d.n||nd.t||'').slice(0,20))+'</text>'+
+    '<text x="12" y="46" fill="#6e7a8c" font-size="8">'+esc(nd.mgmt||'ip —')+' · vlan '+esc(nd.vlan||'—')+'</text>'+
+    ports+'</g>'}
+ var CVW=1040,CVH=640;
+ function cvsInner(){var body=cvs.links.map(cvsLinkPath).join('')+cvs.nodes.map(cvsNodeSvg).join('');
+  return '<defs><pattern id="cvsGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#1a2130" stroke-width="1"/></pattern></defs>'+
+    '<rect width="'+CVW+'" height="'+CVH+'" fill="url(#cvsGrid)"/>'+body}
+ function cvsSvg(){return '<svg id="cvsSvg" viewBox="0 0 '+CVW+' '+CVH+'" style="width:100%;height:auto;min-height:440px;background:radial-gradient(circle at 30% 0,#121826,#0a0d14);border-radius:12px;touch-action:none">'+cvsInner()+'</svg>'}
+ 
+ function cvsAutoArrange(){var lanes={edge:[],core:[],access:[],ap:[],server:[],node:[]};
+  cvs.nodes.forEach(function(nd){var c=(BY[nd.t]||{}).c;var lane=(c==='Firewall'||c==='Router')?'edge':c==='Core'?'core':c==='Access'?'access':c==='Wireless'?'ap':(c==='Compute'||c==='Storage')?'server':'node';lanes[lane].push(nd)});
+  var order=['edge','core','access','ap','server','node'];var y=50;
+  order.forEach(function(k){var arr=lanes[k];if(!arr.length)return;var total=arr.length;var gap=Math.min(165,(CVW-120)/total);arr.forEach(function(nd,i){nd.x=Math.round(60+i*gap);nd.y=y});y+=118});
+  cvsSave()}
+ 
+ /* ---- render (HTML shell) ---- */
+ function cvsRoleOpts(v){return ['edge','core','distribution','access','ap','server','lb','node'].map(function(r){return '<option'+(v===r?' selected':'')+'>'+r+'</option>'}).join('')}
+ function cvsSide(){var nd=cvs.sel?cvsNode(cvs.sel):null;
+  if(!nd)return '<div class="cvs-side-hd">Հատկություններ</div><div style="color:var(--muted);font-size:12px;line-height:1.7">Սեղմիր սարքի վրա՝ խմբագրելու համար։<br><br><b>Ինչպես աշխատել.</b><br>• Պալիտրից սեղմիր սարք՝ կտավին ավելացնելու<br>• Քաշիր սարքը՝ տեղափոխելու<br>• Սեղմիր պորտ (կետ), հետո մյուս սարքի պորտ՝ <b>մալուխ քաշելու</b><br>• «Վալիդացիա»՝ սխալների ստուգում<br>• «CLI»՝ ամեն սարքի կարգավորում</div>';
+  var d=BY[nd.t]||{};var neigh=cvsNeighbors(nd.id).length;
+  return '<div class="cvs-side-hd" style="color:'+(d.clr||'#fff')+'">'+esc(nd.name)+'</div>'+
+   '<div style="font-size:11px;color:var(--muted);margin-bottom:8px">'+esc(d.n||nd.t)+' · '+neigh+' կապ</div>'+
+   '<label class="cvs-lb">Անուն</label><input class="cvs-in" id="cvNm" value="'+esc(nd.name)+'">'+
+   '<label class="cvs-lb">Mgmt IP</label><input class="cvs-in" id="cvIp" placeholder="10.0.10.1" value="'+esc(nd.mgmt||'')+'">'+
+   '<label class="cvs-lb">VLAN</label><input class="cvs-in" id="cvVl" placeholder="10" value="'+esc(nd.vlan||'')+'">'+
+   '<label class="cvs-lb">Դեր</label><select class="cvs-in" id="cvRole">'+cvsRoleOpts(nd.role)+'</select>'+
+   '<div style="display:flex;gap:6px;margin-top:10px"><button class="btn mini-btn" id="cvCli" style="flex:1">⌨ CLI</button><button class="btn mini-btn" id="cvDel" style="flex:1;color:#ef4e58">🗑 Ջնջել</button></div>';
+ }
+ function cvsIssuesHtml(){if(!cvs._iss)return '';var ic={0:'🟢',1:'🟡',2:'🔴'};
+  return '<div class="card" style="margin-top:12px"><div class="card-h">Վալիդացիա<span class="mini">'+cvs._iss.length+' արդյունք</span></div>'+
+   cvs._iss.map(function(v){return '<div class="ip-row"><span class="l">'+(ic[v.s]||'•')+' '+esc(v.m)+'</span></div>'}).join('')+'</div>'}
+ function rCanvas(){
+  var pal=['Firewall','Router','Core','Access','Wireless','Compute','Storage','LB','Power','Passive','Mgmt'].map(function(c){
+    var items=CAT.filter(function(d){return d.c===c});if(!items.length)return '';
+    return '<div class="cvs-pal-g"><div class="cvs-pal-c">'+esc(c)+'</div>'+items.map(function(d){return '<button class="cvs-add" data-t="'+d.id+'" style="border-left:3px solid '+d.clr+'" title="'+esc(d.n)+'">'+esc(d.n.split(' ').slice(0,2).join(' '))+'</button>'}).join('')+'</div>'}).join('');
+  return '<style>'+
+   '.cvs-main{display:grid;grid-template-columns:168px 1fr 210px;gap:12px}'+
+   '@media(max-width:860px){.cvs-main{grid-template-columns:1fr}}'+
+   '.cvs-palette{max-height:560px;overflow:auto;background:#0d1119;border:1px solid var(--line2);border-radius:12px;padding:8px}'+
+   '.cvs-pal-c{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#6e7a8c;margin:8px 2px 4px}'+
+   '.cvs-add{display:block;width:100%;text-align:left;background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#cfd6e2;font-size:11px;padding:6px 8px;margin-bottom:4px;cursor:pointer}'+
+   '.cvs-add:hover{background:#1b2333;border-color:var(--acc)}'+
+   '.cvs-side{background:#0d1119;border:1px solid var(--line2);border-radius:12px;padding:12px}'+
+   '.cvs-side-hd{font-weight:700;font-size:14px;margin-bottom:4px}'+
+   '.cvs-lb{display:block;font-size:10px;color:#6e7a8c;text-transform:uppercase;margin:8px 0 3px}'+
+   '.cvs-in{width:100%;background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#eef1f6;font-size:12px;padding:6px 8px;box-sizing:border-box}'+
+   '.cvs-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}'+
+   '</style>'+
+   '<div class="cvs-tools">'+
+    '<button class="btn" id="cvVal">✔ Վալիդացիա</button>'+
+    '<button class="btn" id="cvAllCli">⌨ CLI (բոլորը)</button>'+
+    '<button class="btn" id="cvArr">▦ Ավտո-դասավորում</button>'+
+    '<button class="btn" id="cvSave">💾 Պահել</button>'+
+    '<button class="btn" id="cvLoad">📂 Բեռնել</button>'+
+    '<button class="btn" id="cvExp">⬇ Export JSON</button>'+
+    '<button class="btn" id="cvImp">⬆ Import</button>'+
+    '<button class="btn" id="cvClr" style="color:#ef4e58">🗑 Մաքրել</button>'+
+   '</div>'+
+   '<div class="cvs-main">'+
+    '<div class="cvs-palette">'+pal+'</div>'+
+    '<div class="cvs-stage">'+cvsSvg()+'<div style="font-size:11px;color:var(--muted);margin-top:6px">🔌 Մալուխ՝ սեղմիր պորտ (կետ) մի սարքի, հետո պորտ մյուսի վրա։ Սարքը քաշիր՝ տեղափոխելու։</div></div>'+
+    '<div class="cvs-side" id="cvsSide">'+cvsSide()+'</div>'+
+   '</div>'+
+   '<div id="cvsIssues">'+cvsIssuesHtml()+'</div>';
+ }
+ function cvsRerender(){var b=document.getElementById('ndBody');if(!b)return;b.innerHTML=rCanvas();wireCanvas()}
+ 
+ /* ---- wiring (browser) ---- */
+ function wireCanvas(){
+  document.querySelectorAll('.cvs-add').forEach(function(b){b.onclick=function(){cvsAdd(b.getAttribute('data-t'));cvsPending=null;cvsRerender()}});
+  var side=document.getElementById('cvsSide');
+  if(side){
+   var nm=document.getElementById('cvNm'),ip=document.getElementById('cvIp'),vl=document.getElementById('cvVl'),rl=document.getElementById('cvRole');
+   var cur=cvs.sel?cvsNode(cvs.sel):null;
+   if(cur){
+    if(nm)nm.oninput=function(){cur.name=nm.value;cvsSave()};
+    if(nm)nm.onchange=function(){cvsRerender()};
+    if(ip)ip.oninput=function(){cur.mgmt=ip.value;cvsSave()};
+    if(ip)ip.onchange=function(){cvsRerender()};
+    if(vl)vl.oninput=function(){cur.vlan=vl.value;cvsSave()};
+    if(vl)vl.onchange=function(){cvsRerender()};
+    if(rl)rl.onchange=function(){cur.role=rl.value;cvsSave()};
+    var cd=document.getElementById('cvDel');if(cd)cd.onclick=function(){cvsDel(cur.id);cvsRerender()};
+    var cc=document.getElementById('cvCli');if(cc)cc.onclick=function(){vPop('CLI · '+esc(cur.name),'<pre class="mono" style="white-space:pre-wrap;font-size:12px;color:var(--txt);margin:0">'+esc(cvsCLI(cur))+'</pre>')};
+   }
+  }
+  var vb=document.getElementById('cvVal');if(vb)vb.onclick=function(){cvs._iss=cvsValidate();document.getElementById('cvsIssues').innerHTML=cvsIssuesHtml()};
+  var ac=document.getElementById('cvAllCli');if(ac)ac.onclick=function(){vPop('CLI · ամբողջ նախագիծը','<pre class="mono" style="white-space:pre-wrap;font-size:12px;color:var(--txt);margin:0">'+esc(cvsAllCLI())+'</pre>')};
+  var ar=document.getElementById('cvArr');if(ar)ar.onclick=function(){cvsAutoArrange();cvsRerender()};
+  var sv=document.getElementById('cvSave');if(sv)sv.onclick=function(){cvsSave();toast('Նախագիծը պահված է ✓')};
+  var ld=document.getElementById('cvLoad');if(ld)ld.onclick=function(){try{var o=JSON.parse(localStorage.getItem(CVK));if(o&&o.nodes){cvs.nodes=o.nodes;cvs.links=o.links||[];cvs.seq=o.seq||1;cvs.sel=null;cvsPending=null;cvsRerender();toast('Բեռնված է վերջին պահածը ✓')}else toast('Պահված նախագիծ չկա')}catch(e){toast('Բեռնման սխալ')}};
+  var ex=document.getElementById('cvExp');if(ex)ex.onclick=function(){vPop('Export JSON (պատճենիր)','<pre class="mono" style="white-space:pre-wrap;font-size:11px;max-height:50vh;overflow:auto">'+esc(JSON.stringify({nodes:cvs.nodes,links:cvs.links,seq:cvs.seq},null,1))+'</pre>')};
+  var im=document.getElementById('cvImp');if(im)im.onclick=function(){vPop('Import JSON','<textarea id="cvImpTa" class="cvs-in" style="height:160px;font-family:monospace;font-size:11px" placeholder="Տեղադրիր JSON-ը այստեղ..."></textarea><button class="btn primary" id="cvImpGo" style="margin-top:8px;width:100%;justify-content:center">Ներմուծել</button>',function(){var g=document.getElementById('cvImpGo');if(g)g.onclick=function(){try{var o=JSON.parse(document.getElementById('cvImpTa').value);if(!o.nodes)throw 0;cvs.nodes=o.nodes;cvs.links=o.links||[];cvs.seq=o.seq||((cvs.nodes.length+cvs.links.length)+5);cvs.sel=null;cvsSave();cvsRerender();toast('Ներմուծված է ✓')}catch(e){toast('JSON-ը սխալ է')}}})};
+  var cl=document.getElementById('cvClr');if(cl)cl.onclick=function(){if(cl.getAttribute('data-c')==='1'){cvs.nodes=[];cvs.links=[];cvs.sel=null;cvs.seq=1;cvsPending=null;cvsSave();cvsRerender()}else{cl.setAttribute('data-c','1');cl.textContent='Հաստատի՞ր';setTimeout(function(){if(cl){cl.setAttribute('data-c','0');cl.textContent='🗑 Մաքրել'}},2500)}};
+  // ---- canvas pointer interactions ----
+  var svg=document.getElementById('cvsSvg');if(!svg)return;
+  var dragId=null,moved=false,offX=0,offY=0,downPort=null;
+  function pt(e){var r=svg.getBoundingClientRect();var vw=svg.viewBox.baseVal.width,vh=svg.viewBox.baseVal.height;return {x:(e.clientX-r.left)/r.width*vw,y:(e.clientY-r.top)/r.height*vh}}
+  svg.addEventListener('pointerdown',function(e){
+   var port=e.target.closest?e.target.closest('.cvs-port'):null;
+   var head=e.target.closest?e.target.closest('.cvs-head'):null;
+   if(port){downPort={n:port.getAttribute('data-n'),p:+port.getAttribute('data-p')};return}
+   if(head){dragId=head.getAttribute('data-id');moved=false;var p=pt(e);var nd=cvsNode(dragId);if(nd){offX=p.x-nd.x;offY=p.y-nd.y}try{svg.setPointerCapture(e.pointerId)}catch(_e){}}
+  });
+  svg.addEventListener('pointermove',function(e){
+   if(!dragId)return;var nd=cvsNode(dragId);if(!nd)return;var p=pt(e);
+   nd.x=Math.max(0,Math.min(CVW-NW,Math.round(p.x-offX)));nd.y=Math.max(0,Math.min(CVH-NH,Math.round(p.y-offY)));moved=true;
+   svg.innerHTML=cvsInner();
+  });
+  svg.addEventListener('pointerup',function(e){
+   if(dragId){if(moved){cvsSave()}else{cvs.sel=dragId;cvsRerender();return}dragId=null;return}
+   var port=e.target.closest?e.target.closest('.cvs-port'):null;
+   if(downPort&&port){var p2={n:port.getAttribute('data-n'),p:+port.getAttribute('data-p')};
+    if(!cvsPending){cvsPending=downPort;cvsRerender()}
+    else{var res=cvsLink(cvsPending,p2);cvsPending=null;cvsRerender();if(res.err)toast(res.err);else{toast(res.warn||'Մալուխ միացվեց ✓')}}
+   }
+   downPort=null;
+  });
+ }
+
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -1919,6 +2148,7 @@ function vNetDesign(){
   var ag=document.getElementById('asstGo'),ac=document.getElementById('asstCmd');
   if(ag&&ac){ag.onclick=function(){cmdRun(ac.value)};ac.onkeydown=function(e){if(e.key==='Enter')cmdRun(ac.value)}}
   var opr=document.getElementById('twOpenRoom');if(opr)opr.onclick=function(){if(twinNav[0]!=='room')return;var m=twinModel();var fl=m.floors[twinNav[1]],r=fl.rooms[twinNav[2]];openRoomWorkbench(fl.name+' · '+r.name,roomDevices(r))};
+  if(tab==='canvas')wireCanvas();
  }
  render();
 }
