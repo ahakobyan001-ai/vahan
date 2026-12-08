@@ -1833,41 +1833,64 @@ function vNetDesign(){
  }
  function asst(){var a=document.getElementById('ndAsst');if(!a)return;a.innerHTML='<div class="asst-ico">🤖</div><div class="asst-mid"><div class="asst-tip">'+esc(asstTip())+'</div><input id="asstCmd" class="asst-in" placeholder="Հրաման՝ datacenter 500 · office 200 · hospital · cooling · diagnose · 3d"></div><button class="btn primary asst-go" id="asstGo">▶</button>';}
  function cmdRun(txt){var r=cmdParse(txt);if(r.act==='gen'){var d=aiDesign(r.p);proj.items=d.items;save();tab='twin';twinNav=['bldg'];render()}else if(r.act==='tab'){tab=r.tab;render()}else if(r.act==='3d'){twin3d=true;tab='twin';twinNav=['bldg'];render()}else{var i=document.getElementById('asstCmd');if(i)i.placeholder=r.msg}try{if(typeof toast==='function')toast(r.msg)}catch(e){}}
- function roomDevices(room){if(!room)return[];if(room.kind==='racks')return [].concat.apply([],room.racks||[]);if(room.kind==='space')return room.aps||[];return room.items||[]}
+  function roomDevices(room){if(!room)return[];if(room.kind==='racks')return [].concat.apply([],room.racks||[]);if(room.kind==='space')return room.aps||[];return room.items||[]}
  function openRoomWorkbench(title,devs){
   var ico={Compute:'🖥',Storage:'💾',Firewall:'🧱',Core:'🔀',Access:'🔌',Wireless:'📶',Router:'🌐',LB:'⚖',Power:'🔋',Passive:'🧷',Mgmt:'🖲'};
-  var cards=devs.map(function(d,i){var hn=(d.n||'dev').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,18)+'-'+(i+1);var ip='10.0.10.'+(10+i);
-   return '<div class="rw-dev" data-i="'+i+'"><div class="rw-top"><span class="rw-led on"></span><span class="rw-ic">'+(ico[d.c]||'⬛')+'</span><b class="rw-nm">'+esc(d.n)+'</b><span class="rw-cat">'+esc(d.c)+'</span><label class="rw-sw"><input type="checkbox" class="rw-on" checked><span></span></label></div>'
-    +'<div class="rw-spec">'+esc(d.speed||'')+' · '+(d.u||0)+'U · '+(d.w||0)+'W · <span class="rw-st">ONLINE</span></div>'
-    +'<button class="rw-cfg">⚙ Կարգավորումներ</button>'
-    +'<div class="rw-form" style="display:none"><label>Hostname<input value="'+hn+'"></label><label>Mgmt IP<input value="'+ip+'"></label><label>VLAN<input value="10"></label><label>Role<input value="'+esc(d.c)+'"></label><label>Enabled<select><option>yes</option><option>no</option></select></label></div></div>'}).join('');
-  var body='<div class="rw-root"><div class="rw-head"><div><div class="rw-h1">🪟 '+esc(title)+'</div><div class="rw-h2"><span id="rwOn">'+devs.length+'</span> online · <span id="rwOff">0</span> offline · '+devs.length+' սարք</div></div><button class="rw-close" onclick="(function(){var o=document.querySelector(\'.rw-overlay\');if(o)o.remove();else window.close()})()">✕ Փակել</button></div><div class="rw-grid">'+(cards||'<div class="rw-empty">Այս սենյակում սարք չկա</div>')+'</div></div>';
+  var meta=devs.map(function(d,i){return {n:d.n,c:d.c,u:d.u||0,w:d.w||0,speed:d.speed||'',clr:d.clr||'#78a2c8',ic:ico[d.c]||'⬛',hn:(d.n||'dev').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,16)+'-'+(i+1),ip:'10.0.10.'+(10+i)}});
+  var cards=meta.map(function(m,i){return '<div class="rw-dev" data-i="'+i+'"><div class="rw-top"><span class="rw-led on"></span><span class="rw-ic">'+m.ic+'</span><b class="rw-nm">'+esc(m.n)+'</b><span class="rw-cat">'+esc(m.c)+'</span><label class="rw-sw"><input type="checkbox" class="rw-on" checked><span></span></label></div>'
+   +'<div class="rw-spec">'+esc(m.speed)+' · '+m.u+'U · '+m.w+'W · <span class="rw-st">ONLINE</span></div>'
+   +'<div class="rw-form"><label>Hostname<input class="rw-hn" value="'+esc(m.hn)+'"></label><label>Mgmt IP<input class="rw-ip" value="'+m.ip+'"></label><label>VLAN<input class="rw-vl" value="10"></label></div>'
+   +'<div class="rw-clihead"><span>⚙ Գեներացված CLI</span><button class="rw-copy">📋 Copy</button></div><pre class="rw-cli"></pre></div>'}).join('');
+  var chips=meta.map(function(m,i){return '<div class="rw-chip" data-i="'+i+'" style="border-color:'+m.clr+';--c:'+m.clr+'"><span class="rw-cled on"></span>'+m.ic+' <span class="rw-cn">'+esc(m.n.split(' ')[0])+'</span></div>'}).join('');
+  var body='<div class="rw-root"><div class="rw-head"><div><div class="rw-h1">🪟 '+esc(title)+'</div><div class="rw-h2"><span id="rwOn">'+devs.length+'</span> online · <span id="rwOff">0</span> offline · '+devs.length+' սարք · drag՝ դասավորելու</div></div><button class="rw-close" onclick="(function(){var o=document.querySelector(&quot;.rw-overlay&quot;);if(o)o.remove();else window.close()})()">✕ Փակել</button></div>'
+   +'<div class="rw-plan" id="rwPlan"><div class="rw-planlbl">📐 Սենյակի հատակագիծ (քաշիր սարքերը)</div>'+(chips||'')+'</div>'
+   +'<div class="rw-grid">'+(cards||'<div class="rw-empty">Այս սենյակում սարք չկա</div>')+'</div></div>';
   var css='*{box-sizing:border-box}body{margin:0;background:#080a0e;color:#eef1f6;font-family:system-ui,"Noto Sans Armenian",sans-serif}'
-   +'.rw-root{padding:16px;max-width:1100px;margin:0 auto}'
-   +'.rw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid #1e2531;padding-bottom:12px}'
-   +'.rw-h1{font-size:19px;font-weight:800}.rw-h2{font-size:12px;color:#95a0b3;margin-top:3px}'
+   +'.rw-root{padding:16px;max-width:1200px;margin:0 auto}'
+   +'.rw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;border-bottom:1px solid #1e2531;padding-bottom:12px}.rw-h1{font-size:19px;font-weight:800}.rw-h2{font-size:12px;color:#95a0b3;margin-top:3px}'
    +'.rw-close{background:#141924;border:1px solid #2b3545;color:#eef1f6;border-radius:8px;padding:8px 12px;cursor:pointer}'
-   +'.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}'
-   +'.rw-dev{background:#0e1219;border:1px solid #1e2531;border-radius:12px;padding:13px;transition:.15s}.rw-dev.off{opacity:.55;border-color:#3a2530}'
+   +'.rw-plan{position:relative;height:280px;background:#0b0e15 repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(255,255,255,.03) 27px,rgba(255,255,255,.03) 28px),repeating-linear-gradient(90deg,transparent,transparent 27px,rgba(255,255,255,.03) 27px,rgba(255,255,255,.03) 28px);border:1px solid #2b3545;border-radius:12px;margin-bottom:16px;overflow:hidden;touch-action:none}'
+   +'.rw-planlbl{position:absolute;top:8px;left:12px;font-size:11px;color:#5f6b7e;pointer-events:none}'
+   +'.rw-chip{position:absolute;display:flex;align-items:center;gap:5px;background:#141924;border:1px solid;border-radius:9px;padding:6px 9px;font-size:12px;cursor:grab;user-select:none;box-shadow:0 4px 12px -4px rgba(0,0,0,.6);touch-action:none}.rw-chip:active{cursor:grabbing}.rw-chip.off{opacity:.4}'
+   +'.rw-cn{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+   +'.rw-cled{width:7px;height:7px;border-radius:50%;background:#49c08a;box-shadow:0 0 6px #49c08a}.rw-cled.off{background:#ef4e58;box-shadow:0 0 6px #ef4e58}'
+   +'.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}'
+   +'.rw-dev{background:#0e1219;border:1px solid #1e2531;border-radius:12px;padding:13px}.rw-dev.off{opacity:.6;border-color:#3a2530}'
    +'.rw-top{display:flex;align-items:center;gap:8px}.rw-ic{font-size:16px}.rw-nm{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw-cat{font-size:9px;color:#5f6b7e;text-transform:uppercase;letter-spacing:1px}'
    +'.rw-led{width:9px;height:9px;border-radius:50%;background:#49c08a;box-shadow:0 0 8px #49c08a}.rw-led.off{background:#ef4e58;box-shadow:0 0 8px #ef4e58}'
    +'.rw-spec{font-size:11px;color:#95a0b3;margin:8px 0}.rw-st{color:#49c08a;font-weight:700}.rw-st.off{color:#ef4e58}'
    +'.rw-sw{position:relative;width:38px;height:20px;flex:0 0 auto}.rw-sw input{opacity:0;width:0;height:0}.rw-sw span{position:absolute;inset:0;background:#2b3545;border-radius:20px;cursor:pointer;transition:.2s}.rw-sw span:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#eef1f6;border-radius:50%;transition:.2s}.rw-sw input:checked+span{background:#49c08a}.rw-sw input:checked+span:before{transform:translateX(18px)}'
-   +'.rw-cfg{background:#141924;border:1px solid #2b3545;color:#c9d2de;border-radius:7px;padding:6px 10px;font-size:11px;cursor:pointer;width:100%}'
-   +'.rw-form{margin-top:10px;display:grid;gap:7px}.rw-form label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#95a0b3}.rw-form input,.rw-form select{background:#080a0e;border:1px solid #2b3545;color:#eef1f6;border-radius:6px;padding:6px;font-size:12px}'
+   +'.rw-form{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}.rw-form label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#95a0b3}.rw-form label:first-child{grid-column:1/-1}.rw-form input{background:#080a0e;border:1px solid #2b3545;color:#eef1f6;border-radius:6px;padding:6px;font-size:12px}'
+   +'.rw-clihead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px;font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:1px}'
+   +'.rw-copy{background:#141924;border:1px solid #2b3545;color:#c9d2de;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer}.rw-copy:hover{color:#f4a73b;border-color:#f4a73b}'
+   +'.rw-cli{background:#05070b;border:1px solid #1e2531;border-radius:8px;padding:10px;font-size:11px;color:#9fe8c0;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;max-height:200px;overflow:auto;margin:0}'
    +'.rw-empty{color:#5f6b7e;padding:30px;text-align:center}';
-  var SCR='(function(){var root=document.querySelector(".rw-root");if(!root)return;function upd(){var on=root.querySelectorAll(".rw-on:checked").length,tot=root.querySelectorAll(".rw-on").length;var a=root.querySelector("#rwOn"),b=root.querySelector("#rwOff");if(a)a.textContent=on;if(b)b.textContent=(tot-on)}'
-   +'root.querySelectorAll(".rw-dev").forEach(function(d){var cb=d.querySelector(".rw-on"),led=d.querySelector(".rw-led"),st=d.querySelector(".rw-st"),cfg=d.querySelector(".rw-cfg"),form=d.querySelector(".rw-form");'
-   +'if(cb)cb.addEventListener("change",function(){var on=cb.checked;led.className="rw-led"+(on?" on":" off");st.className="rw-st"+(on?"":" off");st.textContent=on?"ONLINE":"OFFLINE";d.className="rw-dev"+(on?"":" off");upd()});'
-   +'if(cfg)cfg.addEventListener("click",function(){form.style.display=form.style.display==="none"?"grid":"none"})});upd()})();';
+  var SCR='(function(){var root=document.querySelector(".rw-root");if(!root)return;'
+   +'function gw(ip){var p=String(ip).split(".");p[3]="1";return p.join(".")}function netof(ip){var p=String(ip).split(".");p[3]="0";return p.join(".")}'
+   +'function genCLI(cat,hn,ip,vlan){switch(cat){'
+   +'case "Core":case "Access":return "! "+cat+" switch\\nhostname "+hn+"\\nvlan "+vlan+"\\n name DATA\\ninterface Vlan"+vlan+"\\n ip address "+ip+" 255.255.255.0\\n no shutdown\\ninterface range Gi1/0/1-48\\n switchport mode access\\n switchport access vlan "+vlan+"\\n spanning-tree portfast\\n"+(cat==="Access"?" power inline auto\\n":"")+"interface Te1/1/1\\n description UPLINK\\n switchport mode trunk\\nip default-gateway "+gw(ip)+"\\nline vty 0 15\\n transport input ssh";'
+   +'case "Firewall":return "config system global\\n set hostname \\""+hn+"\\"\\nend\\nconfig system interface\\n edit \\"lan\\"\\n  set ip "+ip+" 255.255.255.0\\n  set allowaccess ping https ssh\\n next\\nend\\nconfig firewall policy\\n edit 0\\n  set srcintf \\"lan\\"\\n  set dstintf \\"wan1\\"\\n  set action accept\\n  set nat enable\\n  set utm-status enable\\n next\\nend";'
+   +'case "Router":return "hostname "+hn+"\\ninterface Gi0/0\\n description WAN\\n ip address dhcp\\ninterface Gi0/1\\n ip address "+ip+" 255.255.255.0\\nrouter bgp 65001\\n neighbor "+gw(ip)+" remote-as 65000\\n network "+netof(ip)+" mask 255.255.255.0\\nip route 0.0.0.0 0.0.0.0 GigabitEthernet0/0";'
+   +'case "Wireless":return "wlan ssid-profile \\"Corp\\"\\n essid \\"Corp-WiFi\\"\\n opmode wpa3-aes\\n vlan "+vlan+"\\nap-group \\""+hn+"\\"\\n virtual-ap \\"Corp\\"\\n native-vlan "+vlan+"\\n ip address "+ip;'
+   +'case "LB":return "ltm node "+hn+" { address "+ip+" }\\nltm pool "+hn+"_pool {\\n  members { "+ip+":443 { } }\\n  monitor https\\n}\\nltm virtual "+hn+"_vs {\\n  destination "+ip+":443\\n  pool "+hn+"_pool\\n  profiles { clientssl { } http { } }\\n}";'
+   +'case "Compute":case "Storage":return "# "+hn+" static IP (netplan)\\nnetwork:\\n  version: 2\\n  ethernets:\\n    eth0:\\n      addresses: ["+ip+"/24]\\n      gateway4: "+gw(ip)+"\\n      nameservers:\\n        addresses: [1.1.1.1, 8.8.8.8]\\n# services: ssh(22), https(443)";'
+   +'default:return "# "+hn+" - "+cat+"\\n# mgmt "+ip+"/24 - VLAN "+vlan+"\\n# baseline, adapt to device"}}'
+   +'var CATS='+JSON.stringify(meta.map(function(m){return m.c}))+';'
+   +'function upd(){var on=root.querySelectorAll(".rw-on:checked").length,tot=root.querySelectorAll(".rw-on").length;var a=root.querySelector("#rwOn"),b=root.querySelector("#rwOff");if(a)a.textContent=on;if(b)b.textContent=(tot-on)}'
+   +'root.querySelectorAll(".rw-dev").forEach(function(d){var i=+d.getAttribute("data-i");var cb=d.querySelector(".rw-on"),led=d.querySelector(".rw-led"),st=d.querySelector(".rw-st"),hn=d.querySelector(".rw-hn"),ip=d.querySelector(".rw-ip"),vl=d.querySelector(".rw-vl"),cli=d.querySelector(".rw-cli"),cp=d.querySelector(".rw-copy");'
+   +'function regen(){cli.textContent=genCLI(CATS[i],hn.value,ip.value,vl.value)}regen();[hn,ip,vl].forEach(function(x){x.addEventListener("input",regen)});'
+   +'cb.addEventListener("change",function(){var on=cb.checked;led.className="rw-led"+(on?" on":" off");st.className="rw-st"+(on?"":" off");st.textContent=on?"ONLINE":"OFFLINE";d.className="rw-dev"+(on?"":" off");var chip=root.querySelector(".rw-chip[data-i=\\""+i+"\\"]");if(chip){chip.className="rw-chip"+(on?"":" off");var cl=chip.querySelector(".rw-cled");if(cl)cl.className="rw-cled"+(on?" on":" off")}upd()});'
+   +'if(cp)cp.addEventListener("click",function(){try{navigator.clipboard.writeText(cli.textContent);cp.textContent="✓ Copied"}catch(e){cp.textContent="Ctrl+C"}setTimeout(function(){cp.textContent="📋 Copy"},1200)})});'
+   +'var plan=root.querySelector(".rw-plan");var chips=root.querySelectorAll(".rw-chip");var pr=plan.getBoundingClientRect();var cols=Math.max(1,Math.floor((pr.width-20)/130));chips.forEach(function(ch,k){ch.style.left=(14+(k%cols)*130)+"px";ch.style.top=(34+Math.floor(k/cols)*44)+"px";'
+   +'var drag=false,ox=0,oy=0;ch.addEventListener("pointerdown",function(e){drag=true;ox=e.clientX-ch.offsetLeft;oy=e.clientY-ch.offsetTop;ch.setPointerCapture(e.pointerId);ch.style.zIndex=99});'
+   +'ch.addEventListener("pointermove",function(e){if(!drag)return;var x=e.clientX-ox,y=e.clientY-oy;var b=plan.getBoundingClientRect();x=Math.max(2,Math.min(x,b.width-ch.offsetWidth-2));y=Math.max(2,Math.min(y,b.height-ch.offsetHeight-2));ch.style.left=x+"px";ch.style.top=y+"px"});'
+   +'ch.addEventListener("pointerup",function(e){drag=false;ch.style.zIndex=1})});upd()})();';
   var doc='<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' · ՎԱՀԱՆ workspace</title><style>'+css+'</style></head><body>'+body+'<script>'+SCR+'<\/script></body></html>';
-  var w=null;try{w=window.open('','_blank','width=1120,height=800')}catch(e){}
+  var w=null;try{w=window.open('','_blank','width=1180,height=840')}catch(e){}
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
-  // fallback: in-app full-screen overlay
   var old=document.querySelector('.rw-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='rw-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#080a0e;overflow:auto');
-  ov.innerHTML='<style>'+css+'</style>'+body;
-  document.body.appendChild(ov);
+  ov.innerHTML='<style>'+css+'</style>'+body;document.body.appendChild(ov);
   var sc=document.createElement('script');sc.textContent=SCR;ov.appendChild(sc);
  }
  function wire(){
