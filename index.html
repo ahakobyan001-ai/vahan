@@ -642,6 +642,28 @@ body{font-family:var(--font-ui)}
 .leaflet-popup-content-wrapper{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:10px}
 .leaflet-popup-tip{background:var(--panel2)}
 .leaflet-popup-content{font-size:12px;font-family:var(--font-ui)}
+/* ===== NETWORK DESIGN STUDIO ===== */
+.nd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nd-tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 12px;cursor:pointer;font-family:var(--font-ui);font-size:12.5px}
+.nd-tab:hover{color:var(--txt);border-color:var(--line2)}
+.nd-tab.on{background:var(--acc-soft);color:var(--acc);border-color:var(--acc-line);font-weight:600}
+.nd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.nd-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.nd-ct{font-family:var(--font-display);font-weight:700;font-size:14px}
+.nd-cs{font-size:11px;color:var(--muted);margin:4px 0 8px}
+.nd-cl{display:flex;flex-wrap:wrap;gap:4px}
+.nd-dev{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.nd-dn{font-size:12.5px;font-weight:600}
+.nd-ds{font-size:10.5px;color:var(--muted2);margin-top:2px}
+.nd-qty{display:flex;align-items:center;gap:8px}
+.nd-qty b{min-width:16px;text-align:center;font-family:'JetBrains Mono',monospace}
+.mini-btn{padding:3px 9px!important;font-size:13px}
+.nd-rack{width:240px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:8px}
+.nd-rack-top{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--steel);padding:4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.nd-ru{display:flex;align-items:center;justify-content:space-between;padding:0 8px;margin-bottom:2px;border-radius:4px;font-size:10.5px;color:var(--txt);overflow:hidden;min-height:16px}
+.nd-ru span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-ru em{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-style:normal;flex:0 0 auto;margin-left:6px}
+.nd-free{background:repeating-linear-gradient(45deg,transparent,transparent 6px,rgba(255,255,255,.02) 6px,rgba(255,255,255,.02) 12px);color:var(--muted2);justify-content:center}
 </style>
 </head>
 <body>
@@ -758,6 +780,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="aicore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="label">AI կենտրոն</span><span class="badge p">live</span></div>
     <div class="nav-item" data-v="flights"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span class="label">Թռիչքային ռադար</span><span class="badge p">LIVE</span></div>
     <div class="nav-item" data-v="grc"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg><span class="label">GRC · Համապատաս.</span><span class="badge">NEW</span></div><div class="nav-item" data-v="ir"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v6c0 5-4 8-9 9-5-1-9-4-9-9V7z"/><path d="M12 8v4M12 16h.01"/></svg><span class="label">Incident Response</span><span class="badge">NEW</span></div><div class="nav-item" data-v="forensics"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/></svg><span class="label">Ֆայլ-ֆորենսիկա</span><span class="badge">NEW</span></div><div class="nav-item" data-v="cloud"><svg viewBox="0 0 24 24"><path d="M6 16a4 4 0 010-8 5 5 0 019-2 4 4 0 012 8"/><path d="M8 20l2-2M12 20l2-2M16 20l2-2"/></svg><span class="label">Cloud · ASM</span><span class="badge">NEW</span></div>
+    <div class="nav-item" data-v="netdesign"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg><span class="label">Ցանցի նախագծում</span><span class="badge p">STUDIO</span></div>
     <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
     <div class="nav-section">Հետախուզ. գործիքներ</div>
@@ -1443,7 +1466,118 @@ function vCloud(){
   }catch(e){o.innerHTML='<div class="note">⚠ '+esc(e.message)+'</div>'}
  };
 }
-const VIEWS={overview:vOverview,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
+function vNetDesign(){
+ const el=document.getElementById('view');const PK='vahan_netproj';
+ const CAT=[
+  {id:'ngfw',n:'NGFW Firewall (10G)',c:'Firewall',u:1,w:150,ports:8,speed:'8×10G SFP+ · 20Gbps IPS',price:12000,clr:'#ef4e58'},
+  {id:'ngfwha',n:'NGFW HA pair',c:'Firewall',u:2,w:300,ports:16,speed:'redundant active-active',price:24000,clr:'#ef4e58'},
+  {id:'core',n:'Core Switch L3 (100G)',c:'Core',u:1,w:350,ports:56,speed:'48×25G + 8×100G',price:30000,clr:'#f4a73b'},
+  {id:'dist',n:'Distribution Switch L3',c:'Core',u:1,w:250,ports:28,speed:'24×10G + 4×40G',price:14000,clr:'#f4a73b'},
+  {id:'acc48',n:'Access Switch 48×1G PoE+',c:'Access',u:1,w:500,ports:48,speed:'48×1G · 740W PoE',price:4500,clr:'#49c08a',poe:740},
+  {id:'acc24',n:'Access Switch 24×2.5G PoE++',c:'Access',u:1,w:400,ports:24,speed:'24×2.5G · 60W/port',price:5000,clr:'#49c08a',poe:720},
+  {id:'wlc',n:'WLAN Controller',c:'Wireless',u:1,w:120,ports:2,speed:'≤500 AP mgmt',price:8000,clr:'#78a2c8'},
+  {id:'ap7',n:'Wi-Fi 7 AP',c:'Wireless',u:0,w:25,ports:1,speed:'tri-band 6GHz · BE',price:900,clr:'#78a2c8'},
+  {id:'ap6e',n:'Wi-Fi 6E AP',c:'Wireless',u:0,w:20,ports:1,speed:'tri-band · AX',price:600,clr:'#78a2c8'},
+  {id:'sdwan',n:'SD-WAN Edge Router',c:'Router',u:1,w:120,ports:4,speed:'dual-WAN · IPsec',price:3500,clr:'#a78bfa'},
+  {id:'router',n:'Core Router (BGP/MPLS)',c:'Router',u:2,w:400,ports:12,speed:'MPLS/BGP · 100G',price:40000,clr:'#a78bfa'},
+  {id:'lb',n:'Load Balancer / ADC',c:'LB',u:1,w:200,ports:8,speed:'L4-7 · SSL offload',price:20000,clr:'#f2c14e'},
+  {id:'srv',n:'Server 2U (dual-CPU)',c:'Compute',u:2,w:600,ports:4,speed:'2×CPU · 512GB · NVMe',price:15000,clr:'#c9d2de'},
+  {id:'srv1',n:'Server 1U',c:'Compute',u:1,w:400,ports:2,speed:'1×CPU · 128GB',price:7000,clr:'#c9d2de'},
+  {id:'nas',n:'Storage NAS 2U',c:'Storage',u:2,w:300,ports:2,speed:'12-bay · 100TB',price:9000,clr:'#9fb3cc'},
+  {id:'san',n:'SAN All-Flash 4U',c:'Storage',u:4,w:800,ports:4,speed:'NVMe · 500K IOPS',price:60000,clr:'#9fb3cc'},
+  {id:'ups',n:'UPS 3U (rack)',c:'Power',u:3,w:0,ports:0,speed:'3kVA · ~30 ր',price:2500,clr:'#f0743c'},
+  {id:'pdu',n:'PDU (0U vertical)',c:'Power',u:0,w:0,ports:0,speed:'switched/metered',price:600,clr:'#f0743c'},
+  {id:'pp48',n:'Patch Panel 48-port',c:'Passive',u:1,w:0,ports:48,speed:'Cat6a keystone',price:400,clr:'#5f6b7e'},
+  {id:'pp24',n:'Patch Panel 24-port',c:'Passive',u:1,w:0,ports:24,speed:'Cat6a',price:250,clr:'#5f6b7e'},
+  {id:'console',n:'Console / OOB Server',c:'Mgmt',u:1,w:60,ports:16,speed:'16-port serial',price:1800,clr:'#95a0b3'},
+  {id:'kvm',n:'KVM over IP',c:'Mgmt',u:1,w:40,ports:8,speed:'remote console',price:1500,clr:'#95a0b3'}
+ ];
+ const BY={};CAT.forEach(d=>BY[d.id]=d);
+ const TPL={
+  'SOHO / Տուն (≤10)':{sdwan:1,acc24:1,ap6e:1,ups:1},
+  'SMB գրասենյակ (≤50)':{ngfw:1,core:1,acc48:2,wlc:1,ap6e:6,srv1:1,nas:1,ups:1,pp48:2,pdu:2},
+  'Enterprise campus':{ngfwha:1,core:2,dist:4,acc48:12,wlc:1,ap7:40,srv:4,san:1,lb:1,ups:1,pp48:12,pdu:4,console:1},
+  'Datacenter (spine-leaf)':{core:2,dist:4,srv:10,san:2,lb:2,ups:1,pdu:4,pp48:4,console:1,kvm:1},
+  'Branch + VPN':{sdwan:1,ngfw:1,acc24:1,ap6e:2,ups:1,pp24:1},
+  'ISP edge (BGP)':{router:2,core:2,lb:1,ups:1,pdu:2,console:1},
+  'Հյուրանոց (200 սենյ.)':{ngfw:1,core:2,acc48:8,wlc:1,ap7:60,srv1:2,nas:1,ups:1,pp48:8,pdu:4},
+  'Դպրոց/Համալսարան':{ngfw:1,core:2,acc48:10,wlc:1,ap6e:30,srv1:2,nas:1,ups:1,pp48:10,pdu:2},
+  'Հիվանդանոց':{ngfwha:1,core:2,dist:3,acc48:10,wlc:1,ap7:35,srv:3,san:1,lb:1,ups:1,pp48:10,pdu:4,console:1},
+  'Արդ./OT գործարան':{ngfw:1,core:2,acc24:6,ap6e:8,srv1:2,ups:1,pp24:6,pdu:2,console:1}
+ };
+ let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
+ const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
+ let tab='templates';
+ el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
+  +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div>';
+ const TABS=[['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['bom','💰 BoM'],['config','⚙ Config']];
+ function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
+ function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
+ function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
+   kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
+ function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
+ function render(){tabs();kpis();const b=document.getElementById('ndBody');
+  if(tab==='templates')b.innerHTML=rTemplates();
+  else if(tab==='catalog')b.innerHTML=rCatalog();
+  else if(tab==='rack')b.innerHTML=rRack();
+  else if(tab==='topology')b.innerHTML=rTopo();
+  else if(tab==='cabling')b.innerHTML=rCabling();
+  else if(tab==='bom')b.innerHTML=rBom();
+  else if(tab==='config')b.innerHTML=rConfig();
+  wire();
+ }
+ function rTemplates(){return '<div class="nd-grid">'+Object.entries(TPL).map(([n,items])=>{const cnt=Object.values(items).reduce((a,b)=>a+b,0);return '<div class="nd-card"><div class="nd-ct">'+esc(n)+'</div><div class="nd-cs">'+cnt+' սարք · '+Object.keys(items).length+' տեսակ</div><div class="nd-cl">'+Object.keys(items).slice(0,6).map(id=>'<span class="pill" style="background:'+((BY[id]||{}).clr||'#555')+'22;color:'+((BY[id]||{}).clr||'#999')+';border-color:'+((BY[id]||{}).clr||'#555')+'55">'+esc((BY[id]||{}).n||id).split(' ')[0]+'×'+items[id]+'</span>').join('')+'</div><button class="btn primary nd-load" data-tpl="'+esc(n)+'" style="width:100%;justify-content:center;margin-top:8px">⚡ Բեռնել պրոեկտը</button></div>'}).join('')+'</div>'}
+ function rCatalog(){const cats=[...new Set(CAT.map(d=>d.c))];return cats.map(c=>'<div class="card" style="margin-bottom:12px"><div class="card-h">'+esc(c)+'</div><div class="nd-grid">'+CAT.filter(d=>d.c===c).map(d=>{const q=proj.items[d.id]||0;return '<div class="nd-dev" style="border-left:3px solid '+d.clr+'"><div style="flex:1"><div class="nd-dn">'+esc(d.n)+'</div><div class="nd-ds">'+esc(d.speed)+' · '+d.u+'U · '+d.w+'W</div></div><div class="nd-qty"><button class="btn mini-btn nd-dec" data-id="'+d.id+'">−</button><b>'+q+'</b><button class="btn mini-btn nd-inc" data-id="'+d.id+'">+</button></div></div>'}).join('')+'</div></div>').join('')}
+ function rRack(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));let blocks=[];for(const id in proj.items){const d=BY[id];if(!d||d.u===0)continue;for(let i=0;i<proj.items[id];i++)blocks.push(d)}
+  let html='<div style="display:flex;gap:16px;flex-wrap:wrap">';for(let r=0;r<racks;r++){const slice=blocks.slice(r*999,r*999+999);let used=0;const rb=[];for(const d of blocks){if(used+d.u>42)break;rb.push(d);used+=d.u}
+   html+='<div class="nd-rack"><div class="nd-rack-top">RACK '+(r+1)+' · 42U</div>';let filled=0;rb.forEach(d=>{filled+=d.u;html+='<div class="nd-ru" style="height:'+(d.u*16)+'px;background:'+d.clr+'22;border-left:3px solid '+d.clr+'"><span>'+esc(d.n)+'</span><em>'+d.u+'U</em></div>'});const free=42-filled;if(free>0)html+='<div class="nd-ru nd-free" style="height:'+(free*16)+'px"><span>— '+free+'U ազատ —</span></div>';html+='</div>';blocks=blocks.slice(rb.length);if(blocks.length===0)break}
+  html+='</div>';if(t.u===0)html='<div class="note">Ընտրիր սարքեր (Template կամ Կատալոգ)։</div>';
+  return '<div class="card">'+html+'<div style="margin-top:12px;color:var(--muted);font-size:12px">0U սարքեր (AP/PDU)՝ rack-ից դուրս, առաստաղ/կողմնակի։ Քաշ≈'+(t.u*12)+'կգ · Հովացում '+(t.w*3.412).toFixed(0)+' BTU/ժ</div></div>'}
+ function rTopo(){const has=c=>Object.keys(proj.items).some(id=>(BY[id]||{}).c===c&&proj.items[id]>0);const cnt=c=>Object.keys(proj.items).reduce((a,id)=>a+((BY[id]||{}).c===c?proj.items[id]:0),0);
+  const W=700,H=420;let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px">';
+  const node=(x,y,t,c,sub)=>'<g><rect x="'+(x-55)+'" y="'+(y-18)+'" width="110" height="36" rx="8" fill="'+c+'22" stroke="'+c+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" fill="#eef1f6" font-size="11" font-weight="700">'+t+'</text>'+(sub?'<text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" fill="#95a0b3" font-size="9">'+sub+'</text>':'')+'</g>';
+  const line=(x1,y1,x2,y2,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'#2b3545')+'" stroke-width="1.6"/>';
+  s+=node(W/2,40,'🌐 Internet','#a78bfa');
+  let y=110;const cx=W/2;
+  if(has('Router')){s+=line(cx,58,cx,y-18,'#a78bfa')+node(cx,y,'Router/SD-WAN','#a78bfa',cnt('Router')+'×');}
+  if(has('Firewall')){s+=line(cx,y+18,cx,y+72,'#ef4e58');y+=90;s+=node(cx,y,'🧱 NGFW','#ef4e58',cnt('Firewall')+'×');}
+  if(has('Core')){s+=line(cx,y+18,cx,y+72,'#f4a73b');y+=90;const n=cnt('Core');const xs=n>1?[cx-70,cx+70]:[cx];xs.forEach((x,i)=>{s+=node(x,y,'Core/Dist','#f4a73b',i===0?n+'×':'');if(i>0)s+=line(cx-70,y,cx+70,y,'#f4a73b')});}
+  const ay=y+90;s+=line(cx,y+18,cx,ay-18,'#49c08a');
+  if(has('Access')){const n=cnt('Access');const xs=[cx-140,cx-47,cx+47,cx+140].slice(0,Math.min(4,n||1));xs.forEach(x=>{s+=line(cx,y+18,x,ay-18,'#49c08a')+node(x,ay,'Access SW','#49c08a','')});s+='<text x="'+cx+'" y="'+(ay+1)+'" text-anchor="middle" fill="#49c08a" font-size="9">'+n+'× access</text>';}
+  const ey=ay+80;
+  const ends=[];if(has('Wireless'))ends.push(['📶 AP ×'+cnt('Wireless'),'#78a2c8']);if(has('Compute'))ends.push(['🖥 Server ×'+cnt('Compute'),'#c9d2de']);if(has('Storage'))ends.push(['💾 Storage ×'+cnt('Storage'),'#9fb3cc']);ends.push(['👥 Clients','#f2c14e']);
+  const step=W/(ends.length+1);ends.forEach((e,i)=>{const x=step*(i+1);s+=line(cx,ay+18,x,ey-14,'#2b3545')+node(x,ey,e[0],e[1]);});
+  s+='</svg>';
+  return '<div class="card"><div class="card-h">Ավտո-տոպոլոգիա<span class="mini">ընտրված սարքերից</span><span class="pop-x" id="topoPop">⤢</span></div>'+s+'</div>'}
+ function rCabling(){const cnt=c=>Object.keys(proj.items).reduce((a,id)=>a+((BY[id]||{}).c===c?proj.items[id]:0),0);
+  const access=cnt('Access'),aps=cnt('Wireless'),srv=cnt('Compute')+cnt('Storage'),core=cnt('Core');
+  const accPorts=Object.keys(proj.items).reduce((a,id)=>{const d=BY[id];return a+(d&&d.c==='Access'?d.ports*proj.items[id]:0)},0);
+  const copper=aps+srv*2+Math.round(accPorts*0.6);const fiberUp=access*2+core*4;const dac=srv;
+  const copperM=copper*25,fiberM=fiberUp*50;
+  const rows=[['Cat6a copper (access/AP/srv)',copper+' runs · ≈'+copperM+' m','#49c08a'],['Fiber uplink (access→core, MMF/SMF)',fiberUp+' pairs · ≈'+fiberM+' m','#f4a73b'],['DAC/AOC (server→ToR)',dac+' cables','#78a2c8'],['Patch panel ports',accPorts+' keystones','#5f6b7e']];
+  return '<div class="card"><div class="card-h">Մալուխային պլան</div>'+rows.map(r=>'<div class="ip-row"><span class="l" style="color:'+r[2]+'">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>').join('')+'<div style="margin-top:10px;font-size:12px;color:var(--muted)">Access→endpoint՝ Cat6a (10G<55մ)։ Uplink/core՝ fiber (OM4 MMF ներսում, OS2 SMF միջ-շենք)։ Server→ToR՝ DAC (<3մ) կամ AOC։ Պահիր 20% պահուստ։</div></div>'}
+ function rBom(){const ids=Object.keys(proj.items).filter(id=>proj.items[id]>0);if(!ids.length)return '<div class="note">Պրոեկտը դատարկ է։</div>';const t=totals();
+  return '<div class="card pad0"><div class="card-h" style="padding:14px 14px 0">Bill of Materials<span class="pop-x" id="bomPop">⤢ export</span></div><table class="tbl"><thead><tr><th>Սարք</th><th>Կ-ք</th><th>U</th><th>W</th><th>Գին</th></tr></thead><tbody>'+ids.map(id=>{const d=BY[id],q=proj.items[id];return '<tr><td>'+esc(d.n)+'</td><td>'+q+'</td><td>'+(d.u*q)+'</td><td>'+(d.w*q)+'</td><td>$'+(d.price*q).toLocaleString()+'</td></tr>'}).join('')+'</tbody><tfoot><tr style="font-weight:700;border-top:2px solid var(--line2)"><td>Ընդ.</td><td>'+t.dev+'</td><td>'+t.u+'U</td><td>'+t.w+'W</td><td style="color:var(--acc)">$'+t.price.toLocaleString()+'</td></tr></tfoot></table></div>'}
+ function rConfig(){const cats=[...new Set(Object.keys(proj.items).filter(id=>proj.items[id]>0).map(id=>(BY[id]||{}).c))];if(!cats.length)return '<div class="note">Ընտրիր սարքեր՝ config գեներացնելու համար։</div>';
+  const C={Core:'! === Core/Distribution L3 switch ===\nhostname CORE-SW1\nvlan 10\n name MGMT\nvlan 20\n name USERS\nvlan 30\n name VOICE\nvlan 99\n name NATIVE\ninterface Vlan10\n ip address 10.0.10.1 255.255.255.0\ninterface range Te1/0/1-8\n description UPLINK\n switchport mode trunk\n switchport trunk native vlan 99\n channel-group 1 mode active\nspanning-tree mode rapid-pvst\nspanning-tree vlan 1-99 priority 4096\nip routing\nrouter ospf 1\n network 10.0.0.0 0.0.255.255 area 0',
+   Access:'! === Access switch ===\nhostname ACC-SW1\nvlan 20,30\ninterface range Gi1/0/1-48\n switchport mode access\n switchport access vlan 20\n switchport voice vlan 30\n spanning-tree portfast\n spanning-tree bpduguard enable\n power inline auto\ninterface range Te1/1/1-2\n description UPLINK-to-core\n switchport mode trunk\n channel-group 1 mode active',
+   Firewall:'# === NGFW baseline ===\nconfig system interface\n edit "wan1"\n  set mode dhcp\n next\n edit "lan"\n  set ip 10.0.10.254 255.255.255.0\n  set allowaccess ping https ssh\n next\nend\nconfig firewall policy\n edit 0\n  set name "LAN-to-WAN"\n  set srcintf "lan" \n  set dstintf "wan1"\n  set action accept\n  set nat enable\n  set utm-status enable\n next\nend',
+   Wireless:'# === WLAN controller ===\nwlan ssid-profile "Corp"\n essid "Corp-WiFi"\n opmode wpa3-aes\n vlan 20\nwlan ssid-profile "Guest"\n essid "Guest"\n opmode wpa2-psk\n vlan 50\n captive-portal\nap-group "default"\n virtual-ap "Corp"\n virtual-ap "Guest"\n rf-band all\n arm assignment multi-band',
+   Router:'! === SD-WAN / BGP edge ===\nhostname EDGE-R1\ninterface Gi0/0\n description WAN1\n ip address dhcp\nrouter bgp 65001\n neighbor 203.0.113.1 remote-as 65000\n network 10.0.0.0 mask 255.255.0.0\ncrypto ikev2 proposal PROP\n encryption aes-gcm-256\n prf sha256\n group 19',
+   LB:'# === Load balancer (ADC) ===\nltm pool web_pool {\n  members { 10.0.20.11:443 { } 10.0.20.12:443 { } }\n  monitor https\n  load-balancing-mode least-connections-member\n}\nltm virtual vs_web {\n  destination 10.0.10.80:443\n  pool web_pool\n  profiles { clientssl { } http { } }\n  persist { cookie { } }\n}'};
+  let html='<div class="fr-bar"><select id="cfgSel" class="sel">'+cats.filter(c=>C[c]).map(c=>'<option>'+c+'</option>').join('')+'</select></div><div class="card"><pre id="cfgOut" class="mono" style="white-space:pre-wrap;font-size:12px;color:var(--txt);margin:0"></pre></div>';
+  setTimeout(()=>{const sel=document.getElementById('cfgSel');if(!sel)return;const upd=()=>{document.getElementById('cfgOut').textContent=C[sel.value]||'—'};sel.onchange=upd;upd()},30);
+  return html}
+ function wire(){
+  document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
+  document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
+  document.querySelectorAll('.nd-dec').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=Math.max(0,(proj.items[b.dataset.id]||0)-1);if(!proj.items[b.dataset.id])delete proj.items[b.dataset.id];save();render()});
+  const tp=document.getElementById('topoPop');if(tp)tp.onclick=()=>vPop('Տոպոլոգիա',document.querySelector('#ndBody svg').outerHTML);
+  const bp=document.getElementById('bomPop');if(bp)bp.onclick=()=>{const ids=Object.keys(proj.items).filter(id=>proj.items[id]>0);const t=totals();vPop('BoM export (CSV)','<pre class="mono" style="white-space:pre-wrap;font-size:11px">device,qty,U,W,price\n'+ids.map(id=>{const d=BY[id],q=proj.items[id];return d.n+','+q+','+(d.u*q)+','+(d.w*q)+','+(d.price*q)}).join('\n')+'\nTOTAL,'+t.dev+','+t.u+','+t.w+','+t.price+'</pre>')};
+ }
+ render();
+}
+const VIEWS={overview:vOverview,netdesign:vNetDesign,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
