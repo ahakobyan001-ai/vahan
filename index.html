@@ -1573,14 +1573,14 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -1769,7 +1769,7 @@ function vNetDesign(){
   if(twinNav[0]==='floor'||twinNav[0]==='room')crumb.push('<span class="tw-cr" data-nav="floor:'+twinNav[1]+'">'+esc(m.floors[twinNav[1]].name)+'</span>');
   if(twinNav[0]==='room')crumb.push('<span class="tw-cr cur">'+esc((m.floors[twinNav[1]].rooms[twinNav[2]]||{}).name||'')+'</span>');
   let stage='';
-  if(twinNav[0]==='bldg'){stage='<div class="tw-floors">'+m.floors.map((f,i)=>{const n=f.rooms.reduce((a,r)=>a+(r.racks?r.racks.reduce((x,rk)=>x+rk.length,0):0)+(r.items?r.items.length:0)+(r.aps?r.aps.length:0),0);return '<div class="tw-floor tw-click" data-nav="floor:'+i+'"><div class="tw-fh">'+esc(f.name)+'</div><div class="tw-fb">'+Array.from({length:Math.min(n,40)}).map(()=>'<span class="tw-dot"></span>').join('')+'</div><div class="tw-fn">'+n+' սարք · '+f.rooms.length+' սենյակ · սեղմիր՝ zoom</div></div>'}).join('')+'</div>';}
+  if(twinNav[0]==='bldg'){stage='<div style="margin-bottom:14px">'+bldgSvg(proj.items,760,230)+'</div><div class="tw-floors">'+m.floors.map((f,i)=>{const n=f.rooms.reduce((a,r)=>a+(r.racks?r.racks.reduce((x,rk)=>x+rk.length,0):0)+(r.items?r.items.length:0)+(r.aps?r.aps.length:0),0);return '<div class="tw-floor tw-click" data-nav="floor:'+i+'"><div class="tw-fh">'+esc(f.name)+'</div><div class="tw-fb">'+Array.from({length:Math.min(n,40)}).map(()=>'<span class="tw-dot"></span>').join('')+'</div><div class="tw-fn">'+n+' սարք · '+f.rooms.length+' սենյակ · սեղմիր՝ zoom</div></div>'}).join('')+'</div>';}
   else if(twinNav[0]==='floor'){const f=m.floors[twinNav[1]];stage='<div class="tw-rooms">'+f.rooms.map((r,i)=>{const cnt=(r.racks?r.racks.reduce((x,rk)=>x+rk.length,0):0)+(r.items?r.items.length:0)+(r.aps?r.aps.length:0);return '<div class="tw-room tw-click" data-nav="room:'+twinNav[1]+':'+i+'"><div class="tw-fh">'+(r.kind==='racks'?'🗄 ':r.kind==='space'?'📶 ':'🔌 ')+esc(r.name)+'</div><div class="tw-fn">'+cnt+' տարր · '+esc(r.kind)+'</div></div>'}).join('')+'</div>';}
   else if(twinNav[0]==='room'){const r=m.floors[twinNav[1]].rooms[twinNav[2]];
    if(r.kind==='racks')stage='<div style="display:flex;gap:16px;flex-wrap:wrap">'+r.racks.map((rk,ri)=>rackHTML(rk,'rack:'+twinNav[1]+':'+twinNav[2]+':'+ri)).join('')+'</div>';
@@ -2063,6 +2063,7 @@ function vNetDesign(){
     '<button class="btn" id="cvLoad">📂 Բեռնել</button>'+
     '<button class="btn" id="cvExp">⬇ Export JSON</button>'+
     '<button class="btn" id="cvImp">⬆ Import</button>'+
+    '<button class="btn primary" id="cvBldg">🏢 Տեսնել շենքում</button>'+
     '<button class="btn" id="cvClr" style="color:#ef4e58">🗑 Մաքրել</button>'+
    '</div>'+
    '<div class="cvs-main">'+
@@ -2101,6 +2102,7 @@ function vNetDesign(){
   var ex=document.getElementById('cvExp');if(ex)ex.onclick=function(){vPop('Export JSON (պատճենիր)','<pre class="mono" style="white-space:pre-wrap;font-size:11px;max-height:50vh;overflow:auto">'+esc(JSON.stringify({nodes:cvs.nodes,links:cvs.links,seq:cvs.seq},null,1))+'</pre>')};
   var im=document.getElementById('cvImp');if(im)im.onclick=function(){vPop('Import JSON','<textarea id="cvImpTa" class="cvs-in" style="height:160px;font-family:monospace;font-size:11px" placeholder="Տեղադրիր JSON-ը այստեղ..."></textarea><button class="btn primary" id="cvImpGo" style="margin-top:8px;width:100%;justify-content:center">Ներմուծել</button>',function(){var g=document.getElementById('cvImpGo');if(g)g.onclick=function(){try{var o=JSON.parse(document.getElementById('cvImpTa').value);if(!o.nodes)throw 0;cvs.nodes=o.nodes;cvs.links=o.links||[];cvs.seq=o.seq||((cvs.nodes.length+cvs.links.length)+5);cvs.sel=null;cvsSave();cvsRerender();toast('Ներմուծված է ✓')}catch(e){toast('JSON-ը սխալ է')}}})};
   var cl=document.getElementById('cvClr');if(cl)cl.onclick=function(){if(cl.getAttribute('data-c')==='1'){cvs.nodes=[];cvs.links=[];cvs.sel=null;cvs.seq=1;cvsPending=null;cvsSave();cvsRerender()}else{cl.setAttribute('data-c','1');cl.textContent='Հաստատի՞ր';setTimeout(function(){if(cl){cl.setAttribute('data-c','0');cl.textContent='🗑 Մաքրել'}},2500)}};
+  var cbg=document.getElementById('cvBldg');if(cbg)cbg.onclick=function(){if(!cvs.nodes.length){toast('Նախ ավելացրու սարքեր կտավին');return}var items={};cvs.nodes.forEach(function(nd){items[nd.t]=(items[nd.t]||0)+1});proj.items=items;save();tab='twin';twinNav=['bldg'];twinRender='realistic';kpis();render();toast('Բացվեց շենք/սենյակ տեսքով ✓')};
   // ---- canvas pointer interactions ----
   var svg=document.getElementById('cvsSvg');if(!svg)return;
   var dragId=null,moved=false,offX=0,offY=0,downPort=null;
@@ -2127,6 +2129,107 @@ function vNetDesign(){
   });
  }
 
+ /* ===================== READY PROTOTYPES + BUILDING ===================== */
+ var VICON={office:'🏢',campus:'🏬',datacenter:'🖥',branch:'🏪',hotel:'🏨',school:'🏫',hospital:'🏥',isp:'📡',retail:'🛒',industrial:'🏭'};
+ var SIGS=[
+  {vert:'hospital',size:'XL',ha:'2n',wan:'dual',wifi:'wifi7',dctier:'T3',topo:'3-tier',sec:'zerotrust',name:'Հիվանդանոց · 500 մահճ.'},
+  {vert:'datacenter',size:'XXL',ha:'2n',wan:'mpls',wifi:'none',dctier:'T4',topo:'spine-leaf',sec:'zerotrust',name:'Datacenter Tier-IV · 500 srv'},
+  {vert:'campus',size:'XL',ha:'n1',wan:'dual',wifi:'wifi7',dctier:'T2',topo:'3-tier',sec:'ngfw',name:'Համալսարան · campus'},
+  {vert:'hotel',size:'L',ha:'n1',wan:'dual',wifi:'wifi6e',dctier:'none',topo:'3-tier',sec:'ngfw',name:'Հյուրանոց · 200 սենյակ'},
+  {vert:'office',size:'M',ha:'none',wan:'sdwan',wifi:'wifi6e',dctier:'none',topo:'collapsed',sec:'ngfw',name:'SMB գրասենյակ · 50'},
+  {vert:'isp',size:'XL',ha:'2n',wan:'mpls',wifi:'none',dctier:'T3',topo:'spine-leaf',sec:'ngfw',name:'ISP edge · BGP'},
+  {vert:'industrial',size:'L',ha:'n1',wan:'dual',wifi:'wifi6e',dctier:'T2',topo:'3-tier',sec:'zerotrust',name:'Գործարան · OT/SCADA'},
+  {vert:'retail',size:'L',ha:'n1',wan:'sdwan',wifi:'wifi6e',dctier:'none',topo:'3-tier',sec:'ngfw',name:'Ռիթեյլ ցանց · 40 խանութ'},
+  {vert:'branch',size:'S',ha:'none',wan:'sdwan',wifi:'wifi6e',dctier:'none',topo:'collapsed',sec:'ngfw',name:'Բանկի մասնաճյուղ'},
+  {vert:'school',size:'M',ha:'none',wan:'dual',wifi:'wifi6e',dctier:'none',topo:'3-tier',sec:'ngfw',name:'Դպրոց · K-12'},
+  {vert:'office',size:'XS',ha:'none',wan:'single',wifi:'wifi6e',dctier:'none',topo:'collapsed',sec:'basic',name:'SOHO / Տուն'},
+  {vert:'office',size:'XXL',ha:'2n',wan:'mpls',wifi:'wifi7',dctier:'T3',topo:'spine-leaf',sec:'zerotrust',name:'Կորպ. HQ · 3000+'}
+ ];
+ 
+ function invFromItems(items){var inv={Firewall:0,Core:0,Access:0,Compute:0,Storage:0,Wireless:0,Power:0,Router:0,LB:0,total:0};
+  for(var id in items){var d=BY[id];if(!d)continue;var q=items[id];inv[d.c]=(inv[d.c]||0)+q;inv.total+=q}return inv}
+ function protoFloors(items){var inv=invFromItems(items);var fl=[];
+  if(inv.Core||inv.Compute||inv.Storage||inv.Power)fl.push({name:'Server Room / MDF',kind:'dc',dots:Math.max(2,inv.Core+inv.Compute+inv.Storage+inv.Firewall)});
+  var officeDev=inv.Access+inv.Wireless;var nOff=officeDev?Math.min(6,Math.max(1,Math.ceil(inv.Access/2))):0;
+  for(var f=0;f<nOff;f++)fl.push({name:'Հարկ '+(f+1),kind:'office',dots:Math.max(3,Math.round(officeDev/Math.max(1,nOff)))});
+  if(!fl.length)fl.push({name:'(դատարկ)',kind:'dc',dots:0});
+  return fl}
+ 
+ /* realistic building SVG */
+ function bldgSvg(items,w,h){w=w||300;h=h||200;var fl=protoFloors(items);var n=fl.length;
+  var pad=12,bw=w-pad*2,fh=Math.min(34,(h-pad*2-16)/n);var bx=pad,by=h-pad-fh*n;
+  var s='<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;background:linear-gradient(180deg,#0e1420,#0a0d14);border-radius:10px">';
+  // sky grid
+  s+='<defs><linearGradient id="bgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2234"/><stop offset="1" stop-color="#10151f"/></linearGradient></defs>';
+  // roof
+  s+='<rect x="'+(bx-6)+'" y="'+(by-8)+'" width="'+(bw+12)+'" height="8" rx="2" fill="#2b3545"/>';
+  // antenna
+  s+='<line x1="'+(bx+bw-18)+'" y1="'+(by-8)+'" x2="'+(bx+bw-18)+'" y2="'+(by-24)+'" stroke="#78a2c8" stroke-width="1.5"/><circle cx="'+(bx+bw-18)+'" cy="'+(by-24)+'" r="2.5" fill="#78a2c8"/>';
+  for(var i=0;i<n;i++){var f=fl[i];var y=by+i*fh;var isDc=f.kind==='dc';
+    s+='<rect x="'+bx+'" y="'+y+'" width="'+bw+'" height="'+(fh-2)+'" rx="3" fill="url(#bgw)" stroke="#2b3545"/>';
+    // floor label
+    s+='<text x="'+(bx+6)+'" y="'+(y+fh*0.62)+'" fill="#8b97a9" font-size="8">'+esc(f.name.slice(0,16))+'</text>';
+    // windows (lit = devices)
+    var cols=Math.min(10,Math.max(1,f.dots));var wx0=bx+86,ww=bw-96;var cw=ww/10;
+    for(var c=0;c<10;c++){var lit=c<cols;var col=isDc?'#f4a73b':'#49c08a';
+      s+='<rect x="'+(wx0+c*cw+2)+'" y="'+(y+5)+'" width="'+(cw-4)+'" height="'+(fh-12)+'" rx="1.5" fill="'+(lit?col+'cc':'#161d2a')+'" '+(lit?'':'stroke="#1e2636"')+'/>'}
+    if(isDc)s+='<text x="'+(bx+bw-6)+'" y="'+(y+fh*0.62)+'" text-anchor="end" fill="#f4a73b" font-size="8">🗄</text>';
+  }
+  s+='<text x="'+(bx)+'" y="'+(h-2)+'" fill="#5f6b7e" font-size="8">'+n+' հարկ · '+invFromItems(items).total+' սարք</text>';
+  s+='</svg>';return s}
+ 
+ function protoCount(items){var n=0;for(var id in items)n+=items[id];return n}
+ function protoCard(sel){var r=bpCompose(sel);var dev=protoCount(r.items);var vlabel=VERTS[sel.vert]||sel.vert;
+  var selj=esc(JSON.stringify(sel)).replace(/"/g,'&quot;');
+  return '<div class="proto-card">'+bldgSvg(r.items,300,150)+
+   '<div class="proto-nm">'+(VICON[sel.vert]||'🏢')+' '+esc(sel.name||vlabel+' · '+sel.size)+'</div>'+
+   '<div class="proto-meta">'+esc(vlabel)+' · '+sel.size+' · HA:'+sel.ha+' · '+(sel.topo)+' · '+dev+' սարք</div>'+
+   '<div class="proto-code mono">'+esc(r.code)+'</div>'+
+   '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn primary proto-open" data-sel="'+selj+'" style="flex:1;justify-content:center">🏢 Բացել շենքում</button><button class="btn proto-canvas" data-sel="'+selj+'" title="Կտավ">🎨</button></div></div>'}
+ 
+ function rProto(){
+  var selBar=function(id,arr,lbl){return '<label style="font-size:11px;color:var(--muted)">'+lbl+'<select id="'+id+'" class="sel" style="margin-left:4px">'+['(բոլորը)'].concat(arr).map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>'};
+  return '<style>'+
+   '.proto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}'+
+   '.proto-card{background:#0d1119;border:1px solid var(--line2);border-radius:12px;padding:10px;transition:border-color .18s,transform .18s}'+
+   '.proto-card:hover{border-color:var(--acc);transform:translateY(-2px)}'+
+   '.proto-nm{font-weight:700;font-size:13px;margin:8px 0 2px}'+
+   '.proto-meta{font-size:10.5px;color:var(--muted)}'+
+   '.proto-code{font-size:10px;color:var(--steel);margin-top:3px}'+
+   '.proto-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:10px;background:#0d1119;border:1px solid var(--line2);border-radius:10px}'+
+   '</style>'+
+   '<div class="proto-bar">'+
+    '<span style="font-weight:700">🏗 Պատրաստի նախատիպեր</span>'+
+    '<span class="pill" style="background:var(--acc-soft);color:var(--acc);border-color:var(--acc-line)">'+BPCOUNT.toLocaleString()+'+ տարբերակ</span>'+
+    selBar('ptVert',BP.vert.map(function(v){return v}),'Ոլորտ')+
+    selBar('ptSize',BP.size,'Չափ')+
+    selBar('ptTopo',BP.topo,'Topology')+
+    '<button class="btn primary" id="ptGen">🎲 18 նոր տարբերակ</button>'+
+   '</div>'+
+   '<div style="font-weight:700;font-size:12px;color:var(--muted);margin:4px 0 8px">⭐ Նշանակալի պատրաստի նախագծեր</div>'+
+   '<div class="proto-grid" id="ptSig">'+SIGS.map(protoCard).join('')+'</div>'+
+   '<div style="font-weight:700;font-size:12px;color:var(--muted);margin:16px 0 8px">🎲 Գեներացված տարբերակներ <span id="ptCnt"></span></div>'+
+   '<div class="proto-grid" id="ptGenGrid"></div>';
+ }
+ function protoRandSel(filter){var pick=function(k){var f=filter&&filter[k];return (f&&f!=='(բոլորը)')?f:BP[k][Math.floor(Math.random()*BP[k].length)]};
+  return {vert:pick('vert'),size:pick('size'),ha:pick('ha'),wan:pick('wan'),wifi:pick('wifi'),dctier:pick('dctier'),topo:pick('topo'),sec:pick('sec')}}
+ function protoOpenInBuilding(sel){var r=bpCompose(sel);proj.items=r.items;save();tab='twin';twinNav=['bldg'];twinRender='realistic';render()}
+ function protoToCanvas(items){cvs.nodes=[];cvs.links=[];cvs.seq=1;cvs.sel=null;var budget=42;
+  for(var id in items){if(!BY[id])continue;var q=items[id];while(q-->0&&budget-->0)cvsAdd(id)}
+  cvsAutoArrange();cvsSave()}
+ function wireProtoCards(){
+  document.querySelectorAll('.proto-open').forEach(function(b){b.onclick=function(){try{protoOpenInBuilding(JSON.parse(b.getAttribute('data-sel')))}catch(e){}}});
+  document.querySelectorAll('.proto-canvas').forEach(function(b){b.onclick=function(){try{var sel=JSON.parse(b.getAttribute('data-sel'));var r=bpCompose(sel);protoToCanvas(r.items);tab='canvas';render();toast('Նախատիպը բեռնվեց կտավին ✓')}catch(e){}}});
+ }
+ function wireProto(){
+  function genBatch(){var filter={vert:document.getElementById('ptVert').value,size:document.getElementById('ptSize').value,topo:document.getElementById('ptTopo').value};
+    var cards='';for(var i=0;i<18;i++)cards+=protoCard(protoRandSel(filter));
+    var g=document.getElementById('ptGenGrid');if(g)g.innerHTML=cards;var c=document.getElementById('ptCnt');if(c)c.textContent='(18 ցուցադ. '+BPCOUNT.toLocaleString()+'-ից)';wireProtoCards()}
+  var gb=document.getElementById('ptGen');if(gb)gb.onclick=genBatch;
+  wireProtoCards();
+  var gg=document.getElementById('ptGenGrid');if(gg&&!gg.children.length)genBatch();
+ }
+
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -2149,6 +2252,7 @@ function vNetDesign(){
   if(ag&&ac){ag.onclick=function(){cmdRun(ac.value)};ac.onkeydown=function(e){if(e.key==='Enter')cmdRun(ac.value)}}
   var opr=document.getElementById('twOpenRoom');if(opr)opr.onclick=function(){if(twinNav[0]!=='room')return;var m=twinModel();var fl=m.floors[twinNav[1]],r=fl.rooms[twinNav[2]];openRoomWorkbench(fl.name+' · '+r.name,roomDevices(r))};
   if(tab==='canvas')wireCanvas();
+  if(tab==='proto')wireProto();
  }
  render();
 }
