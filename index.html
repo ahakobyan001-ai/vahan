@@ -664,6 +664,9 @@ body{font-family:var(--font-ui)}
 .nd-ru span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nd-ru em{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-style:normal;flex:0 0 auto;margin-left:6px}
 .nd-free{background:repeating-linear-gradient(45deg,transparent,transparent 6px,rgba(255,255,255,.02) 6px,rgba(255,255,255,.02) 12px);color:var(--muted2);justify-content:center}
+.nd-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.nd-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.nd-form .sel,.nd-form input{background:var(--panel);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px;font-family:var(--font-ui);font-size:13px}
 </style>
 </head>
 <body>
@@ -1507,17 +1510,17 @@ function vNetDesign(){
  };
  let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
  const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
- let tab='templates';
+ let tab='ai';
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div>';
- const TABS=[['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();const b=document.getElementById('ndBody');
-  if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -1568,12 +1571,110 @@ function vNetDesign(){
   let html='<div class="fr-bar"><select id="cfgSel" class="sel">'+cats.filter(c=>C[c]).map(c=>'<option>'+c+'</option>').join('')+'</select></div><div class="card"><pre id="cfgOut" class="mono" style="white-space:pre-wrap;font-size:12px;color:var(--txt);margin:0"></pre></div>';
   setTimeout(()=>{const sel=document.getElementById('cfgSel');if(!sel)return;const upd=()=>{document.getElementById('cfgOut').textContent=C[sel.value]||'—'};sel.onchange=upd;upd()},30);
   return html}
+
+ /* ---- AI auto-architect ---- */
+ const VERTS={office:'Գրասենյակ',campus:'Campus',datacenter:'Datacenter',branch:'Մասնաճյուղ',hotel:'Հյուրանոց',school:'Դպրոց/ՈՒՍՀ',hospital:'Հիվանդանոց',isp:'ISP',retail:'Ռիթեյլ',industrial:'Արդ./OT'};
+ function aiDesign(p){
+  const vert=p.vert,users=Math.max(1,+p.users||50),sites=Math.max(1,+p.sites||1),red=p.red,wifi=p.wifi,bud=p.bud;
+  const it={};const a=(id,q)=>{q=Math.round(q);if(q>0)it[id]=(it[id]||0)+q};
+  const dual=red!=='none',ha=red==='2n';const why=[];
+  if(ha){a('ngfwha',sites);why.push('HA 2N → NGFW HA զույգ ամեն տեղամասում ('+sites+')')}else{a('ngfw',sites);why.push('NGFW ('+sites+' տեղամաս)')}
+  if(sites>1||vert==='branch'){a('sdwan',sites);why.push('Բազմա-տեղամաս → SD-WAN edge ('+sites+')')}
+  if(vert==='isp'){a('router',dual?2:1);why.push('ISP → BGP core router'+(dual?' ×2 (redundant)':''))}
+  const perSw=vert==='industrial'?24:48,accId=perSw===24?'acc24':'acc48';
+  const acc=Math.max(1,Math.ceil(users/perSw));a(accId,acc);why.push(users+' օգտ. / '+perSw+' պորտ → '+acc+'× access PoE switch');
+  a('core',dual?2:1);why.push('Core L3'+(dual?' ×2 (redundant)':''));
+  if(users>500){const d=Math.max(2,Math.ceil(acc/8));a('dist',d);why.push('>500 օգտ. → distribution շերտ ('+d+')')}
+  if(wifi!=='none'){const apId=wifi==='wifi7'?'ap7':'ap6e',aps=Math.ceil(users/25);a(apId,aps);a('wlc',1);why.push((wifi==='wifi7'?'Wi-Fi 7':'Wi-Fi 6E')+' → '+aps+' AP (25 օգտ./AP) + WLC')}
+  let srv=vert==='datacenter'?Math.max(10,Math.ceil(users/20)):Math.max(1,Math.ceil(users/100));
+  if(bud==='premium'){a('srv',srv);why.push(srv+'× 2U dual-CPU server (premium)')}else{a('srv1',srv);why.push(srv+'× 1U server')}
+  if(users>100||vert==='datacenter'||vert==='hospital'){const st=vert==='datacenter'?'san':'nas',q=vert==='datacenter'?2:1;a(st,q);why.push('Storage՝ '+(st==='san'?'SAN all-flash':'NAS')+' ×'+q)}
+  if(bud!=='lean'&&users>200){a('lb',dual?2:1);why.push('Load balancer / ADC'+(dual?' ×2':''))}
+  a('ups',sites);a('pdu',dual?4:2);a('pp48',acc);why.push('Power՝ UPS ×'+sites+', PDU ×'+(dual?4:2)+' + patch panel ×'+acc);
+  if(sites>1||users>200){a('console',1);why.push('OOB console server (mgmt)')}
+  return {items:it,why};
+ }
+ function rAI(){
+  const opt=Object.entries(VERTS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+  return '<div class="card"><div class="card-h">🤖 AI Auto-Architect<span class="mini">պահանջ → ավտոմատ դիզայն</span></div>'
+   +'<div class="nd-form">'
+   +'<label>Ոլորտ<select id="aiVert" class="sel">'+opt+'</select></label>'
+   +'<label>Օգտատերեր<input id="aiUsers" type="number" value="200" class="sel"></label>'
+   +'<label>Տեղամասեր<input id="aiSites" type="number" value="1" class="sel"></label>'
+   +'<label>Ռեզերվավորում<select id="aiRed" class="sel"><option value="none">Չկա</option><option value="n1" selected>N+1</option><option value="2n">HA 2N</option></select></label>'
+   +'<label>Wireless<select id="aiWifi" class="sel"><option value="none">Ոչ</option><option value="wifi6e">Wi-Fi 6E</option><option value="wifi7" selected>Wi-Fi 7</option></select></label>'
+   +'<label>Բյուջե<select id="aiBud" class="sel"><option value="lean">Lean</option><option value="balanced" selected>Balanced</option><option value="premium">Premium</option></select></label>'
+   +'</div><button class="btn primary" id="aiGen" style="width:100%;justify-content:center;margin-top:10px">⚡ Գեներացնել դիզայնը</button>'
+   +'<div id="aiOut" style="margin-top:12px"></div></div>';
+ }
+ /* ---- Blueprints (100k+) ---- */
+ const BP={vert:Object.keys(VERTS),size:['XS','S','M','L','XL','XXL'],ha:['none','n1','2n'],wan:['single','dual','sdwan','mpls','dia'],wifi:['none','wifi6e','wifi7'],dctier:['none','T1','T2','T3','T4'],topo:['collapsed','3-tier','spine-leaf'],sec:['basic','ngfw','zerotrust']};
+ const BPCOUNT=Object.values(BP).reduce((a,v)=>a*v.length,1);
+ const SIZEUSERS={XS:10,S:50,M:200,L:800,XL:3000,XXL:12000};
+ function bpCompose(sel){
+  const users=SIZEUSERS[sel.size]||200;
+  const d=aiDesign({vert:sel.vert,users:users,sites:sel.wan==='mpls'?3:1,red:sel.ha,wifi:sel.wifi,bud:sel.size==='XXL'||sel.size==='XL'?'premium':'balanced'});
+  if(sel.dctier!=='none'){d.items.san=(d.items.san||0)+2;d.items.srv=(d.items.srv||0)+10;d.items.core=Math.max(d.items.core||0,2);d.items.pdu=(d.items.pdu||0)+4}
+  if(sel.sec==='zerotrust')d.items.lb=(d.items.lb||0)+1;
+  const code=[sel.vert.slice(0,3).toUpperCase(),sel.size,sel.ha.toUpperCase(),sel.wan.toUpperCase(),(sel.wifi==='none'?'NOWL':sel.wifi.toUpperCase()),(sel.dctier==='none'?'':sel.dctier),sel.topo.slice(0,2).toUpperCase(),sel.sec.slice(0,2).toUpperCase()].filter(Boolean).join('-');
+  let seed=0;for(const c of code)seed=(seed*31+c.charCodeAt(0))>>>0;
+  return {items:d.items,why:d.why,code:'BP-'+code+'-#'+(seed%99999).toString().padStart(5,'0')};
+ }
+ function rBlueprints(){
+  const sel=(id,arr)=>'<select id="'+id+'" class="sel">'+arr.map(x=>'<option>'+x+'</option>').join('')+'</select>';
+  return '<div class="card"><div class="card-h">🎲 Blueprint գեներատոր<span class="mini">'+BPCOUNT.toLocaleString()+' կոմբինացիա</span></div>'
+   +'<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Ընտրիր պարամետրերը՝ հարթակը կոմպոզիցիա կանի եզակի դիզայն '+BPCOUNT.toLocaleString()+'-ից։</div>'
+   +'<div class="nd-form">'
+   +'<label>Ոլորտ'+sel('bpVert',BP.vert.map(k=>k))+'</label>'
+   +'<label>Չափ'+sel('bpSize',BP.size)+'</label>'
+   +'<label>HA'+sel('bpHa',BP.ha)+'</label>'
+   +'<label>WAN'+sel('bpWan',BP.wan)+'</label>'
+   +'<label>Wireless'+sel('bpWifi',BP.wifi)+'</label>'
+   +'<label>DC Tier'+sel('bpDc',BP.dctier)+'</label>'
+   +'<label>Topology'+sel('bpTopo',BP.topo)+'</label>'
+   +'<label>Security'+sel('bpSec',BP.sec)+'</label>'
+   +'</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" id="bpGen" style="flex:1;justify-content:center">⚡ Կոմպոզիցիա</button><button class="btn" id="bpRand">🎲 Պատահական</button></div>'
+   +'<div id="bpOut" style="margin-top:12px"></div></div>';
+ }
+ /* ---- Datacenter designer (spine-leaf) ---- */
+ function rDC(){
+  return '<div class="card"><div class="card-h">🏢 Datacenter · spine-leaf fabric<span class="mini">սարք→հզորություն→հովացում</span></div>'
+   +'<div class="nd-form">'
+   +'<label>Server-ներ<input id="dcSrv" type="number" value="480" class="sel"></label>'
+   +'<label>Server U<select id="dcU" class="sel"><option>1</option><option selected>2</option></select></label>'
+   +'<label>NIC/server<select id="dcNic" class="sel"><option>2</option><option>4</option></select></label>'
+   +'<label>Oversubscription<select id="dcOv" class="sel"><option>1:1 (non-block)</option><option selected>3:1</option><option>4:1</option></select></label>'
+   +'<label>kW/rack<input id="dcKw" type="number" value="12" class="sel"></label>'
+   +'<label>Tier<select id="dcTier" class="sel"><option>Tier I</option><option>Tier II</option><option selected>Tier III (N+1)</option><option>Tier IV (2N)</option></select></label>'
+   +'</div><button class="btn primary" id="dcGen" style="width:100%;justify-content:center;margin-top:10px">⚡ Հաշվարկել fabric-ը</button>'
+   +'<div id="dcOut" style="margin-top:12px"></div></div>';
+ }
+ function dcCompute(v){
+  const srv=Math.max(1,+v.srv||100),su=+v.u||2,nic=+v.nic||2,ov=v.ov,kw=+v.kw||10;
+  const leafAccess=48,leafUplinks=ov.indexOf('1:1')>=0?16:ov.indexOf('3:1')>=0?6:4;
+  const leaf=Math.ceil(srv*nic/leafAccess);
+  const spine=Math.max(2,leafUplinks);
+  const leafUsablePerRack=42-1,srvPerRack=Math.floor((42-2)/su);
+  const racks=Math.ceil(srv/srvPerRack);
+  const totalKw=racks*kw,coolТons=totalKw*3412/12000;
+  const pue=v.tier&&v.tier.indexOf('IV')>=0?1.5:v.tier&&v.tier.indexOf('III')>=0?1.4:1.6;
+  const facilityKw=totalKw*pue;
+  const redund=v.tier.indexOf('IV')>=0?'2N (fault-tolerant, 99.995%)':v.tier.indexOf('III')>=0?'N+1 (concurrently maintainable, 99.982%)':v.tier.indexOf('II')>=0?'N+1 partial (99.741%)':'N (99.671%)';
+  return {srv,leaf,spine,racks,srvPerRack,totalKw,coolТons,pue,facilityKw,redund,leafUplinks,links:leaf*spine};
+ }
+ function dcFabricSvg(r){const W=700,H=260;const sp=Math.min(8,r.spine),lf=Math.min(12,r.leaf);let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px">';const sx=W/(sp+1),lx=W/(lf+1);for(let i=0;i<sp;i++)for(let j=0;j<lf;j++)s+='<line x1="'+sx*(i+1)+'" y1="60" x2="'+lx*(j+1)+'" y2="180" stroke="#2b3545" stroke-width="0.6"/>';for(let i=0;i<sp;i++)s+='<rect x="'+(sx*(i+1)-26)+'" y="44" width="52" height="30" rx="6" fill="#f4a73b22" stroke="#f4a73b"/><text x="'+sx*(i+1)+'" y="63" text-anchor="middle" fill="#f4a73b" font-size="9">SPINE'+(i+1)+'</text>';for(let j=0;j<lf;j++)s+='<rect x="'+(lx*(j+1)-22)+'" y="178" width="44" height="26" rx="5" fill="#49c08a22" stroke="#49c08a"/><text x="'+lx*(j+1)+'" y="195" text-anchor="middle" fill="#49c08a" font-size="8">LEAF'+(j+1)+'</text>';s+='<text x="'+(W/2)+'" y="28" text-anchor="middle" fill="#95a0b3" font-size="11">Spine-Leaf fabric · '+r.spine+' spine × '+r.leaf+' leaf'+(r.leaf>12?' (ցուցադ. 12)':'')+'</text>';s+='<text x="'+(W/2)+'" y="235" text-anchor="middle" fill="#78a2c8" font-size="10">'+r.srv+' servers · '+r.racks+' racks</text></svg>';return s}
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
   document.querySelectorAll('.nd-dec').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=Math.max(0,(proj.items[b.dataset.id]||0)-1);if(!proj.items[b.dataset.id])delete proj.items[b.dataset.id];save();render()});
   const tp=document.getElementById('topoPop');if(tp)tp.onclick=()=>vPop('Տոպոլոգիա',document.querySelector('#ndBody svg').outerHTML);
   const bp=document.getElementById('bomPop');if(bp)bp.onclick=()=>{const ids=Object.keys(proj.items).filter(id=>proj.items[id]>0);const t=totals();vPop('BoM export (CSV)','<pre class="mono" style="white-space:pre-wrap;font-size:11px">device,qty,U,W,price\n'+ids.map(id=>{const d=BY[id],q=proj.items[id];return d.n+','+q+','+(d.u*q)+','+(d.w*q)+','+(d.price*q)}).join('\n')+'\nTOTAL,'+t.dev+','+t.u+','+t.w+','+t.price+'</pre>')};
+  var aig=document.getElementById('aiGen');
+  if(aig)aig.onclick=function(){var r=aiDesign({vert:document.getElementById('aiVert').value,users:document.getElementById('aiUsers').value,sites:document.getElementById('aiSites').value,red:document.getElementById('aiRed').value,wifi:document.getElementById('aiWifi').value,bud:document.getElementById('aiBud').value});proj.items=r.items;save();kpis();document.getElementById('aiOut').innerHTML='<div class="nd-card" style="border-left:3px solid var(--acc)"><b>✓ Դիզայնը գեներացված է</b><ul style="margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.8">'+r.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="aiToRack">🗄 Rack</button><button class="btn" id="aiToTopo">🕸 Տоպ.</button><button class="btn" id="aiToBom">💰 BoM</button></div></div>';document.getElementById('aiToRack').onclick=function(){tab='rack';render()};document.getElementById('aiToTopo').onclick=function(){tab='topology';render()};document.getElementById('aiToBom').onclick=function(){tab='bom';render()}};
+  function bpRun(rand){var g=function(id){return document.getElementById(id)};var pick=function(id,arr){return rand?arr[Math.floor(Math.random()*arr.length)]:g(id).value};var selv={vert:pick('bpVert',BP.vert),size:pick('bpSize',BP.size),ha:pick('bpHa',BP.ha),wan:pick('bpWan',BP.wan),wifi:pick('bpWifi',BP.wifi),dctier:pick('bpDc',BP.dctier),topo:pick('bpTopo',BP.topo),sec:pick('bpSec',BP.sec)};if(rand){g('bpVert').value=selv.vert;g('bpSize').value=selv.size;g('bpHa').value=selv.ha;g('bpWan').value=selv.wan;g('bpWifi').value=selv.wifi;g('bpDc').value=selv.dctier;g('bpTopo').value=selv.topo;g('bpSec').value=selv.sec}var r=bpCompose(selv);proj.items=r.items;save();kpis();var dev=Object.values(r.items).reduce(function(a,b){return a+b},0);document.getElementById('bpOut').innerHTML='<div class="nd-card" style="border-left:3px solid var(--steel)"><div class="mono" style="color:var(--acc);font-size:13px">'+esc(r.code)+'</div><div style="font-size:12px;color:var(--muted);margin:6px 0">'+dev+' սարք · '+Object.keys(r.items).length+' տեսակ</div><div style="display:flex;gap:8px"><button class="btn" id="bpToRack">🗄 Rack</button><button class="btn" id="bpToTopo">🕸 Տоպ.</button></div></div>';document.getElementById('bpToRack').onclick=function(){tab='rack';render()};document.getElementById('bpToTopo').onclick=function(){tab='topology';render()}}
+  var bgen=document.getElementById('bpGen'),brand=document.getElementById('bpRand');if(bgen)bgen.onclick=function(){bpRun(false)};if(brand)brand.onclick=function(){bpRun(true)};
+  var dgen=document.getElementById('dcGen');
+  if(dgen)dgen.onclick=function(){var g=function(id){return document.getElementById(id)};var r=dcCompute({srv:g('dcSrv').value,u:g('dcU').value,nic:g('dcNic').value,ov:g('dcOv').value,kw:g('dcKw').value,tier:g('dcTier').value});document.getElementById('dcOut').innerHTML='<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+kpi('Leaf','×'+r.leaf,'#49c08a','Leaf (ToR) switch-եր')+kpi('Spine','×'+r.spine,'#f4a73b','Spine switch-եր')+kpi('Rack-եր',r.racks,'#78a2c8',r.srvPerRack+' srv/rack')+kpi('Facility','~'+Math.round(r.facilityKw)+'kW','#ef4e58','PUE '+r.pue+' · IT '+r.totalKw+'kW')+'</div>'+dcFabricSvg(r)+'<div style="margin-top:10px;font-size:12px;color:var(--muted)">Cooling ≈ '+Math.round(r.coolТons)+' tons · Fabric links '+r.links+' · Redundancy '+esc(r.redund)+'</div>'};
  }
  render();
 }
