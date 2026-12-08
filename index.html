@@ -757,6 +757,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><span class="label">AI վերլուծիչ</span><span class="badge p">լոկ</span></div>
     <div class="nav-item" data-v="aicore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="label">AI կենտրոն</span><span class="badge p">live</span></div>
     <div class="nav-item" data-v="flights"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span class="label">Թռիչքային ռադար</span><span class="badge p">LIVE</span></div>
+    <div class="nav-item" data-v="grc"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg><span class="label">GRC · Համապատաս.</span><span class="badge">NEW</span></div><div class="nav-item" data-v="ir"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v6c0 5-4 8-9 9-5-1-9-4-9-9V7z"/><path d="M12 8v4M12 16h.01"/></svg><span class="label">Incident Response</span><span class="badge">NEW</span></div><div class="nav-item" data-v="forensics"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/></svg><span class="label">Ֆայլ-ֆորենսիկա</span><span class="badge">NEW</span></div><div class="nav-item" data-v="cloud"><svg viewBox="0 0 24 24"><path d="M6 16a4 4 0 010-8 5 5 0 019-2 4 4 0 012 8"/><path d="M8 20l2-2M12 20l2-2M16 20l2-2"/></svg><span class="label">Cloud · ASM</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
     <div class="nav-section">Հետախուզ. գործիքներ</div>
@@ -1293,7 +1294,156 @@ function vFlights(){
  viewTimers.push(setInterval(load,20000));
  setTimeout(()=>map.invalidateSize&&map.invalidateSize(),120);
 }
-const VIEWS={overview:vOverview,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
+/* ===================== NEW IT-DOMAIN WORKBENCHES (GRC/IR/Forensics/Cloud) ===================== */
+/* module-scope helpers (vArsenal keeps its own locals; these serve the views below) */
+const _J=u=>fetch(u).then(r=>r.json());
+const _dns=async(name,type)=>{const j=await _J('https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type);return(j.Answer||[]).map(a=>a.data)};
+const _row=(l,v)=>`<div class="ip-row"><span class="l">${l}</span><span class="v" style="text-align:right;word-break:break-all">${v}</span></div>`;
+const _O=s=>`<div class="mono" style="font-size:11.5px;word-break:break-all;line-height:1.7;white-space:pre-wrap">${s}</div>`;
+const _svcPorts={20:'FTP',21:'FTP',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',80:'HTTP',110:'POP3',143:'IMAP',161:'SNMP',389:'LDAP',443:'HTTPS',445:'SMB',3306:'MySQL',3389:'RDP',5432:'Postgres',5900:'VNC',6379:'Redis',8080:'HTTP-alt',8443:'HTTPS-alt',27017:'MongoDB'};
+/* ===================== GRC / COMPLIANCE ===================== */
+function vGRC(){
+ const el=document.getElementById('view');const LK='vahan_grc';
+ const FW={
+  'ISO 27001:2022':['A.5 Infosec policies','A.6 Org of infosec','A.7 HR security','A.8 Asset management','A.9 Access control','A.10 Cryptography','A.11 Physical security','A.12 Operations security','A.13 Communications security','A.14 System acquisition/dev','A.15 Supplier relations','A.16 Incident management','A.17 Business continuity','A.18 Compliance'],
+  'NIST CSF 2.0':['GV · Govern','ID · Identify (assets/risk)','PR · Protect (access/data)','DE · Detect (monitoring)','RS · Respond (IR)','RC · Recover (continuity)'],
+  'PCI-DSS v4.0':['1 Network security controls','2 Secure configurations','3 Protect stored account data','4 Encrypt transmission','5 Anti-malware','6 Secure systems & software','7 Restrict access (need-to-know)','8 Identify & authenticate','9 Physical access','10 Log & monitor','11 Test security regularly','12 Security policy & program'],
+  'CIS Controls v8':['1 HW inventory','2 SW inventory','3 Data protection','4 Secure configuration','5 Account management','6 Access control mgmt','7 Vulnerability mgmt','8 Audit log mgmt','9 Email/browser defense','10 Malware defense','11 Data recovery','12 Network infra mgmt','13 Network monitoring','14 Security awareness','15 Service provider mgmt','16 App software security','17 Incident response','18 Penetration testing'],
+  'GDPR (key)':['Art.5 Principles','Art.6 Lawful basis','Art.25 Data protection by design','Art.30 Records of processing','Art.32 Security of processing','Art.33 Breach notification (72h)','Art.35 DPIA','Art.37 DPO']
+ };
+ const load=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}};
+ const save=o=>localStorage.setItem(LK,JSON.stringify(o));
+ let st=load();
+ const names=Object.keys(FW);let cur=names[0];
+ el.innerHTML='<div class="page-head"><h1>GRC · Համապատասխանություն</h1><span class="sub">· ISO 27001 · NIST CSF · PCI-DSS · CIS · GDPR · scoring + բացերի զեկույց</span></div>'
+ +'<div id="grcKpis" class="kpis" style="grid-template-columns:repeat('+names.length+',1fr)"></div>'
+ +'<div class="fr-bar" style="margin-top:12px"><select id="grcSel" class="sel">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><button class="btn" id="grcReport">⤢ Բացերի զեկույց</button><button class="btn" id="grcReset">Զրո</button></div>'
+ +'<div class="card pad0"><div class="card-h" style="padding:14px 14px 0" id="grcTitle"></div><div id="grcList" style="padding:8px 14px 14px"></div></div>';
+ function pct(fw){const items=FW[fw];const done=items.filter(i=>st[fw+'|'+i]).length;return Math.round(done/items.length*100)}
+ function kpis(){document.getElementById('grcKpis').innerHTML=names.map(n=>{const p=pct(n);const c=p>=80?'#49c08a':p>=40?'#f2c14e':'#ef4e58';return '<div class="kpi" data-pop-title="'+n+'" data-pop="'+n+' · համապատասխանություն '+p+'%"><div class="k-l">'+n.split(' ')[0]+'</div><div class="k-v" style="color:'+c+'">'+p+'%</div></div>'}).join('')}
+ function list(){const fw=cur;document.getElementById('grcTitle').innerHTML=esc(fw)+'<span class="mini">'+pct(fw)+'%</span>';
+  document.getElementById('grcList').innerHTML=FW[fw].map(i=>{const k=fw+'|'+i;const on=st[k];return '<label class="tgl-row" style="border-bottom:1px dashed var(--line)"><span>'+esc(i)+'</span><input type="checkbox" data-k="'+esc(k)+'" '+(on?'checked':'')+'></label>'}).join('');
+  document.querySelectorAll('#grcList input[data-k]').forEach(c=>c.onchange=()=>{st[c.dataset.k]=c.checked;save(st);kpis();document.getElementById('grcTitle').innerHTML=esc(fw)+'<span class="mini">'+pct(fw)+'%</span>'})}
+ document.getElementById('grcSel').onchange=e=>{cur=e.target.value;list()};
+ document.getElementById('grcReset').onclick=()=>{if(confirm('Զրոյացնե՞լ '+cur)){FW[cur].forEach(i=>delete st[cur+'|'+i]);save(st);kpis();list()}};
+ document.getElementById('grcReport').onclick=()=>{const fw=cur;const gaps=FW[fw].filter(i=>!st[fw+'|'+i]);vPop(fw+' · բացեր ('+gaps.length+')',gaps.length?gaps.map(g=>'<div class="fr-row"><span style="flex:1;color:var(--txt)">✗ '+esc(g)+'</span></div>').join(''):'<div class="vpop-big" style="color:#49c08a">✓ Բոլոր հսկիչները նշված են</div>')};
+ kpis();list();
+}
+
+/* ===================== INCIDENT RESPONSE + CASE MGMT ===================== */
+function vIR(){
+ const el=document.getElementById('view');const CK='vahan_cases';
+ const PB={
+  'Ransomware':['Մեկուսացրու վարակված հոսթ(եր)ը ցանցից','Պահպանիր ապացույց՝ memory + disk image','Նույնականացրու ընտանիքը (ransomwatch/ID-Ransomware)','Ստուգիր backup-ների ամբողջականությունն ու մեկուսացումը','ՄԻ՛ վճարիր — տեղեկացրու ղեկավ. + իրավապահ','Գտիր ու վերացրու persistence/C2 ուղիները','Պտտիր (rotate) բոլոր credential-ները','Վերականգնիր հաստատված մաքուր backup-ից','Post-incident review + lessons learned'],
+  'Phishing':['Հավաքիր ամբողջ .eml-ը header-երով','Վերլուծիր SPF/DKIM/DMARC արդյունքները','Extract URL/attachment, detonate sandbox-ում','Արգելափակիր ուղարկող դոմեյն/IP','Որոնիր նույն նամակը բոլոր inbox-ներում (purge)','Reset ազդակիր credential-ները','Իրազեկիր օգտատերերին + report'],
+  'Data breach':['Հաստատիր շրջանակն ու ազդակիր տվյալը','Պարունակիր (contain)՝ կտրիր հասանելիությունը','Պահպանիր log/ապացույց','Գնահատիր GDPR 72ժ ծանուցման պարտքը','Տեղեկացրու DPO/իրավաբան/regulator','Ծանուցիր ազդակիր անձանց (ըստ պահանջի)','Remediate + ուժեղացրու հսկիչներ'],
+  'DDoS':['Հաստատիր հարձակումը (vs trafic spike)','Միացրու upstream/CDN mitigation (scrubbing)','Rate-limit + geo/ASN բլոկ','Scale/failover ռեսուրսները','Հավաքիր NetFlow/log ապացույց','Կապ ISP/provider հետ','Post-mortem + runbook update'],
+  'Insider threat':['Չեզոքացրու հասանելիությունը զգուշորեն','Պահպանիր ապացույց (chain-of-custody)','Ներգրավիր HR + իրավաբան','Վերանայիր privileged access/logs','Գնահատիր exfiltration-ը (DLP)','Remediate + policy update'],
+  'Malware':['Մեկուսացրու endpoint-ը','Վերցրու sample (hash + static analysis)','Որոնիր IOC-ները ցանցում (hunt)','Վերացրու + վերապատկերիր (reimage)','Patch exploited vuln','Monitor կրկնության համար']
+ };
+ const load=()=>{try{return JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){return[]}};
+ const save=a=>localStorage.setItem(CK,JSON.stringify(a));
+ let cases=load();const names=Object.keys(PB);let cur=names[0];
+ el.innerHTML='<div class="page-head"><h1>Incident Response · SOAR-lite</h1><span class="sub">· playbook-ներ + case management</span></div>'
+ +'<div class="grid" style="grid-template-columns:1fr 340px;gap:14px;align-items:start">'
+ +'<div class="card pad0"><div class="card-h" style="padding:14px 14px 0"><select id="pbSel" class="sel" style="margin:0">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><span class="mini" id="pbProg"></span></div><div id="pbList" style="padding:8px 14px 14px"></div></div>'
+ +'<div class="grid" style="gap:14px;align-content:start">'
+ +'<div class="card"><div class="card-h">➕ Նոր case</div><div class="fcol"><input id="cTitle" placeholder="Վերնագիր"><select id="cType" class="sel">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><select id="cSev" class="sel"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select><button class="btn primary" id="cAdd" style="justify-content:center">Ստեղծել</button></div></div>'
+ +'<div class="card pad0"><div class="card-h" style="padding:14px 14px 0">Cases<span class="mini" id="cCount"></span></div><div id="cList" style="padding:6px 14px 12px"></div></div>'
+ +'</div></div>';
+ const pbState={};
+ function pb(){const steps=PB[cur];const done=(pbState[cur]||[]).filter(Boolean).length;document.getElementById('pbProg').textContent=done+'/'+steps.length;
+  document.getElementById('pbList').innerHTML=steps.map((s,i)=>{const on=(pbState[cur]||[])[i];return '<label class="tgl-row" style="border-bottom:1px dashed var(--line)"><span><b style="color:var(--acc);margin-right:8px">'+(i+1)+'</b>'+esc(s)+'</span><input type="checkbox" data-i="'+i+'" '+(on?'checked':'')+'></label>'}).join('');
+  document.querySelectorAll('#pbList input[data-i]').forEach(c=>c.onchange=()=>{pbState[cur]=pbState[cur]||[];pbState[cur][+c.dataset.i]=c.checked;pb()})}
+ document.getElementById('pbSel').onchange=e=>{cur=e.target.value;pb()};
+ function cl(){const a=load();document.getElementById('cCount').textContent=a.length;
+  document.getElementById('cList').innerHTML=a.length?a.map(c=>{const sc={Critical:'#ef4e58',High:'#f0743c',Medium:'#f2c14e',Low:'#49c08a'}[c.sev]||'#95a0b3';return '<div style="padding:9px 0;border-bottom:1px dashed var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12.5px">'+esc(c.title)+'</b><span class="pill" style="background:'+sc+'22;color:'+sc+';border-color:'+sc+'55">'+esc(c.sev)+'</span></div><div class="mini" style="color:var(--muted2);margin-top:3px">'+esc(c.type)+' · '+esc(c.st)+' · '+esc(c.dt)+'</div><div style="margin-top:5px;display:flex;gap:6px"><button class="btn mini-btn" data-adv="'+c.id+'">→ status</button><button class="btn mini-btn" data-del="'+c.id+'">✕</button></div></div>'}).join(''):'<div class="mini" style="color:var(--muted2);padding:8px 0">— case չկա</div>';
+  document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{const a=load();const c=a.find(x=>x.id==b.dataset.adv);const flow=['New','Triage','Containment','Eradication','Recovery','Closed'];c.st=flow[(flow.indexOf(c.st)+1)%flow.length];save(a);cl()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{save(load().filter(x=>x.id!=b.dataset.del));cl()})}
+ document.getElementById('cAdd').onclick=()=>{const t=document.getElementById('cTitle').value.trim();if(!t)return;const a=load();a.unshift({id:Date.now(),title:t,type:document.getElementById('cType').value,sev:document.getElementById('cSev').value,st:'New',dt:new Date().toISOString().slice(0,16).replace('T',' ')});save(a);document.getElementById('cTitle').value='';cl()};
+ pb();cl();
+}
+
+/* ===================== FILE FORENSICS (upload) ===================== */
+function vForensics(){
+ const el=document.getElementById('view');
+ el.innerHTML='<div class="page-head"><h1>Ֆայլ-ֆորենսիկա</h1><span class="sub">· .eml · .pcap · log/.csv · նկարի EXIF/GPS — վերբեռնիր ու վերլուծիր (ֆայլը չի լքում browser-ը)</span></div>'
+ +'<div class="card" id="fzDrop" style="border:2px dashed var(--line2);text-align:center;padding:40px;cursor:pointer"><div style="font-size:30px">📂</div><div style="margin-top:8px;color:var(--muted)">Քաշիր ֆայլը այստեղ կամ սեղմիր՝ ընտրելու</div><input type="file" id="fzIn" style="display:none"></div>'
+ +'<div id="fzOut" style="margin-top:14px"></div>';
+ const drop=document.getElementById('fzDrop'),inp=document.getElementById('fzIn'),out=document.getElementById('fzOut');
+ drop.onclick=()=>inp.click();
+ drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--acc)'};
+ drop.ondragleave=()=>drop.style.borderColor='var(--line2)';
+ drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='var(--line2)';if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0])};
+ inp.onchange=()=>{if(inp.files[0])handle(inp.files[0])};
+ function card(t,b){return '<div class="card"><div class="card-h">'+t+'</div>'+b+'</div>'}
+ function handle(f){const ext=(f.name.split('.').pop()||'').toLowerCase();out.innerHTML='<div class="note">Վերլուծում՝ '+esc(f.name)+' ('+f.size+' bytes)…</div>';
+  if(ext==='eml'||ext==='txt'&&f.size<2e6){const r=new FileReader();r.onload=()=>eml(f,r.result);r.readAsText(f)}
+  else if(ext==='pcap'||ext==='cap'){const r=new FileReader();r.onload=()=>pcap(f,r.result);r.readAsArrayBuffer(f)}
+  else if(ext==='log'||ext==='csv'||ext==='txt'){const r=new FileReader();r.onload=()=>logf(f,r.result);r.readAsText(f)}
+  else if(/jpe?g|png|tiff?|heic/.test(ext)){const r=new FileReader();r.onload=()=>exifa(f,r.result);r.readAsArrayBuffer(f)}
+  else out.innerHTML='<div class="note">⚠ Չսպասարկվող տեսակ ('+esc(ext)+')։ Աջակցվում է՝ .eml .pcap .log .csv նկար</div>';
+ }
+ function eml(f,txt){const hs=txt.split(/\r?\n\r?\n/)[0];const body=txt.slice(hs.length);const g=re=>((hs.match(re)||[])[1]||'—').trim();const hops=(hs.match(/^received:/gim)||[]).length;const auth=(hs.match(/authentication-results:[^\n]*/i)||[''])[0];const spf=(auth.match(/spf=(\w+)/i)||[])[1]||'—',dkim=(auth.match(/dkim=(\w+)/i)||[])[1]||'—',dmarc=(auth.match(/dmarc=(\w+)/i)||[])[1]||'—';const urls=[...new Set(body.match(/https?:\/\/[^\s"'<>\)]+/g)||[])].slice(0,30);const atts=[...new Set((txt.match(/filename="?([^"\n;]+)"?/gi)||[]).map(x=>x.replace(/filename="?/i,'').replace(/"$/,'')))];
+  out.innerHTML=card('✉ Email metadata',_row('From',esc(g(/^from:\s*(.+)$/im)))+_row('To',esc(g(/^to:\s*(.+)$/im)))+_row('Subject',esc(g(/^subject:\s*(.+)$/im)))+_row('Date',esc(g(/^date:\s*(.+)$/im)))+_row('Received hops',hops)+_row('SPF',esc(spf))+_row('DKIM',esc(dkim))+_row('DMARC',esc(dmarc)))
+   +card('🔗 URL-ներ ('+urls.length+')',urls.length?_O(urls.join('\n')):'<div class="mini">—</div>')
+   +card('📎 Attachments ('+atts.length+')',atts.length?atts.map(a=>'<span class="pill" style="background:var(--acc-soft);color:var(--acc);border-color:var(--acc-line)">'+esc(a)+'</span>').join(' '):'<div class="mini">—</div>');
+ }
+ function pcap(f,buf){const dv=new DataView(buf);const magic=dv.getUint32(0,false);let le;if(magic===0xa1b2c3d4)le=false;else if(magic===0xd4c3b2a1)le=true;else{out.innerHTML='<div class="note">⚠ PCAP magic չի ('+magic.toString(16)+')։ PCAPNG-ը դեռ չի սպասարկվում։</div>';return}
+  let off=24,pkts=0,bytes=0;const proto={},talkers={},ports={};
+  while(off+16<=buf.byteLength&&pkts<200000){const caplen=dv.getUint32(off+8,le);off+=16;const base=off;if(base+caplen>buf.byteLength)break;
+   // Ethernet
+   const etype=dv.getUint16(base+12,false);let ipoff=base+14;
+   if(etype===0x0800){const ihl=(dv.getUint8(ipoff)&0x0f)*4;const p=dv.getUint8(ipoff+9);const src=[dv.getUint8(ipoff+12),dv.getUint8(ipoff+13),dv.getUint8(ipoff+14),dv.getUint8(ipoff+15)].join('.');const dst=[dv.getUint8(ipoff+16),dv.getUint8(ipoff+17),dv.getUint8(ipoff+18),dv.getUint8(ipoff+19)].join('.');const pn={1:'ICMP',6:'TCP',17:'UDP'}[p]||('IP'+p);proto[pn]=(proto[pn]||0)+1;const pair=src+' → '+dst;talkers[pair]=(talkers[pair]||0)+1;if(p===6||p===17){const dp=dv.getUint16(ipoff+ihl+2,false);ports[dp]=(ports[dp]||0)+1}}
+   else{proto['non-IP']=(proto['non-IP']||0)+1}
+   pkts++;bytes+=caplen;off+=caplen}
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  out.innerHTML=card('📡 PCAP ակնարկ',_row('Packets',pkts.toLocaleString())+_row('Bytes',bytes.toLocaleString())+_row('Endianness',le?'little':'big'))
+   +card('Protocol breakdown',top(proto).map(([k,n])=>'<div class="fr-row"><span>'+esc(k)+'</span><b>'+n+'</b></div>').join(''))
+   +card('Top talkers',top(talkers).map(([k,n])=>'<div class="fr-row"><span style="flex:1">'+esc(k)+'</span><b>'+n+'</b></div>').join(''))
+   +card('Top dst ports',top(ports).map(([k,n])=>'<div class="fr-row"><span>'+esc(k)+(_svcPorts&&_svcPorts[k]?' '+_svcPorts[k]:'')+'</span><b>'+n+'</b></div>').join(''));
+ }
+ function logf(f,txt){const lines=txt.split(/\r?\n/).filter(Boolean);const ips={},status={};lines.forEach(l=>{(l.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[]).forEach(ip=>ips[ip]=(ips[ip]||0)+1);const m=l.match(/"\s+(\d{3})\s/)||l.match(/\s(\d{3})\s/);if(m)status[m[1]]=(status[m[1]]||0)+1});const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  out.innerHTML=card('📄 Log ակնարկ',_row('Lines',lines.length.toLocaleString())+_row('Unique IPs',Object.keys(ips).length))
+   +card('Top IPs',top(ips).map(([k,n])=>'<div class="fr-row"><span>'+esc(k)+'</span><b>'+n+'</b></div>').join('')||'<div class="mini">—</div>')
+   +card('Status codes',top(status).map(([k,n])=>{const c=k[0]==='5'?'#ef4e58':k[0]==='4'?'#f0743c':'#49c08a';return '<div class="fr-row"><span style="color:'+c+'">'+esc(k)+'</span><b>'+n+'</b></div>'}).join('')||'<div class="mini">—</div>');
+ }
+ function exifa(f,buf){if(!window.EXIF){out.innerHTML='<div class="note">⚠ EXIF գրադարանը բեռնված չէ այս էջում։</div>';return}
+  try{const tags=window.EXIF.readFromBinaryFile?window.EXIF.readFromBinaryFile(buf):null;if(!tags){out.innerHTML='<div class="note">— EXIF չկարդացվեց</div>';return}
+   let gps='—';if(tags.GPSLatitude){const d=a=>a[0]+a[1]/60+a[2]/3600;const la=d(tags.GPSLatitude)*(tags.GPSLatitudeRef==='S'?-1:1);const lo=d(tags.GPSLongitude)*(tags.GPSLongitudeRef==='W'?-1:1);gps=la.toFixed(6)+', '+lo.toFixed(6)}
+   out.innerHTML=card('🖼 EXIF',_row('Camera',esc((tags.Make||'')+' '+(tags.Model||'')||'—'))+_row('Date',esc(tags.DateTimeOriginal||tags.DateTime||'—'))+_row('Dimensions',(tags.PixelXDimension||'?')+'×'+(tags.PixelYDimension||'?'))+_row('GPS',esc(gps))+_row('Software',esc(tags.Software||'—')))+(gps!=='—'?card('📍 GPS','<div id="exMap" style="height:260px;border-radius:10px"></div>'):'');
+   if(gps!=='—'&&window.L){const[la,lo]=gps.split(', ').map(Number);setTimeout(()=>{try{const m=L.map('exMap',{zoomControl:true}).setView([la,lo],13);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:18}).addTo(m);L.marker([la,lo]).addTo(m)}catch(e){}},80)}
+  }catch(e){out.innerHTML='<div class="note">⚠ '+esc(e.message)+'</div>'}
+ }
+}
+
+/* ===================== CLOUD / CONTAINER AUDIT + ASM ===================== */
+function vCloud(){
+ const el=document.getElementById('view');
+ el.innerHTML='<div class="page-head"><h1>Cloud / Container audit · ASM</h1><span class="sub">· IAM/S3 policy · Dockerfile · K8s YAML misconfig lint · attack-surface recon</span></div>'
+ +'<div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;align-items:start">'
+ +'<div class="card"><div class="card-h">Config audit<span class="mini">paste</span></div><select id="clType" class="sel" style="width:100%;margin-bottom:8px"><option value="iam">AWS IAM / S3 policy (JSON)</option><option value="docker">Dockerfile</option><option value="k8s">Kubernetes YAML</option><option value="sg">Security Group (text)</option></select><textarea id="clIn" style="width:100%;height:200px;font-family:monospace;font-size:12px" placeholder="կպցրու config…"></textarea><button class="btn primary" id="clRun" style="justify-content:center;margin-top:8px;width:100%">Audit</button><div id="clOut" style="margin-top:10px"></div></div>'
+ +'<div class="card"><div class="card-h">Attack Surface recon<span class="mini">live</span></div><div class="fcol"><input id="asmDom" placeholder="domain (example.com)"><button class="btn primary" id="asmRun" style="justify-content:center">Recon</button></div><div id="asmOut" style="margin-top:10px"></div></div>'
+ +'</div>';
+ const findings=f=>f.length?f.map(x=>'<div class="fr-row"><span style="flex:1;color:'+(x[0]==='H'?'#ef4e58':x[0]==='M'?'#f0743c':'#f2c14e')+'">'+(x[0]==='H'?'🔴':x[0]==='M'?'🟠':'🟡')+' '+esc(x[1])+'</span></div>').join(''):'<div class="vpop-big" style="color:#49c08a">✓ ակնհայտ misconfig չգտնվեց</div>';
+ document.getElementById('clRun').onclick=()=>{const t=document.getElementById('clType').value;const s=document.getElementById('clIn').value;let f=[];
+  if(t==='iam'){if(/"Action"\s*:\s*"\*"/.test(s)||/"Action"\s*:\s*\[\s*"\*"/.test(s))f.push(['H','Action:"*" — լրիվ արտոնություն']);if(/"Resource"\s*:\s*"\*"/.test(s))f.push(['H','Resource:"*" — բոլոր ռեսուրսների վրա']);if(/"Effect"\s*:\s*"Allow"[\s\S]*"Principal"\s*:\s*"\*"/.test(s))f.push(['H','Principal:"*" — public հասանելիություն']);if(/"aws:SecureTransport"\s*:\s*"false"/.test(s))f.push(['M','SecureTransport:false — ոչ-TLS թույլ']);if(!/"Condition"/.test(s))f.push(['L','Condition չկա — նեղացրու MFA/IP-ով']);}
+  else if(t==='docker'){if(/^\s*user\s+root/im.test(s)||!/^\s*user\s/im.test(s))f.push(['M','USER չի սահմանված → root-ով է աշխատում']);if(/:latest/.test(s))f.push(['M',':latest tag — ֆիքսիր տարբերակը']);if(/\b(ADD)\s+https?:\/\//i.test(s))f.push(['M','ADD <url> — օգտագործիր COPY/ստուգված download']);if(/(password|secret|api[_-]?key|token)\s*=/i.test(s))f.push(['H','hardcoded secret Dockerfile-ում']);if(/curl[^\n]*\|\s*(sh|bash)/i.test(s))f.push(['M','curl | sh — չստուգված կատարում']);if(!/HEALTHCHECK/i.test(s))f.push(['L','HEALTHCHECK չկա']);}
+  else if(t==='k8s'){if(/privileged:\s*true/.test(s))f.push(['H','privileged:true — host-level access']);if(/hostNetwork:\s*true/.test(s))f.push(['H','hostNetwork:true']);if(/hostPID:\s*true/.test(s))f.push(['H','hostPID:true']);if(/runAsNonRoot:\s*false/.test(s)||!/runAsNonRoot/.test(s))f.push(['M','runAsNonRoot չի պարտադրված']);if(/allowPrivilegeEscalation:\s*true/.test(s))f.push(['M','allowPrivilegeEscalation:true']);if(!/resources:/.test(s))f.push(['L','resource limits չկան']);if(/:latest/.test(s))f.push(['M','image :latest']);}
+  else{if(/0\.0\.0\.0\/0/.test(s)){if(/22|3389|3306|5432|6379|27017|9200/.test(s))f.push(['H','0.0.0.0/0 զգայուն պորտի վրա (SSH/RDP/DB)']);else f.push(['M','0.0.0.0/0 — ցանկացած աղբյուր'])}if(/-1|all|any/i.test(s)&&/0\.0\.0\.0/.test(s))f.push(['M','բոլոր պրոտոկոլ/պորտ open']);}
+  document.getElementById('clOut').innerHTML=findings(f)+'<div class="mini" style="margin-top:8px;color:var(--muted2)">'+f.length+' գտածո</div>';
+ };
+ document.getElementById('asmRun').onclick=async()=>{const d=document.getElementById('asmDom').value.trim().replace(/^https?:\/\//,'').split('/')[0];if(!d)return;const o=document.getElementById('asmOut');o.innerHTML='<div class="note">Recon՝ '+esc(d)+'…</div>';
+  try{const[crt,a,mx,ns,txt]=await Promise.allSettled([_J('https://crt.sh/?q=%25.'+encodeURIComponent(d)+'&output=json'),_dns(d,'A'),_dns(d,'MX'),_dns(d,'NS'),_dns(d,'TXT')]);
+   const subs=[...new Set(((crt.value)||[]).map(x=>x.name_value).join('\n').split('\n').map(s=>s.trim().toLowerCase()).filter(s=>s&&!s.includes('*')))];
+   const ips=(a.value||[]);let ports='—';if(ips[0]){try{const idb=await api('/ip',{ip:ips[0]});ports=(idb.ports||[]).join(', ')||'—'}catch(e){}}
+   o.innerHTML='<div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div class="kpi"><div class="k-l">Subdomains</div><div class="k-v">'+subs.length+'</div></div><div class="kpi"><div class="k-l">A records</div><div class="k-v">'+ips.length+'</div></div><div class="kpi"><div class="k-l">NS</div><div class="k-v">'+(ns.value||[]).length+'</div></div></div>'
+    +'<div style="margin-top:8px">'+_row('A',esc((a.value||[]).join(', ')||'—'))+_row('MX',esc((mx.value||[]).join(', ')||'—'))+_row('NS',esc((ns.value||[]).join(', ')||'—'))+_row('Open ports ('+esc(ips[0]||'')+')',esc(ports))+'</div>'
+    +'<div class="card-h" style="padding:10px 0 4px">Subdomains ('+subs.length+')</div><div style="max-height:200px;overflow:auto">'+subs.slice(0,80).map(s=>'<span class="pill" style="background:var(--panel3);color:var(--muted);margin:2px">'+esc(s)+'</span>').join('')+'</div>';
+  }catch(e){o.innerHTML='<div class="note">⚠ '+esc(e.message)+'</div>'}
+ };
+}
+const VIEWS={overview:vOverview,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
