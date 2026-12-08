@@ -667,6 +667,40 @@ body{font-family:var(--font-ui)}
 .nd-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .nd-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
 .nd-form .sel,.nd-form input{background:var(--panel);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px;font-family:var(--font-ui);font-size:13px}
+/* ===== DIGITAL TWIN ===== */
+.tw-crumbs{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tw-cr{cursor:pointer;color:var(--steel);font-size:12.5px;padding:4px 8px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)}
+.tw-cr:hover{color:var(--acc);border-color:var(--acc-line)}
+.tw-cr.cur{color:var(--acc);background:var(--acc-soft);border-color:var(--acc-line)}
+.tw-sep{color:var(--muted2)}
+.tw-stageWrap{overflow:auto;padding:10px;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px;min-height:300px}
+.tw-stage{transform-origin:top left;transition:transform .25s var(--ease)}
+.tw-floors,.tw-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tw-floor,.tw-room{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:14px;cursor:pointer;transition:transform .18s,border-color .18s}
+.tw-floor:hover,.tw-room:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.tw-fh{font-family:var(--font-display);font-weight:700;font-size:14px;margin-bottom:8px}
+.tw-fb{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.tw-dot{width:7px;height:7px;border-radius:2px;background:var(--acc);opacity:.7}
+.tw-fn{font-size:11px;color:var(--muted)}
+.tw-space{padding:10px}
+.tw-ceil{display:flex;flex-wrap:wrap;gap:16px;padding:18px;background:linear-gradient(180deg,rgba(120,162,200,.08),transparent);border-radius:10px;justify-content:center}
+.tw-ap{font-size:22px;cursor:pointer;filter:drop-shadow(0 0 6px rgba(120,162,200,.5));transition:transform .15s}
+.tw-ap:hover{transform:scale(1.25)}
+.tw-clients{text-align:center;margin-top:12px;color:var(--muted);font-size:13px}
+.tw-spec{font-size:12px;color:var(--muted);margin-bottom:8px}
+.tw-tele{display:flex;flex-direction:column;gap:5px}
+.tw-g{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.tw-g span{width:28px}
+.tw-bar{flex:1;height:7px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.tw-bar i{display:block;height:100%;background:#49c08a}
+.tw-note{font-size:9px;color:var(--muted2);text-align:right;margin-top:2px}
+.tw-ossec{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);font-weight:700;margin:12px 0 5px}
+.tw-os{font-size:13px;color:var(--txt);font-family:'JetBrains Mono',monospace}
+.tw-vm{font-size:12px;color:var(--txt);padding:3px 0}
+.tw-soft{animation:ckin .3s var(--ease)}
+.tw-boot{background:#05070b;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;color:#49c08a;white-space:pre-wrap;font-family:'JetBrains Mono',monospace}
+.tw-ports{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px}
+.tw-port{width:12px;height:12px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -1510,17 +1544,17 @@ function vNetDesign(){
  };
  let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
  const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
- let tab='ai';
+ let tab='ai';let twinNav=['bldg'],twinZoom=1;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -1663,6 +1697,62 @@ function vNetDesign(){
   return {srv,leaf,spine,racks,srvPerRack,totalKw,coolТons,pue,facilityKw,redund,leafUplinks,links:leaf*spine};
  }
  function dcFabricSvg(r){const W=700,H=260;const sp=Math.min(8,r.spine),lf=Math.min(12,r.leaf);let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px">';const sx=W/(sp+1),lx=W/(lf+1);for(let i=0;i<sp;i++)for(let j=0;j<lf;j++)s+='<line x1="'+sx*(i+1)+'" y1="60" x2="'+lx*(j+1)+'" y2="180" stroke="#2b3545" stroke-width="0.6"/>';for(let i=0;i<sp;i++)s+='<rect x="'+(sx*(i+1)-26)+'" y="44" width="52" height="30" rx="6" fill="#f4a73b22" stroke="#f4a73b"/><text x="'+sx*(i+1)+'" y="63" text-anchor="middle" fill="#f4a73b" font-size="9">SPINE'+(i+1)+'</text>';for(let j=0;j<lf;j++)s+='<rect x="'+(lx*(j+1)-22)+'" y="178" width="44" height="26" rx="5" fill="#49c08a22" stroke="#49c08a"/><text x="'+lx*(j+1)+'" y="195" text-anchor="middle" fill="#49c08a" font-size="8">LEAF'+(j+1)+'</text>';s+='<text x="'+(W/2)+'" y="28" text-anchor="middle" fill="#95a0b3" font-size="11">Spine-Leaf fabric · '+r.spine+' spine × '+r.leaf+' leaf'+(r.leaf>12?' (ցուցադ. 12)':'')+'</text>';s+='<text x="'+(W/2)+'" y="235" text-anchor="middle" fill="#78a2c8" font-size="10">'+r.srv+' servers · '+r.racks+' racks</text></svg>';return s}
+
+ /* ================= DIGITAL TWIN EXPLORER ================= */
+ function twinModel(){
+  const inv=[];for(const id in proj.items){const d=BY[id];if(!d)continue;for(let i=0;i<proj.items[id];i++)inv.push(d)}
+  const floors=[];
+  const rackDevs=inv.filter(d=>d.u>0&&d.c!=='Access');
+  const power0=inv.filter(d=>d.u===0&&d.c==='Power');
+  const racks=[];for(let i=0;i<rackDevs.length;){let u=0,r=[];while(i<rackDevs.length&&u+rackDevs[i].u<=42){u+=rackDevs[i].u;r.push(rackDevs[i]);i++}racks.push(r)}
+  if(racks.length||power0.length)floors.push({name:'🖥 Server Room (MDF)',kind:'dc',rooms:[{name:'Rack Row A',kind:'racks',racks:racks.length?racks:[[]]},{name:'Power / UPS',kind:'list',items:power0}]});
+  const access=inv.filter(d=>d.c==='Access');const pps=inv.filter(d=>d.c==='Passive');const aps=inv.filter(d=>d.c==='Wireless'&&d.u===0);
+  const nF=Math.min(8,Math.max(access.length?1:0,Math.ceil(access.length/2)));
+  for(let f=0;f<nF;f++){const fa=access.slice(f*2,f*2+2);const fp=pps.slice(f,f+1);const fap=aps.slice(Math.floor(f*aps.length/nF),Math.floor((f+1)*aps.length/nF));
+   floors.push({name:'🏢 Հարկ '+(f+1),kind:'office',rooms:[{name:'IDF closet',kind:'racks',racks:[[...fa,...fp]]},{name:'Բաց գրասենյակ',kind:'space',aps:fap,clients:fa.reduce((a,d)=>a+(d.ports||24),0)}]});}
+  if(!floors.length)floors.push({name:'(դատարկ)',kind:'dc',rooms:[]});
+  return {floors};
+ }
+ function osFor(d){if(d.id==='srv')return {os:'VMware ESXi 8.0',role:'Hypervisor',vms:[['web-01','nginx · 4vCPU/8GB','#49c08a'],['app-01','Node.js API · 8vCPU/16GB','#49c08a'],['db-01','PostgreSQL · 8vCPU/32GB','#f2c14e'],['cache','Redis · 2vCPU/8GB','#49c08a']],svc:[443,80,5432,6379,22]};if(d.id==='srv1')return {os:'Ubuntu Server 24.04 LTS',role:'Bare-metal',vms:[],svc:[22,443,9100]};if(d.id==='nas')return {os:'TrueNAS SCALE',role:'Storage',vms:[['pool0','RAIDZ2 · 100TB','#9fb3cc'],['smb','SMB/NFS share','#49c08a']],svc:[445,2049,443]};if(d.id==='san')return {os:'All-Flash OS',role:'SAN',vms:[['vol-vmware','NVMe · 500K IOPS','#9fb3cc']],svc:[3260,443]};return null}
+ function devConsole(d){
+  const led='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#49c08a;box-shadow:0 0 8px #49c08a;margin-right:6px"></span>';
+  let html='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:40px;height:40px;border-radius:9px;background:'+d.clr+'22;border:1px solid '+d.clr+';display:grid;place-items:center;font-size:18px">'+(d.c==='Compute'?'🖥':d.c==='Storage'?'💾':d.c==='Firewall'?'🧱':d.c==='Core'?'🔀':d.c==='Wireless'?'📶':'⬛')+'</div><div><div style="font-weight:700;font-family:var(--font-display)">'+esc(d.n)+'</div><div style="font-size:11px;color:var(--muted)">'+led+'online · '+esc(d.c)+' · '+d.u+'U · '+d.w+'W</div></div></div>';
+  html+='<div class="tw-spec">'+esc(d.speed)+'</div>';
+  // live telemetry (sim) via CSS bars
+  html+='<div class="tw-tele"><div class="tw-g"><span>CPU</span><div class="tw-bar"><i style="width:'+(20+Math.floor(Math.random()*50))+'%"></i></div></div><div class="tw-g"><span>RAM</span><div class="tw-bar"><i style="width:'+(30+Math.floor(Math.random()*50))+'%;background:#78a2c8"></i></div></div><div class="tw-g"><span>Net</span><div class="tw-bar"><i style="width:'+(10+Math.floor(Math.random()*40))+'%;background:#a78bfa"></i></div></div></div><div class="tw-note">telemetry (sim)</div>';
+  const os=osFor(d);
+  if(os){
+   html+='<button class="btn primary" id="twRun" style="width:100%;justify-content:center;margin:10px 0 8px">▶ Run / բացել ծրագրային մասը</button><div id="twSoft"></div>';
+   const soft='<div class="tw-soft"><div class="tw-ossec">OS / Platform</div><div class="tw-os">'+esc(os.os)+' · <span style="color:var(--muted)">'+esc(os.role)+'</span></div>'
+    +(os.vms.length?'<div class="tw-ossec">VM / Workload ('+os.vms.length+')</div>'+os.vms.map(v=>'<div class="tw-vm"><span style="color:'+v[2]+'">●</span> <b>'+esc(v[0])+'</b> <span style="color:var(--muted)">'+esc(v[1])+'</span></div>').join(''):'')
+    +'<div class="tw-ossec">Listening services</div><div>'+os.svc.map(p=>'<span class="pill" style="background:var(--acc-soft);color:var(--acc);border-color:var(--acc-line)">:'+p+'</span>').join('')+'</div></div>';
+   return {title:'Console · '+d.n,html:html,after:o=>{const b=o.querySelector('#twRun');if(b)b.onclick=()=>{const t=o.querySelector('#twSoft');t.innerHTML='<pre class="tw-boot">[ 0.00] '+esc(os.os)+' booting…\n[ 0.42] mounting volumes… ok\n[ 1.10] starting network… ok\n[ 1.85] launching services… ok\n[ 2.40] system ready ✓</pre>';setTimeout(()=>{t.innerHTML=soft},900);b.disabled=true;b.textContent='● running'}}};
+  }
+  // network device → port grid + mgmt
+  const ports=d.ports||0;let grid='';for(let i=0;i<Math.min(ports,48);i++){const up=Math.random()>0.25;grid+='<span class="tw-port" style="background:'+(up?'#49c08a':'#2b3545')+'" title="port '+(i+1)+'"></span>'}
+  html+='<div class="tw-ossec">Port status ('+ports+')</div><div class="tw-ports">'+grid+'</div>';
+  if(d.c==='Firewall')html+='<div class="tw-ossec">Security</div>'+'<div class="tw-vm">policies: <b>active</b> · sessions ~'+(1000+Math.floor(Math.random()*9000))+' · IPS on</div>';
+  if(d.c==='Core')html+='<div class="tw-ossec">L3</div><div class="tw-vm">VLANs 10/20/30/99 · OSPF area 0 · STP root</div>';
+  if(d.c==='Wireless')html+='<div class="tw-ossec">Radio</div><div class="tw-vm">SSID: Corp/Guest · '+(d.id==='ap7'?'6GHz BE':'tri-band AX')+' · clients ~'+(5+Math.floor(Math.random()*40))+'</div>';
+  return {title:'Console · '+d.n,html:html};
+ }
+ function rackHTML(devs,pathAttr){let filled=0,h='<div class="nd-rack"><div class="nd-rack-top">RACK · 42U</div>';devs.forEach((d,i)=>{filled+=d.u;h+='<div class="nd-ru tw-click" data-dev="'+pathAttr+':'+i+'" style="height:'+(d.u*16)+'px;background:'+d.clr+'22;border-left:3px solid '+d.clr+';cursor:pointer"><span>'+esc(d.n)+'</span><em>'+d.u+'U</em></div>'});const free=42-filled;if(free>0)h+='<div class="nd-ru nd-free" style="height:'+(Math.max(1,free)*16)+'px"><span>— '+free+'U —</span></div>';return h+'</div>'}
+ function rTwin(){
+  const m=twinModel();
+  const crumb=['<span class="tw-cr" data-nav="bldg">🏢 Շենք</span>'];
+  if(twinNav[0]==='floor'||twinNav[0]==='room')crumb.push('<span class="tw-cr" data-nav="floor:'+twinNav[1]+'">'+esc(m.floors[twinNav[1]].name)+'</span>');
+  if(twinNav[0]==='room')crumb.push('<span class="tw-cr cur">'+esc((m.floors[twinNav[1]].rooms[twinNav[2]]||{}).name||'')+'</span>');
+  let stage='';
+  if(twinNav[0]==='bldg'){stage='<div class="tw-floors">'+m.floors.map((f,i)=>{const n=f.rooms.reduce((a,r)=>a+(r.racks?r.racks.reduce((x,rk)=>x+rk.length,0):0)+(r.items?r.items.length:0)+(r.aps?r.aps.length:0),0);return '<div class="tw-floor tw-click" data-nav="floor:'+i+'"><div class="tw-fh">'+esc(f.name)+'</div><div class="tw-fb">'+Array.from({length:Math.min(n,40)}).map(()=>'<span class="tw-dot"></span>').join('')+'</div><div class="tw-fn">'+n+' սարք · '+f.rooms.length+' սենյակ · սեղմիր՝ zoom</div></div>'}).join('')+'</div>';}
+  else if(twinNav[0]==='floor'){const f=m.floors[twinNav[1]];stage='<div class="tw-rooms">'+f.rooms.map((r,i)=>{const cnt=(r.racks?r.racks.reduce((x,rk)=>x+rk.length,0):0)+(r.items?r.items.length:0)+(r.aps?r.aps.length:0);return '<div class="tw-room tw-click" data-nav="room:'+twinNav[1]+':'+i+'"><div class="tw-fh">'+(r.kind==='racks'?'🗄 ':r.kind==='space'?'📶 ':'🔌 ')+esc(r.name)+'</div><div class="tw-fn">'+cnt+' տարր · '+esc(r.kind)+'</div></div>'}).join('')+'</div>';}
+  else if(twinNav[0]==='room'){const r=m.floors[twinNav[1]].rooms[twinNav[2]];
+   if(r.kind==='racks')stage='<div style="display:flex;gap:16px;flex-wrap:wrap">'+r.racks.map((rk,ri)=>rackHTML(rk,'rack:'+twinNav[1]+':'+twinNav[2]+':'+ri)).join('')+'</div>';
+   else if(r.kind==='space')stage='<div class="tw-space"><div class="tw-ceil">'+(r.aps||[]).map((a,i)=>'<span class="tw-ap tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':ap:'+i+'" title="'+esc(a.n)+'">📶</span>').join('')+'</div><div class="tw-clients">👥 ~'+(r.clients||0)+' client ports · '+(r.aps||[]).length+' AP (սեղմիր AP-ին)</div></div>';
+   else stage='<div class="tw-rooms">'+(r.items||[]).map((d,i)=>'<div class="tw-room tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':item:'+i+'"><div class="tw-fh">'+esc(d.n)+'</div><div class="tw-fn">'+d.c+'</div></div>').join('')+'</div>';}
+  return '<div class="card"><div class="card-h">🔍 Digital-Twin Explorer<span class="mini">zoom՝ հարկ→սենյ.→rack→սարք</span></div>'
+   +'<div class="tw-crumbs">'+crumb.join('<span class="tw-sep">→</span>')+'<span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">🔍<input type="range" id="twZoom" min="60" max="180" value="'+Math.round(twinZoom*100)+'" style="width:120px"></span></div>'
+   +'<div class="tw-stageWrap"><div class="tw-stage" id="twStage" style="transform:scale('+twinZoom+')">'+stage+'</div></div></div>';
+ }
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -1675,6 +1765,9 @@ function vNetDesign(){
   var bgen=document.getElementById('bpGen'),brand=document.getElementById('bpRand');if(bgen)bgen.onclick=function(){bpRun(false)};if(brand)brand.onclick=function(){bpRun(true)};
   var dgen=document.getElementById('dcGen');
   if(dgen)dgen.onclick=function(){var g=function(id){return document.getElementById(id)};var r=dcCompute({srv:g('dcSrv').value,u:g('dcU').value,nic:g('dcNic').value,ov:g('dcOv').value,kw:g('dcKw').value,tier:g('dcTier').value});document.getElementById('dcOut').innerHTML='<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+kpi('Leaf','×'+r.leaf,'#49c08a','Leaf (ToR) switch-եր')+kpi('Spine','×'+r.spine,'#f4a73b','Spine switch-եր')+kpi('Rack-եր',r.racks,'#78a2c8',r.srvPerRack+' srv/rack')+kpi('Facility','~'+Math.round(r.facilityKw)+'kW','#ef4e58','PUE '+r.pue+' · IT '+r.totalKw+'kW')+'</div>'+dcFabricSvg(r)+'<div style="margin-top:10px;font-size:12px;color:var(--muted)">Cooling ≈ '+Math.round(r.coolТons)+' tons · Fabric links '+r.links+' · Redundancy '+esc(r.redund)+'</div>'};
+  document.querySelectorAll('.tw-cr[data-nav], .tw-click[data-nav]').forEach(function(x){x.onclick=function(){var v=x.getAttribute('data-nav');twinNav=v==='bldg'?['bldg']:v.split(':').map(function(pp,i){return i?+pp:pp});render()}});
+  document.querySelectorAll('[data-dev]').forEach(function(x){x.onclick=function(e){e.stopPropagation();var p=x.getAttribute('data-dev').split(':');var m=twinModel();var d=null;try{if(p[0]==='rack'){d=m.floors[+p[1]].rooms[+p[2]].racks[+p[3]][+p[4]]}else if(p[0]==='room'){var r=m.floors[+p[1]].rooms[+p[2]];if(p[3]==='ap')d=(r.aps||[])[+p[4]];else if(p[3]==='item')d=(r.items||[])[+p[4]]}}catch(_e){}if(d){var c=devConsole(d);vPop(c.title,c.html,c.after)}}});
+  var tz=document.getElementById('twZoom');if(tz)tz.oninput=function(){twinZoom=tz.value/100;var st=document.getElementById('twStage');if(st)st.style.transform='scale('+twinZoom+')'};
  }
  render();
 }
