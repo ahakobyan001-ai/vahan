@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ՎԱՀԱՆ — Անվտանգության հարթակ</title>
+<title>ՎԱՀԱՆ — Հետախուզական · վերլուծական · նախագծման հարթակ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -736,7 +736,7 @@ body{font-family:var(--font-ui)}
     <circle cx="200" cy="200" r="152" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>
     <circle cx="200" cy="200" r="124" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>
     <circle cx="200" cy="200" r="178" fill="none" stroke="currentColor" stroke-width="1" opacity=".18"/>
-    <text font-size="21" letter-spacing="4" fill="currentColor" font-weight="700"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">ԱՆՎՏԱՆԳՈՒԹՅԱՆ ՀԱՐԹԱԿ</textPath></text>
+    <text font-size="21" letter-spacing="4" fill="currentColor" font-weight="700"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">ՄԻԱՍՆԱԿԱՆ ՀԱՐԹԱԿ</textPath></text>
     <text x="200" y="334" font-size="17" letter-spacing="3" fill="currentColor" font-weight="700" text-anchor="middle">★ ՀԱՅԱՍՏԱՆ ★</text>
     <g transform="translate(200,202)">
       <path d="M0 -72 L56 -47 V3 C56 46 31 69 0 81 C-31 69 -56 46 -56 3 V-47 Z" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -1770,6 +1770,7 @@ function vNetDesign(){
    if(r.kind==='racks')stage='<div style="display:flex;gap:16px;flex-wrap:wrap">'+r.racks.map((rk,ri)=>rackHTML(rk,'rack:'+twinNav[1]+':'+twinNav[2]+':'+ri)).join('')+'</div>';
    else if(r.kind==='space')stage='<div class="tw-space"><div class="tw-ceil">'+(r.aps||[]).map((a,i)=>'<span class="tw-ap tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':ap:'+i+'" title="'+esc(a.n)+'">📶</span>').join('')+'</div><div class="tw-clients">👥 ~'+(r.clients||0)+' client ports · '+(r.aps||[]).length+' AP (սեղմիր AP-ին)</div></div>';
    else stage='<div class="tw-rooms">'+(r.items||[]).map((d,i)=>'<div class="tw-room tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':item:'+i+'"><div class="tw-fh">'+esc(d.n)+'</div><div class="tw-fn">'+d.c+'</div></div>').join('')+'</div>';}
+  if(twinNav[0]==='room')stage='<button class="btn primary" id="twOpenRoom" style="margin-bottom:12px">🪟 Բացել աշխատանքային պատուհանում</button>'+stage;
   return '<div class="card"><div class="card-h">🔍 Digital-Twin Explorer<span class="mini">zoom՝ հարկ→սենյ.→rack→սարք</span></div>'
    +'<div class="tw-crumbs">'+crumb.join('<span class="tw-sep">→</span>')+'<select id="twRender" class="sel" style="padding:4px 8px;font-size:11px;margin-right:6px"><option value="schematic">Schematic</option><option value="realistic">Realistic</option><option value="thermal">Thermal</option><option value="health">Health</option></select><button class="btn" id="tw3dBtn" style="padding:4px 10px">🧊 3D</button><span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">🔍<input type="range" id="twZoom" min="60" max="180" value="'+Math.round(twinZoom*100)+'" style="width:120px"></span></div>'
    +'<div class="tw-stageWrap"><div class="tw-stage'+(twin3d?' tw3d':'')+'" id="twStage" data-render="'+twinRender+'" style="transform:scale('+twinZoom+')">'+stage+'</div></div></div>';
@@ -1832,6 +1833,43 @@ function vNetDesign(){
  }
  function asst(){var a=document.getElementById('ndAsst');if(!a)return;a.innerHTML='<div class="asst-ico">🤖</div><div class="asst-mid"><div class="asst-tip">'+esc(asstTip())+'</div><input id="asstCmd" class="asst-in" placeholder="Հրաման՝ datacenter 500 · office 200 · hospital · cooling · diagnose · 3d"></div><button class="btn primary asst-go" id="asstGo">▶</button>';}
  function cmdRun(txt){var r=cmdParse(txt);if(r.act==='gen'){var d=aiDesign(r.p);proj.items=d.items;save();tab='twin';twinNav=['bldg'];render()}else if(r.act==='tab'){tab=r.tab;render()}else if(r.act==='3d'){twin3d=true;tab='twin';twinNav=['bldg'];render()}else{var i=document.getElementById('asstCmd');if(i)i.placeholder=r.msg}try{if(typeof toast==='function')toast(r.msg)}catch(e){}}
+ function roomDevices(room){if(!room)return[];if(room.kind==='racks')return [].concat.apply([],room.racks||[]);if(room.kind==='space')return room.aps||[];return room.items||[]}
+ function openRoomWorkbench(title,devs){
+  var ico={Compute:'🖥',Storage:'💾',Firewall:'🧱',Core:'🔀',Access:'🔌',Wireless:'📶',Router:'🌐',LB:'⚖',Power:'🔋',Passive:'🧷',Mgmt:'🖲'};
+  var cards=devs.map(function(d,i){var hn=(d.n||'dev').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,18)+'-'+(i+1);var ip='10.0.10.'+(10+i);
+   return '<div class="rw-dev" data-i="'+i+'"><div class="rw-top"><span class="rw-led on"></span><span class="rw-ic">'+(ico[d.c]||'⬛')+'</span><b class="rw-nm">'+esc(d.n)+'</b><span class="rw-cat">'+esc(d.c)+'</span><label class="rw-sw"><input type="checkbox" class="rw-on" checked><span></span></label></div>'
+    +'<div class="rw-spec">'+esc(d.speed||'')+' · '+(d.u||0)+'U · '+(d.w||0)+'W · <span class="rw-st">ONLINE</span></div>'
+    +'<button class="rw-cfg">⚙ Կարգավորումներ</button>'
+    +'<div class="rw-form" style="display:none"><label>Hostname<input value="'+hn+'"></label><label>Mgmt IP<input value="'+ip+'"></label><label>VLAN<input value="10"></label><label>Role<input value="'+esc(d.c)+'"></label><label>Enabled<select><option>yes</option><option>no</option></select></label></div></div>'}).join('');
+  var body='<div class="rw-root"><div class="rw-head"><div><div class="rw-h1">🪟 '+esc(title)+'</div><div class="rw-h2"><span id="rwOn">'+devs.length+'</span> online · <span id="rwOff">0</span> offline · '+devs.length+' սարք</div></div><button class="rw-close" onclick="(function(){var o=document.querySelector(\'.rw-overlay\');if(o)o.remove();else window.close()})()">✕ Փակել</button></div><div class="rw-grid">'+(cards||'<div class="rw-empty">Այս սենյակում սարք չկա</div>')+'</div></div>';
+  var css='*{box-sizing:border-box}body{margin:0;background:#080a0e;color:#eef1f6;font-family:system-ui,"Noto Sans Armenian",sans-serif}'
+   +'.rw-root{padding:16px;max-width:1100px;margin:0 auto}'
+   +'.rw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid #1e2531;padding-bottom:12px}'
+   +'.rw-h1{font-size:19px;font-weight:800}.rw-h2{font-size:12px;color:#95a0b3;margin-top:3px}'
+   +'.rw-close{background:#141924;border:1px solid #2b3545;color:#eef1f6;border-radius:8px;padding:8px 12px;cursor:pointer}'
+   +'.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}'
+   +'.rw-dev{background:#0e1219;border:1px solid #1e2531;border-radius:12px;padding:13px;transition:.15s}.rw-dev.off{opacity:.55;border-color:#3a2530}'
+   +'.rw-top{display:flex;align-items:center;gap:8px}.rw-ic{font-size:16px}.rw-nm{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw-cat{font-size:9px;color:#5f6b7e;text-transform:uppercase;letter-spacing:1px}'
+   +'.rw-led{width:9px;height:9px;border-radius:50%;background:#49c08a;box-shadow:0 0 8px #49c08a}.rw-led.off{background:#ef4e58;box-shadow:0 0 8px #ef4e58}'
+   +'.rw-spec{font-size:11px;color:#95a0b3;margin:8px 0}.rw-st{color:#49c08a;font-weight:700}.rw-st.off{color:#ef4e58}'
+   +'.rw-sw{position:relative;width:38px;height:20px;flex:0 0 auto}.rw-sw input{opacity:0;width:0;height:0}.rw-sw span{position:absolute;inset:0;background:#2b3545;border-radius:20px;cursor:pointer;transition:.2s}.rw-sw span:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#eef1f6;border-radius:50%;transition:.2s}.rw-sw input:checked+span{background:#49c08a}.rw-sw input:checked+span:before{transform:translateX(18px)}'
+   +'.rw-cfg{background:#141924;border:1px solid #2b3545;color:#c9d2de;border-radius:7px;padding:6px 10px;font-size:11px;cursor:pointer;width:100%}'
+   +'.rw-form{margin-top:10px;display:grid;gap:7px}.rw-form label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#95a0b3}.rw-form input,.rw-form select{background:#080a0e;border:1px solid #2b3545;color:#eef1f6;border-radius:6px;padding:6px;font-size:12px}'
+   +'.rw-empty{color:#5f6b7e;padding:30px;text-align:center}';
+  var SCR='(function(){var root=document.querySelector(".rw-root");if(!root)return;function upd(){var on=root.querySelectorAll(".rw-on:checked").length,tot=root.querySelectorAll(".rw-on").length;var a=root.querySelector("#rwOn"),b=root.querySelector("#rwOff");if(a)a.textContent=on;if(b)b.textContent=(tot-on)}'
+   +'root.querySelectorAll(".rw-dev").forEach(function(d){var cb=d.querySelector(".rw-on"),led=d.querySelector(".rw-led"),st=d.querySelector(".rw-st"),cfg=d.querySelector(".rw-cfg"),form=d.querySelector(".rw-form");'
+   +'if(cb)cb.addEventListener("change",function(){var on=cb.checked;led.className="rw-led"+(on?" on":" off");st.className="rw-st"+(on?"":" off");st.textContent=on?"ONLINE":"OFFLINE";d.className="rw-dev"+(on?"":" off");upd()});'
+   +'if(cfg)cfg.addEventListener("click",function(){form.style.display=form.style.display==="none"?"grid":"none"})});upd()})();';
+  var doc='<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' · ՎԱՀԱՆ workspace</title><style>'+css+'</style></head><body>'+body+'<script>'+SCR+'<\/script></body></html>';
+  var w=null;try{w=window.open('','_blank','width=1120,height=800')}catch(e){}
+  if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
+  // fallback: in-app full-screen overlay
+  var old=document.querySelector('.rw-overlay');if(old)old.remove();
+  var ov=document.createElement('div');ov.className='rw-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#080a0e;overflow:auto');
+  ov.innerHTML='<style>'+css+'</style>'+body;
+  document.body.appendChild(ov);
+  var sc=document.createElement('script');sc.textContent=SCR;ov.appendChild(sc);
+ }
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -1852,6 +1890,7 @@ function vNetDesign(){
   var clg=document.getElementById('clGen');if(clg)clg.onclick=function(){var g=function(id){return document.getElementById(id)};var r=coolCompute({dt:g('clDt').value,per:g('clPer').value,red:g('clRed').value});document.getElementById('clOut').innerHTML='<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+kpi('Heat',Math.round(r.btu).toLocaleString()+' BTU/ժ','#ef4e58','IT ջերմ. բեռ')+kpi('Հովացում',r.tons.toFixed(1)+' tons','#78a2c8','= '+Math.round(r.W/1000)+' kW')+kpi('CRAC',r.units+' unit','#49c08a',r.base+' + ռեզերվ')+kpi('Airflow',Math.round(r.cfm).toLocaleString()+' CFM','#f2c14e','ΔT '+r.dT+'°C')+'</div><div style="font-size:12px;color:var(--muted)">Racks '+r.racks+' · '+Math.round(r.perRack)+' W/rack · PUE '+r.pue+' → facility ~'+Math.round(r.facility/1000)+' kW · Hot/cold aisle + N+1 խորհ.</div>'};
   var ag=document.getElementById('asstGo'),ac=document.getElementById('asstCmd');
   if(ag&&ac){ag.onclick=function(){cmdRun(ac.value)};ac.onkeydown=function(e){if(e.key==='Enter')cmdRun(ac.value)}}
+  var opr=document.getElementById('twOpenRoom');if(opr)opr.onclick=function(){if(twinNav[0]!=='room')return;var m=twinModel();var fl=m.floors[twinNav[1]],r=fl.rooms[twinNav[2]];openRoomWorkbench(fl.name+' · '+r.name,roomDevices(r))};
  }
  render();
 }
