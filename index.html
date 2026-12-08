@@ -701,6 +701,27 @@ body{font-family:var(--font-ui)}
 .tw-boot{background:#05070b;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;color:#49c08a;white-space:pre-wrap;font-family:'JetBrains Mono',monospace}
 .tw-ports{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px}
 .tw-port{width:12px;height:12px;border-radius:2px}
+.tw-speed{margin-top:8px;font-size:11px;color:var(--steel);font-family:'JetBrains Mono',monospace}
+.nd-ru{position:relative}
+/* render modes */
+.tw-stage[data-render=realistic] .nd-ru{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 2px 6px rgba(0,0,0,.45);background-image:linear-gradient(90deg,rgba(255,255,255,.06),transparent 35%)}
+.tw-stage[data-render=realistic] .nd-ru::after{content:'';position:absolute;right:7px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:#49c08a;box-shadow:0 0 6px #49c08a}
+.tw-stage[data-render=thermal]{background:linear-gradient(180deg,rgba(239,78,88,.14),rgba(244,167,59,.05))}
+.tw-stage[data-render=thermal] .nd-ru{filter:hue-rotate(-18deg) saturate(1.5) brightness(1.1)}
+.tw-stage[data-render=health] .nd-ru::after{content:'';position:absolute;right:7px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#49c08a;animation:pulse 1.8s infinite}
+.tw3d{transform-style:preserve-3d}
+.tw3d .nd-rack{transform:perspective(1400px) rotateY(-24deg) rotateX(6deg);box-shadow:34px 34px 70px -22px rgba(0,0,0,.85);transition:transform .3s var(--ease)}
+.tw3d .nd-rack:hover{transform:perspective(1400px) rotateY(-8deg) rotateX(2deg)}
+/* persistent assistant dock */
+.nd-asst{position:sticky;bottom:8px;margin-top:14px;display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--acc-line);border-radius:13px;padding:10px 13px;box-shadow:0 -10px 30px -14px rgba(0,0,0,.7),0 0 0 1px rgba(244,167,59,.05);z-index:60}
+.asst-ico{font-size:22px;flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(244,167,59,.4))}
+.asst-mid{flex:1;min-width:0}
+.asst-tip{font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.asst-in{width:100%;background:var(--panel);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px 10px;font-family:var(--font-ui);font-size:12.5px}
+.asst-in:focus{border-color:var(--acc-line);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.asst-go{padding:9px 15px!important;flex:0 0 auto}
+.diag-row{padding:10px 12px;background:var(--panel2);border-radius:9px;margin-bottom:6px;font-size:12.5px}
+.diag-fix{font-size:11px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -1544,17 +1565,17 @@ function vNetDesign(){
  };
  let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
  const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
- let tab='ai';let twinNav=['bldg'],twinZoom=1;
+ let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
-  +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['bom','💰 BoM'],['config','⚙ Config']];
+  +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
+ const TABS=[['ai','🤖 AI-ճարտ.'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
- function render(){tabs();kpis();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='templates')b.innerHTML=rTemplates();
+ function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -1585,7 +1606,7 @@ function vNetDesign(){
   const ends=[];if(has('Wireless'))ends.push(['📶 AP ×'+cnt('Wireless'),'#78a2c8']);if(has('Compute'))ends.push(['🖥 Server ×'+cnt('Compute'),'#c9d2de']);if(has('Storage'))ends.push(['💾 Storage ×'+cnt('Storage'),'#9fb3cc']);ends.push(['👥 Clients','#f2c14e']);
   const step=W/(ends.length+1);ends.forEach((e,i)=>{const x=step*(i+1);s+=line(cx,ay+18,x,ey-14,'#2b3545')+node(x,ey,e[0],e[1]);});
   s+='</svg>';
-  return '<div class="card"><div class="card-h">Ավտո-տոպոլոգիա<span class="mini">ընտրված սարքերից</span><span class="pop-x" id="topoPop">⤢</span></div>'+s+'</div>'}
+  return '<div class="card"><div class="card-h">Ավտո-տոպոլոգիա<span class="mini">ընտրված սարքերից</span><span class="pop-x" id="topoPop">⤢</span></div>'+s+'<div class="tw-speed">⚡ Fabric՝ core 100G · uplink 25G · access 1–2.5G PoE · WAN SD-WAN · edge 10G</div></div>'}
  function rCabling(){const cnt=c=>Object.keys(proj.items).reduce((a,id)=>a+((BY[id]||{}).c===c?proj.items[id]:0),0);
   const access=cnt('Access'),aps=cnt('Wireless'),srv=cnt('Compute')+cnt('Storage'),core=cnt('Core');
   const accPorts=Object.keys(proj.items).reduce((a,id)=>{const d=BY[id];return a+(d&&d.c==='Access'?d.ports*proj.items[id]:0)},0);
@@ -1750,9 +1771,67 @@ function vNetDesign(){
    else if(r.kind==='space')stage='<div class="tw-space"><div class="tw-ceil">'+(r.aps||[]).map((a,i)=>'<span class="tw-ap tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':ap:'+i+'" title="'+esc(a.n)+'">📶</span>').join('')+'</div><div class="tw-clients">👥 ~'+(r.clients||0)+' client ports · '+(r.aps||[]).length+' AP (սեղմիր AP-ին)</div></div>';
    else stage='<div class="tw-rooms">'+(r.items||[]).map((d,i)=>'<div class="tw-room tw-click" data-dev="room:'+twinNav[1]+':'+twinNav[2]+':item:'+i+'"><div class="tw-fh">'+esc(d.n)+'</div><div class="tw-fn">'+d.c+'</div></div>').join('')+'</div>';}
   return '<div class="card"><div class="card-h">🔍 Digital-Twin Explorer<span class="mini">zoom՝ հարկ→սենյ.→rack→սարք</span></div>'
-   +'<div class="tw-crumbs">'+crumb.join('<span class="tw-sep">→</span>')+'<span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">🔍<input type="range" id="twZoom" min="60" max="180" value="'+Math.round(twinZoom*100)+'" style="width:120px"></span></div>'
-   +'<div class="tw-stageWrap"><div class="tw-stage" id="twStage" style="transform:scale('+twinZoom+')">'+stage+'</div></div></div>';
+   +'<div class="tw-crumbs">'+crumb.join('<span class="tw-sep">→</span>')+'<select id="twRender" class="sel" style="padding:4px 8px;font-size:11px;margin-right:6px"><option value="schematic">Schematic</option><option value="realistic">Realistic</option><option value="thermal">Thermal</option><option value="health">Health</option></select><button class="btn" id="tw3dBtn" style="padding:4px 10px">🧊 3D</button><span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">🔍<input type="range" id="twZoom" min="60" max="180" value="'+Math.round(twinZoom*100)+'" style="width:120px"></span></div>'
+   +'<div class="tw-stageWrap"><div class="tw-stage'+(twin3d?' tw3d':'')+'" id="twStage" data-render="'+twinRender+'" style="transform:scale('+twinZoom+')">'+stage+'</div></div></div>';
  }
+
+ /* ============ DIAGNOSTICS (fault detection) ============ */
+ function diagAnalyze(){
+  const g=c=>Object.keys(proj.items).reduce((a,id)=>a+((BY[id]||{}).c===c?proj.items[id]:0),0);
+  const t=totals();const core=g('Core'),fw=g('Firewall'),access=g('Access'),aps=g('Wireless'),ups=(proj.items.ups||0),lb=g('LB');
+  const issues=[];
+  if(!fw)issues.push(['H','Պերիմետրի պաշտպանություն չկա','Ավելացրու NGFW firewall']);
+  if(core&&core<2)issues.push(['H','Core single-point-of-failure','Ավելացրու 2-րդ core switch (HA)']);
+  if(!core&&t.dev)issues.push(['M','Core/distribution շերտ չկա','Ավելացրու L3 core']);
+  const apW=aps*25;if(aps&&apW>t.poe)issues.push(['H','PoE դեֆիցիт՝ '+apW+'W AP > '+t.poe+'W budget','Ավելացրու PoE access switch']);
+  const upsCap=ups*2700;if(t.w>upsCap)issues.push(['H','UPS անբավարար՝ '+t.w+'W load > '+upsCap+'W','Ավելացրու UPS / մեծացրու kVA']);
+  if(aps&&access&&aps>access*48)issues.push(['M','AP-ները գերազանցում են access պորտերը','Ավելացրու access switch']);
+  if(access>8&&!proj.items.dist)issues.push(['M','Distribution շերտ չկա մեծ access-ի դեպքում','Ավելացրու distribution switch']);
+  if(!ups&&t.dev)issues.push(['M','UPS չկա — power resiliency զրո','Ավելացրու rack UPS']);
+  if(access>500/48&&!lb&&g('Compute'))issues.push(['L','Load-balancer չկա app-ների առջև','Ավելացրու ADC/LB']);
+  if(t.w)issues.push(['L','Հովացում՝ պահանջ ~'+(t.w*3.412/12000).toFixed(1)+' tons','Տես ❄ Cooling tab']);
+  if(access>4&&!proj.items.console)issues.push(['L','OOB/console mgmt չկա','Ավելացրու console server']);
+  const score=Math.max(0,100-issues.reduce((a,i)=>a+(i[0]==='H'?25:i[0]==='M'?12:4),0));
+  return {issues,score};
+ }
+ function rDiag(){
+  if(!Object.keys(proj.items).length)return '<div class="note">Պրоեկտը դատարկ է — գեներացրու AI-ճարտ.-ով։</div>';
+  const r=diagAnalyze();const c=r.score>=80?'#49c08a':r.score>=55?'#f2c14e':'#ef4e58';
+  const sevc={H:'#ef4e58',M:'#f0743c',L:'#f2c14e'};const sevn={H:'🔴 Կրիտ.',M:'🟠 Միջ.',L:'🟡 Խորհ.'};
+  return '<div class="card"><div class="card-h">🩺 Ցանցի diagnostics<span class="mini">SPOF · PoE · power · cooling · redundancy</span></div>'
+   +'<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px"><div style="width:72px;height:72px;border-radius:14px;display:grid;place-items:center;font-family:var(--font-display);font-size:30px;font-weight:800;background:'+c+'1a;border:1px solid '+c+'66;color:'+c+'">'+r.score+'</div><div><div style="font-weight:700;font-family:var(--font-display)">Health score</div><div style="font-size:12px;color:var(--muted)">'+r.issues.length+' գտածո · '+(r.score>=80?'առողջ':r.score>=55?'ուշադրություն':'ռիսկային')+'</div></div></div>'
+   +(r.issues.length?r.issues.map(i=>'<div class="diag-row" style="border-left:3px solid '+sevc[i[0]]+'"><div><b style="color:'+sevc[i[0]]+'">'+sevn[i[0]]+'</b> '+esc(i[1])+'</div><div class="diag-fix">→ '+esc(i[2])+'</div></div>').join(''):'<div class="vpop-big" style="color:#49c08a">✓ Ակնհայտ խնդիր չկա</div>')+'</div>';
+ }
+ /* ============ COOLING / HVAC design ============ */
+ function coolCompute(v){
+  const t=totals();const W=t.w||1;const dT=+v.dt||10;const btu=W*3.412;const tons=btu/12000;const dTf=dT*1.8;const cfm=btu/(1.08*dTf);
+  const per=+v.per||30;const base=Math.max(1,Math.ceil(tons/per));const red=v.red;const units=red==='2n'?base*2:red==='n1'?base+1:base;
+  const racks=Math.max(1,Math.ceil(t.u/42));const perRack=W/racks;const pue=red==='2n'?1.6:red==='n1'?1.45:1.3;const facility=W*pue;
+  return {W,btu,tons,cfm,units,base,racks,perRack,pue,facility,dT};
+ }
+ function rCooling(){
+  return '<div class="card"><div class="card-h">❄ Հովացման նախագծում<span class="mini">heat → CRAC → airflow · ըստ մասշտաբի</span></div>'
+   +'<div class="nd-form"><label>ΔT (°C)<select id="clDt" class="sel"><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label>'
+   +'<label>CRAC tons/unit<select id="clPer" class="sel"><option>20</option><option selected>30</option><option>50</option></select></label>'
+   +'<label>Ռեզերվ<select id="clRed" class="sel"><option value="n">N</option><option value="n1" selected>N+1</option><option value="2n">2N</option></select></label></div>'
+   +'<button class="btn primary" id="clGen" style="width:100%;justify-content:center;margin-top:10px">⚡ Հաշվել հովացումը</button><div id="clOut" style="margin-top:12px"></div></div>';
+ }
+ /* ============ persistent assistant ============ */
+ function asstTip(){const t=totals();if(!t.dev)return 'Սկսիր՝ գրիր հրաման, օր. «datacenter 500» կամ «office 200»։';if(tab==='diag')return 'Ուղղիր 🔴 կրիտ. խնդիրները առաջին հերթին։';if(tab==='cooling')return 'Հովացումը նախագծիր IT-load×PUE-ով, N+1 ռեզервով։';if(tab==='twin')return 'Սեղմիր հարկ→սենյ.→rack→սարք; server-ին՝ Run։ Փոխիր render-ռեժիմը վերևից։';return t.dev+' սարք · '+(t.w/1000).toFixed(1)+'kW · գրիր «diagnose» կամ «cooling»։';}
+ function cmdParse(txt){const s=(txt||'').toLowerCase();const num=(s.match(/\d+/)||[])[0];
+  if(/datacenter|data center|դատակենտ|dc/.test(s)){return {act:'gen',p:{vert:'datacenter',users:+num||480,sites:1,red:'2n',wifi:'none',bud:'premium'},msg:'Datacenter '+(+num||480)+' server գեներացվեց'}}
+  if(/office|գրասեն|կամպուս|campus/.test(s)){return {act:'gen',p:{vert:/campus|կամպ/.test(s)?'campus':'office',users:+num||200,sites:1,red:'n1',wifi:'wifi7',bud:'balanced'},msg:(+num||200)+' օգտ. գրասենյակ գեներացվեց'}}
+  if(/hospital|հիվանդ/.test(s))return {act:'gen',p:{vert:'hospital',users:+num||400,sites:1,red:'2n',wifi:'wifi7',bud:'premium'},msg:'Հիվանդանոց գեներացվեց'};
+  if(/hotel|հյուր/.test(s))return {act:'gen',p:{vert:'hotel',users:+num||600,sites:1,red:'n1',wifi:'wifi7',bud:'balanced'},msg:'Հյուրանոց գեներացվեց'};
+  if(/cool|հովաց|cooling/.test(s))return {act:'tab',tab:'cooling',msg:'Cooling tab'};
+  if(/diag|check|սխալ|ստուգ|problem|fault/.test(s))return {act:'tab',tab:'diag',msg:'Diagnostics'};
+  if(/3d|3դ|ծավալ/.test(s))return {act:'3d',msg:'3D render միացավ'};
+  if(/explor|twin|zoom|զум|դիտ/.test(s))return {act:'tab',tab:'twin',msg:'Explorer'};
+  if(/rack|datacenter|bom|topolog|տопол/.test(s))return {act:'tab',tab:'rack',msg:'Rack'};
+  return {act:'help',msg:'Փորձիր՝ «datacenter 500», «office 200», «hospital», «cooling», «diagnose», «3d»'};
+ }
+ function asst(){var a=document.getElementById('ndAsst');if(!a)return;a.innerHTML='<div class="asst-ico">🤖</div><div class="asst-mid"><div class="asst-tip">'+esc(asstTip())+'</div><input id="asstCmd" class="asst-in" placeholder="Հրաման՝ datacenter 500 · office 200 · hospital · cooling · diagnose · 3d"></div><button class="btn primary asst-go" id="asstGo">▶</button>';}
+ function cmdRun(txt){var r=cmdParse(txt);if(r.act==='gen'){var d=aiDesign(r.p);proj.items=d.items;save();tab='twin';twinNav=['bldg'];render()}else if(r.act==='tab'){tab=r.tab;render()}else if(r.act==='3d'){twin3d=true;tab='twin';twinNav=['bldg'];render()}else{var i=document.getElementById('asstCmd');if(i)i.placeholder=r.msg}try{if(typeof toast==='function')toast(r.msg)}catch(e){}}
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -1768,6 +1847,11 @@ function vNetDesign(){
   document.querySelectorAll('.tw-cr[data-nav], .tw-click[data-nav]').forEach(function(x){x.onclick=function(){var v=x.getAttribute('data-nav');twinNav=v==='bldg'?['bldg']:v.split(':').map(function(pp,i){return i?+pp:pp});render()}});
   document.querySelectorAll('[data-dev]').forEach(function(x){x.onclick=function(e){e.stopPropagation();var p=x.getAttribute('data-dev').split(':');var m=twinModel();var d=null;try{if(p[0]==='rack'){d=m.floors[+p[1]].rooms[+p[2]].racks[+p[3]][+p[4]]}else if(p[0]==='room'){var r=m.floors[+p[1]].rooms[+p[2]];if(p[3]==='ap')d=(r.aps||[])[+p[4]];else if(p[3]==='item')d=(r.items||[])[+p[4]]}}catch(_e){}if(d){var c=devConsole(d);vPop(c.title,c.html,c.after)}}});
   var tz=document.getElementById('twZoom');if(tz)tz.oninput=function(){twinZoom=tz.value/100;var st=document.getElementById('twStage');if(st)st.style.transform='scale('+twinZoom+')'};
+  var tr=document.getElementById('twRender');if(tr){tr.value=twinRender;tr.onchange=function(){twinRender=tr.value;var st=document.getElementById('twStage');if(st)st.setAttribute('data-render',twinRender)}}
+  var t3=document.getElementById('tw3dBtn');if(t3)t3.onclick=function(){twin3d=!twin3d;var st=document.getElementById('twStage');if(st)st.classList.toggle('tw3d',twin3d)};
+  var clg=document.getElementById('clGen');if(clg)clg.onclick=function(){var g=function(id){return document.getElementById(id)};var r=coolCompute({dt:g('clDt').value,per:g('clPer').value,red:g('clRed').value});document.getElementById('clOut').innerHTML='<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+kpi('Heat',Math.round(r.btu).toLocaleString()+' BTU/ժ','#ef4e58','IT ջերմ. բեռ')+kpi('Հովացում',r.tons.toFixed(1)+' tons','#78a2c8','= '+Math.round(r.W/1000)+' kW')+kpi('CRAC',r.units+' unit','#49c08a',r.base+' + ռեզերվ')+kpi('Airflow',Math.round(r.cfm).toLocaleString()+' CFM','#f2c14e','ΔT '+r.dT+'°C')+'</div><div style="font-size:12px;color:var(--muted)">Racks '+r.racks+' · '+Math.round(r.perRack)+' W/rack · PUE '+r.pue+' → facility ~'+Math.round(r.facility/1000)+' kW · Hot/cold aisle + N+1 խորհ.</div>'};
+  var ag=document.getElementById('asstGo'),ac=document.getElementById('asstCmd');
+  if(ag&&ac){ag.onclick=function(){cmdRun(ac.value)};ac.onkeydown=function(e){if(e.key==='Enter')cmdRun(ac.value)}}
  }
  render();
 }
