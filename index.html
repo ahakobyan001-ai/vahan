@@ -5145,6 +5145,7 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   const renderDots=()=>{};
   function checkPin(){const v=(pinInput?pinInput.value:'').trim();if(v===AUTH.pin){if(pinInput)pinInput.value='';if(AUTH.mfaOn){gotoStep(2)}else{unlock('PIN')}}else{const e=document.getElementById('err1');if(e)e.textContent='Սխալ ծածկագիր';if(pinInput)pinInput.classList.add('err');setTimeout(()=>{if(pinInput){pinInput.value='';pinInput.classList.remove('err');pinInput.focus()}if(e)e.textContent=''},650)}}
   if(pinInput)pinInput.addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});
+  if(pinInput)pinInput.addEventListener('input',()=>{if(pinInput.value.length>=String(AUTH.pin).length)checkPin()});
   const pinGoB=document.getElementById('pinGo');if(pinGoB)pinGoB.onclick=checkPin;
   const pinHelpB=document.getElementById('pinHelp');if(pinHelpB)pinHelpB.onclick=()=>{try{toast('PIN՝ 3–8 նիշ · փոխել՝ Կարգավորումներ → Անվտանգություն')}catch(e){}};
   for(let i=0;i<6;i++){const inp=document.createElement('input');inp.maxLength=1;inp.inputMode='numeric';
