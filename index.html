@@ -5112,6 +5112,7 @@ try{probeLive().then(m=>{if(m==='backend')toast('Backend միացված · LIVE'
 const AUTH={
  pin:(()=>{try{return localStorage.getItem('vahan_pin')||'111'}catch(e){return'111'}})(),
  pinOn:(()=>{try{return localStorage.getItem('vahan_pin_off')!=='1'}catch(e){return true}})(),
+ mfaOn:(()=>{try{return localStorage.getItem('vahan_mfa')==='1'}catch(e){return false}})(),
  totp:(()=>{try{return localStorage.getItem('vahan_totp')||'JBSWY3DPEHPK3PXP'}catch(e){return'JBSWY3DPEHPK3PXP'}})(),
  face:(()=>{try{return localStorage.getItem('vahan_face')||''}catch(e){return''}})()};
 function authSave(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -5142,7 +5143,7 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   const otp=document.getElementById('otp');
   const pinInput=document.getElementById('pinInput');
   const renderDots=()=>{};
-  function checkPin(){const v=(pinInput?pinInput.value:'').trim();if(v===AUTH.pin){if(pinInput)pinInput.value='';gotoStep(2)}else{const e=document.getElementById('err1');if(e)e.textContent='Սխալ ծածկագիր';if(pinInput)pinInput.classList.add('err');setTimeout(()=>{if(pinInput){pinInput.value='';pinInput.classList.remove('err');pinInput.focus()}if(e)e.textContent=''},650)}}
+  function checkPin(){const v=(pinInput?pinInput.value:'').trim();if(v===AUTH.pin){if(pinInput)pinInput.value='';if(AUTH.mfaOn){gotoStep(2)}else{unlock('PIN')}}else{const e=document.getElementById('err1');if(e)e.textContent='Սխալ ծածկագիր';if(pinInput)pinInput.classList.add('err');setTimeout(()=>{if(pinInput){pinInput.value='';pinInput.classList.remove('err');pinInput.focus()}if(e)e.textContent=''},650)}}
   if(pinInput)pinInput.addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});
   const pinGoB=document.getElementById('pinGo');if(pinGoB)pinGoB.onclick=checkPin;
   const pinHelpB=document.getElementById('pinHelp');if(pinHelpB)pinHelpB.onclick=()=>{try{toast('PIN՝ 3–8 նիշ · փոխել՝ Կարգավորումներ → Անվտանգություն')}catch(e){}};
@@ -5197,7 +5198,7 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   window.vahanLogout=resetGate;
   function gotoStep(n){[1,2,3].forEach(i=>{document.getElementById('step'+i).classList.toggle('on',i===n);const s=document.getElementById('as'+i);s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});if(n===1){setTimeout(()=>{const p=document.getElementById('pinInput');if(p){p.value='';p.focus()}},120)}if(n===2){setTimeout(()=>otp.children[0].focus(),120)}}
   renderDots();
-  if(!AUTH.pinOn)gotoStep(2);
+  if(!AUTH.pinOn){if(AUTH.mfaOn)gotoStep(2);else unlock('open')}
 })();
 /* ոլորտային (globe) էֆեկտ մուտքի էջին */
 (function(){const cv=document.getElementById('authBg');if(!cv)return;const ctx=cv.getContext('2d');let W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
