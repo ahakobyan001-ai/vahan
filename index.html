@@ -1580,12 +1580,12 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['bom','💰 BoM'],['config','⚙ Config']];
  const GROUPS=[
   {name:'Նախագծում',ids:['ai','canvas','proto','blueprints','templates']},
   {name:'Սարքեր',ids:['real','catalog','rack']},
   {name:'Վիզ./Տopology',ids:['topology','archdiag','dc','twin','cabling']},
-  {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag']},
+  {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag','validate']},
   {name:'Արդյունք',ids:['bom','config']}
  ];
  function tabs(){var lbl={};TABS.forEach(function(t){lbl[t[0]]=t[1]});
@@ -1597,7 +1597,7 @@ function vNetDesign(){
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='validate')b.innerHTML=rValidate();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();else if(tab==='archdiag')b.innerHTML=rArchDiag();
@@ -2828,6 +2828,70 @@ function vNetDesign(){
    '<div style="font-weight:700">🗺 Ճարտարապետական դիագրամ <span style="color:var(--muted);font-weight:400;font-size:12px">· '+inv.total+' սարք · 3-tier · HA</span></div>'+
    '<div style="font-size:11px;color:var(--muted)">Edge → Firewall(HA) → Core(100G) → Aggregation → Access/ToR(10G) → Resources</div></div>'+
    '<div style="overflow:auto;border:1px solid var(--line2);border-radius:12px">'+archSvg(inv)+'</div>';
+ }
+
+ /* ===================== VALIDATION ENGINE ===================== */
+ function vcheck(items){
+  var inv=invFromItems(items);var p=powerCalc(items);var c=[];
+  function add(sev,cat,title,detail,fix){c.push({sev:sev,cat:cat,title:title,detail:detail,fix:fix||''})}
+  // 1 edge/gateway
+  if(inv.Firewall+inv.Router>=1)add(0,'Security','Edge/Gateway առկա է',(inv.Firewall+inv.Router)+' edge սարք (Firewall/Router)','');
+  else add(2,'Security','Չկա edge/gateway','WAN ելք ու պաշտպանություն չկա','Ավելացրու NGFW firewall կամ edge router');
+  // 2 firewall HA
+  if(inv.Firewall>=2)add(0,'Security','Firewall HA','‎'+inv.Firewall+' firewall՝ HA pair (active/standby)','');
+  else if(inv.Firewall===1)add(1,'Security','Firewall single point','1 firewall՝ ձախողման դեպքում WAN-ը կանգնում է','Ավելացրու 2-րd firewall HA-ի համար');
+  else add(2,'Security','Firewall չկա','Perimeter պաշտպանություն չկա','Ավելացրու NGFW');
+  // 3 core redundancy
+  if(inv.Core>=2)add(0,'Core','Core ռեզերվ (N+1)',inv.Core+' core switch՝ redundant','');
+  else if(inv.Core===1)add(1,'Core','Միայն 1 core','Core-ի ձախողումը տապալում է ամբողջ ցանցը','Ավելացրու 2-րд core (dual-core / spine)');
+  else add(2,'Core','Core չկա','Ագրեգացիայի/routing շերտ չկա','Ավելացրու L3 core switch');
+  // 4 oversubscription
+  if(inv.Access>0){var down=48,up=(inv.Core>=1?20:0);var ratio=up?Math.round(down/up*10)/10:999;
+    if(!up)add(2,'Fabric','Access uplink չկա','ToR-ները core-ի հետ կապ չունեն','Ավելացրու core և uplink');
+    else if(ratio>4)add(1,'Fabric','Բարձր oversubscription',ratio+':1 (>4:1)՝ congestion ռիսկ','Ավելացրու uplink (2×25G) կամ core');
+    else add(0,'Fabric','Oversubscription OK',ratio+':1 (նորմալ ≤4:1)','');
+  }
+  // 5 power redundancy
+  if(inv.Power>=2)add(0,'Power','UPS ռեզերվ','‎'+inv.Power+' UPS՝ N+1/2N հնարավոր','');
+  else if(inv.Power===1)add(1,'Power','Միայն 1 UPS','Power ձախողման պաշտպանություն չկա','Ավելացրու 2-рд UPS (N+1)');
+  else add(2,'Power','UPS չկա','Էլեկտրաընդհատման պաշտպանություն չկա','Ավելացրու UPS + գեներատոր');
+  // 6 power sizing
+  if(inv.Power>=1){if(p.upsKva>=p.kva*1.15)add(0,'Power','UPS չափը բավարար է',p.upsKva+' kVA ≥ '+p.kva.toFixed(1)+' kVA բեռ','');
+    else add(1,'Power','UPS թերչափ','UPS-ը չի ծածկում լրիվ բեռը','Մեծացրu UPS-ը մինչև ≥'+Math.ceil(p.kva*1.3)+' kVA');}
+  // 7 cooling
+  var coolKw=Math.round(p.load*1.1/1000);
+  add(0,'Cooling','Հովացման պահանջ',coolKw+' kW CRAC/CRAH (բեռ×1.1)','Համոզվիր հովացումը ≥'+coolKw+' kW է');
+  // 8 PoE / wireless
+  if(inv.Wireless>0){if(inv.Access>0)add(0,'Access','Wireless+PoE',inv.Wireless+' AP՝ PoE access-ից','');
+    else add(1,'Access','AP առանց access switch','AP-ներին PoE պետք է','Ավելացրու PoE+ access switch');}
+  // 9 storage/compute
+  if(inv.Compute>0&&inv.Storage===0)add(1,'Compute','Storage չկա','Compute կա, բայց shared storage չկա','Ավելացրու SAN/NAS՝ HA/vMotion-ի համար');
+  // 10 scale -> spine-leaf
+  if(inv.Access>12)add(1,'Fabric','Խոշոր fabric','‎'+inv.Access+' access՝ 3-tier-ը սահմանափակ է','Անցիր spine-leaf topology-ի');
+  else if(inv.Access>0)add(0,'Fabric','Topology համապատասխան է','3-tier բավարար է այս մասштаբին','');
+  // score + grade + tier
+  var score=100;c.forEach(function(x){score-=x.sev===2?18:x.sev===1?7:0});score=Math.max(0,score);
+  var grade=score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'F';
+  var tier=(inv.Core>=2&&inv.Firewall>=2&&inv.Power>=2)?'Tier IV (2N)':(inv.Core>=2&&inv.Power>=2)?'Tier III (N+1)':(inv.Core>=1&&inv.Power>=1)?'Tier II':'Tier I';
+  var crit=c.filter(function(x){return x.sev===2}).length,warn=c.filter(function(x){return x.sev===1}).length,pass=c.filter(function(x){return x.sev===0}).length;
+  return {checks:c,score:score,grade:grade,tier:tier,crit:crit,warn:warn,pass:pass,inv:inv};
+ }
+ function rValidate(){var r=vcheck(proj.items);
+  var gcol=r.grade==='A'?'#49c08a':r.grade==='B'?'#8ad46a':r.grade==='C'?'#f4a73b':r.grade==='D'?'#f0743c':'#ef5a6a';
+  var ic={0:['🟢','#49c08a'],1:['🟡','#f4a73b'],2:['🔴','#ef5a6a']};
+  var cats={};r.checks.forEach(function(x){(cats[x.cat]=cats[x.cat]||[]).push(x)});
+  return '<style>.vz-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#13233a,#0a0f18);border:1px solid #1e2a3c;border-radius:14px;padding:16px;margin-bottom:14px}'+
+   '.vz-score{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:4px solid '+gcol+';box-shadow:0 0 24px -4px '+gcol+'}.vz-score b{font-size:30px;color:'+gcol+'}'+
+   '.vz-sum{flex:1;min-width:180px}.vz-sum h3{margin:0 0 4px;font-size:17px}.vz-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vz-pill{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid}'+
+   '.vz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}'+
+   '.vz-cat{background:#0d1119;border:1px solid var(--line2);border-radius:11px;padding:12px}.vz-ct{font-size:12px;font-weight:700;color:#aebfd6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}'+
+   '.vz-item{padding:8px 0;border-bottom:1px solid #141b26}.vz-item:last-child{border-bottom:0}.vz-it{font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:flex-start}'+
+   '.vz-d{font-size:11px;color:#8b97a9;margin:3px 0 0 20px}.vz-fix{font-size:11px;color:#f4a73b;margin:3px 0 0 20px}'+
+   '</style>'+
+   '<div class="vz-head"><div class="vz-score"><b>'+r.grade+'</b></div>'+
+    '<div class="vz-sum"><h3>Design Health · '+r.score+'/100</h3><div style="font-size:12px;color:#8b97a9">Resiliency rating՝ <b style="color:'+gcol+'">'+r.tier+'</b> · '+r.inv.total+' սարք · TIA-942 ուղենիշ</div>'+
+     '<div class="vz-pills"><span class="vz-pill" style="color:#ef5a6a;border-color:#ef5a6a55">🔴 '+r.crit+' կրիտ.</span><span class="vz-pill" style="color:#f4a73b;border-color:#f4a73b55">🟡 '+r.warn+' զգուշ.</span><span class="vz-pill" style="color:#49c08a;border-color:#49c08a55">🟢 '+r.pass+' անցած</span></div></div></div>'+
+   '<div class="vz-grid">'+Object.keys(cats).map(function(cat){return '<div class="vz-cat"><div class="vz-ct">'+esc(cat)+'</div>'+cats[cat].map(function(x){var i=ic[x.sev];return '<div class="vz-item"><div class="vz-it"><span>'+i[0]+'</span><span style="color:'+i[1]+'">'+esc(x.title)+'</span></div><div class="vz-d">'+esc(x.detail)+'</div>'+(x.fix?'<div class="vz-fix">→ '+esc(x.fix)+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>';
  }
 
  function wire(){
