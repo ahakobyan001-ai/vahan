@@ -2144,7 +2144,13 @@ function vNetDesign(){
   {vert:'branch',size:'S',ha:'none',wan:'sdwan',wifi:'wifi6e',dctier:'none',topo:'collapsed',sec:'ngfw',name:'Բանկի մասնաճյուղ'},
   {vert:'school',size:'M',ha:'none',wan:'dual',wifi:'wifi6e',dctier:'none',topo:'3-tier',sec:'ngfw',name:'Դպրոց · K-12'},
   {vert:'office',size:'XS',ha:'none',wan:'single',wifi:'wifi6e',dctier:'none',topo:'collapsed',sec:'basic',name:'SOHO / Տուն'},
-  {vert:'office',size:'XXL',ha:'2n',wan:'mpls',wifi:'wifi7',dctier:'T3',topo:'spine-leaf',sec:'zerotrust',name:'Կորպ. HQ · 3000+'}
+  {vert:'office',size:'XXL',ha:'2n',wan:'mpls',wifi:'wifi7',dctier:'T3',topo:'spine-leaf',sec:'zerotrust',name:'Կորպ. HQ · 3000+'},
+  {vert:'datacenter',size:'XXL',ha:'2n',wan:'mpls',wifi:'none',dctier:'T4',topo:'spine-leaf',sec:'zerotrust',name:'⚡ Hyperscale DC · 2000+ srv'},
+  {vert:'datacenter',size:'XXL',ha:'2n',wan:'dia',wifi:'none',dctier:'T4',topo:'spine-leaf',sec:'zerotrust',name:'⚡ AI/GPU կլաստեր · liquid-cooled'},
+  {vert:'isp',size:'XXL',ha:'2n',wan:'mpls',wifi:'none',dctier:'T4',topo:'spine-leaf',sec:'zerotrust',name:'⚡ Carrier POP · 400G backbone'},
+  {vert:'campus',size:'XXL',ha:'2n',wan:'sdwan',wifi:'wifi7',dctier:'T3',topo:'spine-leaf',sec:'zerotrust',name:'⚡ Smart City · multi-site'},
+  {vert:'hospital',size:'XXL',ha:'2n',wan:'dual',wifi:'wifi7',dctier:'T4',topo:'spine-leaf',sec:'zerotrust',name:'⚡ Hospital network · multi-campus'},
+  {vert:'retail',size:'XXL',ha:'2n',wan:'sdwan',wifi:'wifi7',dctier:'T3',topo:'3-tier',sec:'zerotrust',name:'⚡ Retail · 500 խանութ'}
  ];
  
  function invFromItems(items){var inv={Firewall:0,Core:0,Access:0,Compute:0,Storage:0,Wireless:0,Power:0,Router:0,LB:0,total:0};
@@ -2585,7 +2591,7 @@ function vNetDesign(){
    '<div class="pw-note"><b>Ռեզերվավորման առաջարկ.</b><br>• <b>N+1</b> UPS՝ '+Math.ceil(p.upsKva/ (p.upsKva||1)===0?1:1)+'× լրացուցիչ '+p.upsKva+' kVA մոդուլ<br>• <b>2N</b>՝ երկու անկախ '+p.upsKva+' kVA ուղի, A/B feed ամեն rack<br>• Dual-feed PDU՝ '+p.pdus+' հատ, A/B գծերից<br>• Գեներատոր՝ ≥ '+Math.ceil(p.kw*1.25)+' kW (25% պահուստ)<br>• Հովացում՝ ≥ '+Math.ceil(p.kw*1.1)+' kW CRAC/CRAH</div>';
  }
 
- /* ===================== BUILD SCENE ===================== */
+  /* ===================== BUILD SCENE ===================== */
  function build3DScene(){
   var devs={},uid=0,order=['Firewall','Core','Router','LB','Access','Compute','Storage','Power'];
   var inv=[];for(var id in proj.items){var d=BY[id];if(!d)continue;for(var i=0;i<proj.items[id];i++)inv.push(d)}
@@ -2650,18 +2656,25 @@ function vNetDesign(){
    +'.b3-bld{display:flex;flex-direction:column-reverse;gap:3px;cursor:pointer}'
    +'.b3-bfloor{width:200px;height:34px;background:linear-gradient(135deg,#202b3c,#141c28);border:1px solid #2b3545;border-radius:3px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:6px 8px;align-items:center}'
    +'.b3-bwin{height:14px;border-radius:1px;background:#49c08a99}.b3-bwin.dc{background:#f4a73b99}'
-   +'.b3- emptyc{}';
+   +'.b3-suite{display:flex;gap:6px;padding:7px 14px;background:#0a0d14;border-bottom:1px solid #1c2430;overflow-x:auto;align-items:center}'
+   +'.b3-suite .lbl{font-weight:700;color:#9fb0c6;font-size:11px;margin-right:4px;white-space:nowrap}'
+   +'.b3-mod{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#1b3a6b,#13284a);border:1px solid #2b4d7a;border-radius:8px;padding:5px 10px;font-size:11px;color:#cfe0f5;white-space:nowrap}'
+   +'.b3-fline{stroke-dasharray:7 7;animation:b3flow .6s linear infinite}@keyframes b3flow{to{stroke-dashoffset:-28}}'
+   +'.b3-legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;background:#0a0d14cc;border:1px solid #1c2430;border-radius:8px;padding:6px 10px;font-size:10px;z-index:4}'
+   +'.b3-legend span{display:flex;align-items:center;gap:4px;color:#9aa6b6}.b3-legend i{width:16px;height:3px;border-radius:2px;display:inline-block}'
+   +'.b3-emptyc{}';
   var SCR='(function(){var S='+SJ+';'
    +'var root=document.querySelector(".b3-root");if(!root)return;'
    +'var world=document.getElementById("b3World");var stage=document.getElementById("b3Stage");var cablesEl=document.getElementById("b3Cables");'
    +'var rx=7,ry=-26,zoom=-40,ty=70,showCables=true,selected=null,connectMode=null;'
+   +'var flows={data:false,power:false,cooling:false};'
    +'function apply(){world.style.transform="translateY("+ty+"px) translateZ("+zoom+"px) rotateX("+rx+"deg) rotateY("+ry+"deg)"}'
    +'function U(u){return (u||1)*13}'
    // build racks
    +'function layout(){var html="";var n=S.racks.length;var spacing=165;var startX=-(n-1)*spacing/2;'
    +'S.racks.forEach(function(rk,ri){var x=startX+ri*spacing;'
    +'var used=0;rk.devs.forEach(function(uid){used+=S.devs[uid].u});var slots=Math.min(42,Math.max(used+4,14));var rackH=slots*13+12;'
-   +'html+="<div class=\\"b3-rack\\" style=\\"left:"+(x-60)+"px;top:"+(-rackH)+"px;transform:translateZ("+(ri%2?-50:50)+"px)\\">";'
+   +'html+="<div class=\\"b3-rack\\" id=\\"rack_"+ri+"\\" data-kind=\\""+rk.kind+"\\" style=\\"left:"+(x-60)+"px;top:"+(-rackH)+"px;transform:translateZ("+(ri%2?-50:50)+"px)\\">";'
    +'html+="<div class=\\"b3-rlabel\\">"+rk.name+"</div>";'
    +'html+="<div class=\\"b3-rtop\\" style=\\"top:-60px;transform:rotateX(90deg);transform-origin:top\\"></div>";'
    +'html+="<div class=\\"b3-rside\\" style=\\"height:"+rackH+"px;left:120px;transform:rotateY(90deg);transform-origin:left\\"></div>";'
@@ -2672,7 +2685,14 @@ function vNetDesign(){
    +'wireDevs();drawCables()}'
    +'function wireDevs(){root.querySelectorAll(".b3-dev[data-uid]").forEach(function(el){el.onclick=function(e){e.stopPropagation();var uid=el.getAttribute("data-uid");if(connectMode){addLink(connectMode,uid);connectMode=null;return}select(uid)}})}'
    +'function center(uid){var el=document.getElementById("dev_"+uid);if(!el)return null;var r=el.getBoundingClientRect();var s=stage.getBoundingClientRect();return {x:r.left+r.width/2-s.left,y:r.top+r.height/2-s.top}}'
-   +'function drawCables(){if(!showCables){cablesEl.innerHTML="";return}var s=stage.getBoundingClientRect();var sw="";S.links.forEach(function(l){var a=center(l[0]),b=center(l[1]);if(!a||!b)return;var hot=selected&&(l[0]===selected||l[1]===selected);sw+="<line x1=\\""+a.x+"\\" y1=\\""+a.y+"\\" x2=\\""+b.x+"\\" y2=\\""+b.y+"\\" stroke=\\""+(hot?"#f4a73b":"#3d5a7a")+"\\" stroke-width=\\""+(hot?2.2:1)+"\\" opacity=\\""+(hot?0.95:0.4)+"\\"/>"});cablesEl.innerHTML="<svg width=\\""+s.width+"\\" height=\\""+s.height+"\\" style=\\"position:absolute;inset:0\\">"+sw+"</svg>"}'
+   +'function rackCenter(ri){var el=document.getElementById("rack_"+ri);if(!el)return null;var r=el.getBoundingClientRect();var s=stage.getBoundingClientRect();return {x:r.left+r.width/2-s.left,y:r.top+r.height/2-s.top}}'
+   +'function fline(a,b,col){return "<line class=\\"b3-fline\\" x1=\\""+a.x+"\\" y1=\\""+a.y+"\\" x2=\\""+b.x+"\\" y2=\\""+b.y+"\\" stroke=\\""+col+"\\" stroke-width=\\"3\\" opacity=\\"0.9\\"/>"}'
+   +'function drawCables(){var s=stage.getBoundingClientRect();var sw="";'
+   +'if(showCables){S.links.forEach(function(l){var a=center(l[0]),b=center(l[1]);if(!a||!b)return;var hot=selected&&(l[0]===selected||l[1]===selected);sw+="<line x1=\\""+a.x+"\\" y1=\\""+a.y+"\\" x2=\\""+b.x+"\\" y2=\\""+b.y+"\\" stroke=\\""+(hot?"#f4a73b":"#3d5a7a")+"\\" stroke-width=\\""+(hot?2.2:1)+"\\" opacity=\\""+(hot?0.95:0.4)+"\\"/>"})}'
+   +'if(flows.data){var hub=Object.keys(S.devs).filter(function(u){return S.devs[u].cat==="Core"})[0];if(hub){var hc=center(hub);Object.keys(S.devs).forEach(function(u){if(u===hub)return;var c=center(u);if(hc&&c)sw+=fline(hc,c,"#3d8bd4")})}}'
+   +'if(flows.power){var pwr=Object.keys(S.devs).filter(function(u){return S.devs[u].cat==="Power"});var src=pwr.length?center(pwr[0]):{x:s.width*0.12,y:s.height-30};S.racks.forEach(function(rk,ri){var c=rackCenter(ri);if(src&&c)sw+=fline(src,c,"#ef5a6a")})}'
+   +'if(flows.cooling){var cold={x:s.width*0.88,y:s.height-30};S.racks.forEach(function(rk,ri){var c=rackCenter(ri);if(c)sw+=fline(cold,c,"#49c08a")})}'
+   +'cablesEl.innerHTML="<svg width=\\""+s.width+"\\" height=\\""+s.height+"\\" style=\\"position:absolute;inset:0\\">"+sw+"</svg>"}'
    +'function select(uid){selected=uid;root.querySelectorAll(".b3-dev").forEach(function(e){e.classList.remove("sel","lit")});var el=document.getElementById("dev_"+uid);if(el)el.classList.add("sel");'
    +'var linked={};S.links.forEach(function(l){if(l[0]===uid)linked[l[1]]=1;if(l[1]===uid)linked[l[0]]=1});Object.keys(linked).forEach(function(u){var e=document.getElementById("dev_"+u);if(e)e.classList.add("lit")});'
    +'panel(uid);drawCables()}'
@@ -2698,6 +2718,7 @@ function vNetDesign(){
    +'document.getElementById("b3Out").onclick=function(){zoom=Math.max(-900,zoom-120);apply();drawCables()};'
    +'document.getElementById("b3Reset").onclick=function(){rx=7;ry=-26;zoom=-40;ty=70;apply();drawCables()};'
    +'var cb=document.getElementById("b3Cab");cb.onclick=function(){showCables=!showCables;cb.classList.toggle("on",showCables);drawCables()};cb.classList.toggle("on",showCables);'
+   +'function flowT(id,key){var b=document.getElementById(id);b.onclick=function(){flows[key]=!flows[key];b.classList.toggle("on",flows[key]);drawCables()}}flowT("b3Data","data");flowT("b3Pow","power");flowT("b3Cool","cooling");'
    +'document.getElementById("b3Close").onclick=function(){var o=document.querySelector(".b3-overlay");if(o)o.remove();else try{window.close()}catch(e){}};'
    +'document.getElementById("b3Enter").onclick=function(){document.getElementById("b3EnterScr").style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)};'
    +'apply();layout();setTimeout(drawCables,120);window.addEventListener("resize",drawCables);'
@@ -2707,8 +2728,11 @@ function vNetDesign(){
   var bld='';for(var f=0;f<nFloors;f++){var dc=f===0;var win='';for(var w=0;w<8;w++)win+='<span class="b3-bwin'+(dc?' dc':'')+'" style="opacity:'+(Math.random()>0.3?1:0.25)+'"></span>';bld+='<div class="b3-bfloor">'+win+'</div>'}
   var body='<div class="b3-root"><div class="b3-head">'
    +'<div class="b3-h1">🧊 '+esc(scene.title)+'</div>'
+   +'<button class="b3-btn" id="b3Data">🔵 Data</button><button class="b3-btn" id="b3Pow">🔴 Power</button><button class="b3-btn" id="b3Cool">🟢 Cooling</button>'
    +'<button class="b3-btn" id="b3Cab">🔌 Կաբելներ</button><button class="b3-btn" id="b3In">＋</button><button class="b3-btn" id="b3Out">－</button><button class="b3-btn" id="b3Reset">↺</button><button class="b3-btn" id="b3Close">✕</button>'
-   +'</div><div class="b3-main"><div class="b3-stage" id="b3Stage"><div class="b3-world" id="b3World"></div><div class="b3-cables" id="b3Cables"></div>'
+   +'</div><div class="b3-suite"><span class="lbl">SOFTWARE SUITE</span><span class="b3-mod">📊 Monitoring</span><span class="b3-mod">⚙ Orchestration</span><span class="b3-mod">🤖 Automation</span><span class="b3-mod">🛡 Security</span><span class="b3-mod">☁ Cloud</span></div>'
+   +'<div class="b3-main"><div class="b3-stage" id="b3Stage"><div class="b3-world" id="b3World"></div><div class="b3-cables" id="b3Cables"></div>'
+   +'<div class="b3-legend"><span><i style="background:#3d8bd4"></i>Data flow</span><span><i style="background:#ef5a6a"></i>Power flow</span><span><i style="background:#49c08a"></i>Cooling flow</span></div>'
    +'<div class="b3-enter" id="b3EnterScr"><div style="text-align:center"><div class="b3-bld" id="b3Enter">'+bld+'</div><div style="margin-top:14px;color:#8b97a9;font-size:13px">⬇ Սեղմիր շենքը՝ ներս մտնելու</div></div></div>'
    +'</div><div class="b3-side" id="b3Side"><div class="b3-sm">Սեղմիր սարքի վրա՝ տեսնելու, հանելու, փոխելու, միացնելու։</div></div></div></div>';
   return {css:css,body:body,scr:SCR};
