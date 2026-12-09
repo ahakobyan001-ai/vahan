@@ -647,7 +647,12 @@ body{font-family:var(--font-ui)}
 .leaflet-popup-tip{background:var(--panel2)}
 .leaflet-popup-content{font-size:12px;font-family:var(--font-ui)}
 /* ===== NETWORK DESIGN STUDIO ===== */
-.nd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nd-tabs{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.nd-tgroup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line)}
+.nd-tgroup:last-child{border-bottom:0}
+.nd-glabel{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--steel);min-width:104px;font-weight:700}
+.nd-gbtns{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:700px){.nd-tgroup{flex-direction:column;align-items:flex-start;gap:4px}.nd-glabel{min-width:0}}
 .nd-tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 12px;cursor:pointer;font-family:var(--font-ui);font-size:12.5px}
 .nd-tab:hover{color:var(--txt);border-color:var(--line2)}
 .nd-tab.on{background:var(--acc-soft);color:var(--acc);border-color:var(--acc-line);font-weight:600}
@@ -1575,7 +1580,17 @@ function vNetDesign(){
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
  const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
- function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
+ const GROUPS=[
+  {name:'Նախագծում',ids:['ai','canvas','proto','blueprints','templates']},
+  {name:'Սարքեր',ids:['real','catalog','rack']},
+  {name:'Վիզ./Տopology',ids:['topology','archdiag','dc','twin','cabling']},
+  {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag']},
+  {name:'Արդյունք',ids:['bom','config']}
+ ];
+ function tabs(){var lbl={};TABS.forEach(function(t){lbl[t[0]]=t[1]});
+  var html=GROUPS.map(function(g){var btns=g.ids.filter(function(id){return lbl[id]}).map(function(id){return '<button class="nd-tab'+(tab===id?' on':'')+'" data-t="'+id+'">'+lbl[id]+'</button>'}).join('');return '<div class="nd-tgroup"><span class="nd-glabel">'+g.name+'</span><div class="nd-gbtns">'+btns+'</div></div>'}).join('');
+  document.getElementById('ndTabs').innerHTML=html;
+  document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
