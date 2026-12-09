@@ -5553,7 +5553,7 @@ function hyCampus(){var n=HY.halls;var show=Math.min(n,28);var html='';
  for(var i=0;i<show;i++){var util=0.45+hyRand(i+1)*0.5;var rk=HY.rowsPerHall*HY.racksPerRow;
    html+='<div class="hy-hall" data-hall="'+i+'"><div class="hy-hh">🏭 Hall '+(i+1)+'</div><div class="hy-hrows">';
    for(var r=0;r<Math.min(HY.rowsPerHall,36);r++){html+='<i style="background:'+hyHeat(0.3+hyRand(i*40+r)*0.65)+'"></i>'}
-   html+='</div><div class="hy-hmeta">'+rk.toLocaleString()+' rack · '+Math.round(util*100)+'% load</div><div class="hy-hbar"><b style="width:'+Math.round(util*100)+'%;background:'+hyHeat(util)+'"></b></div></div>';
+   html+='</div><div class="hy-hmeta"><span>'+rk.toLocaleString()+' rack</span><span style="color:'+hyHeat(util)+'">'+Math.round(util*100)+'% load</span></div><div class="hy-hbar"><b style="width:'+Math.round(util*100)+'%;background:'+hyHeat(util)+';color:'+hyHeat(util)+'"></b></div></div>';
  }
  if(n>show)html+='<div class="hy-hall hy-more">+'+(n-show)+' hall</div>';
  return '<div class="hy-grid">'+html+'</div>';
@@ -5578,13 +5578,19 @@ function rHyper(){hyLoad();
   '.hy-cfg{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:12px}'+
   '.hy-cfg label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.hy-cfg input{width:90px;background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#eef1f6;padding:6px 8px;font-size:12px}'+
   '.hy-tot{font-size:13px;font-weight:700;color:var(--acc)}'+
-  '.hy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}'+
-  '.hy-st{background:#0d1119;border:1px solid var(--line2);border-radius:9px;padding:8px}.hy-st span{font-size:9.5px;color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.4px}.hy-st b{font-size:16px;font-family:monospace}'+
-  '.hy-bread{font-size:12px;margin-bottom:10px;color:var(--muted)}.hy-bread a{color:var(--acc);cursor:pointer}.hy-bread i{color:#5f6b7e;font-style:normal;margin:0 2px}'+
-  '.hy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}'+
-  '.hy-hall{background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:10px;cursor:pointer;transition:border-color .15s,transform .15s}.hy-hall:hover{border-color:var(--acc);transform:translateY(-2px)}'+
-  '.hy-hh{font-weight:700;font-size:13px;margin-bottom:6px}.hy-hrows{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:6px}.hy-hrows i{height:8px;border-radius:1px}'+
-  '.hy-hmeta{font-size:10px;color:var(--muted)}.hy-hbar{height:6px;background:#11161f;border-radius:3px;overflow:hidden;margin-top:5px}.hy-hbar b{display:block;height:100%}'+
+  '.hy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:9px;margin-bottom:14px}'+
+  '.hy-st{position:relative;background:linear-gradient(160deg,#121a28,#0a0e16);border:1px solid #1e2a3c;border-radius:11px;padding:11px 10px 10px;overflow:hidden;transition:transform .15s,box-shadow .15s}'+
+  '.hy-st:hover{transform:translateY(-2px);box-shadow:0 8px 22px -10px rgba(60,130,220,.5)}'+
+  '.hy-st::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#3d8bd4,#a78bfa)}'+
+  '.hy-st span{font-size:9px;color:#7f8ca0;display:block;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}.hy-st b{font-size:18px;font-family:"JetBrains Mono",monospace;letter-spacing:-.3px;text-shadow:0 0 12px currentColor}'+
+  '.hy-bread{font-size:12px;margin-bottom:12px;color:var(--muted);background:#0b1019;border:1px solid #1a2636;border-radius:8px;padding:7px 12px;display:inline-block}.hy-bread a{color:var(--acc);cursor:pointer}.hy-bread a:hover{text-decoration:underline}.hy-bread i{color:#5f6b7e;font-style:normal;margin:0 3px}'+
+  '.hy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}'+
+  '.hy-hall{position:relative;background:linear-gradient(155deg,#131d2e,#0a0f18);border:1px solid #1e2a3c;border-radius:12px;padding:12px;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s;overflow:hidden}'+
+  '.hy-hall::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% -10%,rgba(80,150,230,.14),transparent 60%);pointer-events:none}'+
+  '.hy-hall:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 14px 34px -14px rgba(60,130,220,.55)}'+
+  '.hy-hh{font-weight:700;font-size:13.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px}'+
+  '.hy-hrows{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:8px}.hy-hrows i{height:9px;border-radius:1px;box-shadow:0 0 3px rgba(0,0,0,.4)}'+
+  '.hy-hmeta{font-size:10.5px;color:#8b97a9;display:flex;justify-content:space-between}.hy-hbar{height:7px;background:#0b111c;border-radius:4px;overflow:hidden;margin-top:7px;border:1px solid #16202e}.hy-hbar b{display:block;height:100%;box-shadow:0 0 8px currentColor}'+
   '.hy-more,.hy-more2{display:grid;place-items:center;color:var(--muted);font-weight:700;cursor:default}'+
   '.hy-rows-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}'+
   '.hy-row{display:flex;align-items:center;gap:8px;background:#0d1119;border:1px solid var(--line2);border-radius:7px;padding:6px 9px;cursor:pointer}.hy-row:hover{border-color:var(--acc)}'+
@@ -5593,7 +5599,10 @@ function rHyper(){hyLoad();
   '.hy-rack{width:40px;cursor:pointer;text-align:center}.hy-rack:hover .hy-rtop{outline:2px solid #fff}.hy-rtop{height:46px;border-radius:3px 3px 0 0;box-shadow:inset 0 0 8px rgba(0,0,0,.5)}.hy-rack span{font-size:8px;color:var(--muted);display:block}'+
   '.hy-hint{font-size:11px;color:var(--muted);margin-top:10px}'+
   '</style>'+
-  '<div class="page-head"><h1>Hyperscale Datacenter</h1><span class="sub">· գերհզոր campus · drill-down · live</span></div>'+
+  '<div style="position:relative;border:1px solid #1e2a3c;border-radius:14px;padding:16px 18px;margin-bottom:14px;background:linear-gradient(120deg,#13233a,#0a0f18 60%);overflow:hidden">'+
+   '<div style="position:absolute;top:-30px;right:-10px;width:260px;height:160px;background:radial-gradient(circle,rgba(61,139,212,.22),transparent 65%);pointer-events:none"></div>'+
+   '<div style="font-size:22px;font-weight:800;letter-spacing:-.4px">⚡ Hyperscale Datacenter</div>'+
+   '<div style="font-size:12px;color:#8b97a9;margin-top:3px">Գերհզոր campus · multi-hall · drill-down ամեն ռաքի մինչև 3D · <span style="color:#49c08a">⬤ LIVE</span></div></div>'+
   '<div class="hy-cfg"><label>Hall-եր<input id="hyH" type="number" min="1" max="200" value="'+HY.halls+'"></label>'+
    '<label>Row/hall<input id="hyR" type="number" min="1" max="500" value="'+HY.rowsPerHall+'"></label>'+
    '<label>Rack/row<input id="hyK" type="number" min="1" max="200" value="'+HY.racksPerRow+'"></label>'+
