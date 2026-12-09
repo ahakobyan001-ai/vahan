@@ -1580,12 +1580,12 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config']];
  const GROUPS=[
   {name:'Նախագծում',ids:['ai','canvas','proto','hyperdc','blueprints','templates']},
   {name:'Սարքեր',ids:['real','catalog','rack']},
   {name:'Վիզ./Տopology',ids:['topology','archdiag','dc','twin','cabling']},
-  {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag','validate']},
+  {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag','validate','standards']},
   {name:'Արդյունք',ids:['bom','config']}
  ];
  function tabs(){var lbl={};TABS.forEach(function(t){lbl[t[0]]=t[1]});
@@ -1597,7 +1597,7 @@ function vNetDesign(){
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='hyperdc')b.innerHTML=rHyperDC();else if(tab==='validate')b.innerHTML=rValidate();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='hyperdc')b.innerHTML=rHyperDC();else if(tab==='validate')b.innerHTML=rValidate();else if(tab==='standards')b.innerHTML=rStandards();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();else if(tab==='archdiag')b.innerHTML=rArchDiag();
@@ -2934,6 +2934,35 @@ function vNetDesign(){
   var b3=g('hdd3d');if(b3)b3.onclick=function(){gen();building3D()};
   var ba=g('hddArch');if(ba)ba.onclick=function(){gen();tab='archdiag';render()};
   var be=g('hddExp');if(be)be.onclick=function(){gen();twinNav=['bldg'];twinRender='realistic';tab='twin';render()};
+ }
+
+ /* ===================== ACADEMIC STANDARDS ===================== */
+ function rStandards(){var r=vcheck(proj.items);var myTier=r.tier.replace('Tier ','');var acc=(r.inv.Access||0);
+  var tiers=[['I','N (չունի ռեզерv)','99.671%','28.8 ժ/տ','Single path · no redundancy'],['II','N+1 (մասнակի)','99.741%','22.0 ժ/տ','Redundant components, single path'],['III','N+1 (concurrent)','99.982%','1.6 ժ/տ','Dual path, concurrently maintainable'],['IV','2N / 2N+1','99.995%','0.4 ժ/տ','Fault-tolerant, fully redundant']];
+  var topo=[['3-tier (Core/Agg/Access)','Փոքր-միջին campus · հյուսիս-հարավ traffic','Access→Agg→Core · oversubscription 4:1–20:1','≤ ~10-12 access'],['Spine-Leaf (Clos)','Datacenter · արևելք-արևմուտք traffic · VM/microservices','Ամեն leaf↔ամen spine · non-blocking 1:1–3:1 · ECMP','Հարյուրավոր leaf, horizontal scale']];
+  var red=[['N','Ճիշտ այնքան, որքան պետք է · ռեզерv չկա','Lab / non-critical'],['N+1','+1 լրացուցիչ մոդուլ (UPS, core, cooling)','Tier III · enterprise'],['2N','Լրիվ կրկնակ անկախ ուղի (A/B)','Tier IV · mission-critical'],['2N+1','2N + 1 լրացुցիչ ամen ուղում','Hyperscale / finance']];
+  var ashrae=[['A1 (խիստ)','15–32°C','20–80% RH','Enterprise servers'],['Recommended','18–27°C','համ. dewpoint','ASHRAE optimal'],['A2','10–35°C','20–80%','Volume servers'],['A3/A4','5–40 / 45°C','8–85%','Edge / tolerant']];
+  var cab=[['Cat6A (պղ.)','10GBASE-T','100 m','Access/copper'],['OM4 (multimode)','10/40/100G','100–150 m','In-rack / row'],['OS2 (singlemode)','10/100/400G','10+ km','Core/campus/DCI'],['DAC/AOC','10/25/100G','1–7 / 30 m','ToR-to-server']];
+  var row=function(cells,hot){return '<tr'+(hot?' class="st-hot"':'')+'>'+cells.map(function(c,i){return '<td'+(i===0?' class="st-k"':'')+'>'+c+'</td>'}).join('')+'</tr>'};
+  return '<style>.st-hero{border:1px solid #1e2a3c;border-radius:14px;padding:14px 16px;margin-bottom:14px;background:linear-gradient(120deg,#13233a,#0a0f18 60%)}'+
+   '.st-sec{background:#0d1119;border:1px solid var(--line2);border-radius:11px;padding:14px;margin-bottom:12px}'+
+   '.st-h{font-weight:700;font-size:14px;margin-bottom:4px}.st-sub{font-size:11px;color:var(--muted);margin-bottom:10px}'+
+   '.st-tbl{width:100%;border-collapse:collapse;font-size:12px}.st-tbl th{text-align:left;color:#8b97a9;font-weight:600;padding:6px 8px;border-bottom:1px solid #1c2733;font-size:11px}.st-tbl td{padding:6px 8px;border-bottom:1px solid #141b26}.st-k{color:#f4a73b;font-weight:700}'+
+   '.st-hot{background:linear-gradient(90deg,#49c08a22,transparent)}.st-hot .st-k{color:#7dffb0}'+
+   '.st-badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;background:#49c08a22;color:#9fe8c0;border:1px solid #49c08a55;margin-left:6px}'+
+   '</style>'+
+   '<div class="st-hero"><div style="font-size:19px;font-weight:800">📐 Ակադեմիկ ստանդարտներ</div>'+
+    '<div style="font-size:12px;color:#8b97a9;margin-top:3px">TIA-942 · topology · redundancy · ASHRAE · cabling — քո նախագիծը գնահատված է ստանդարտներով <span class="st-badge">Քո դիզայն՝ '+esc(r.tier)+'</span></div></div>'+
+   '<div class="st-sec"><div class="st-h">🏛 TIA-942 Datacenter Tier-ներ</div><div class="st-sub">Հասանելիություն ու ռեզервավorում · ⬅ քո դիզայնն ընդգծված է</div>'+
+    '<table class="st-tbl"><tr><th>Tier</th><th>Ռեզерv</th><th>Uptime</th><th>Downtime</th><th>Նկարագիр</th></tr>'+tiers.map(function(t){return row([t[0],t[1],t[2],t[3],t[4]],t[0]===myTier)}).join('')+'</table></div>'+
+   '<div class="st-sec"><div class="st-h">🕸 Topology՝ 3-tier vs Spine-Leaf</div><div class="st-sub">Քո դիզայнում '+acc+' access switch · '+(acc>12?'խորհուրդ՝ <b style="color:#f4a73b">spine-leaf</b>':'<b style="color:#49c08a">3-tier</b> բավարар է')+'</div>'+
+    '<table class="st-tbl"><tr><th>Մոդել</th><th>Երբ</th><th>Կառուցվածք</th><th>Scale</th></tr>'+topo.map(function(t){return row(t,(acc>12&&t[0].indexOf('Spine')===0)||(acc<=12&&t[0].indexOf('3-tier')===0))}).join('')+'</table></div>'+
+   '<div class="st-sec"><div class="st-h">🔁 Ռեզervավorման մոդելներ</div>'+
+    '<table class="st-tbl"><tr><th>Մոդել</th><th>Նկարագիр</th><th>Կիրառում</th></tr>'+red.map(function(t){return row(t)}).join('')+'</table></div>'+
+   '<div class="st-sec"><div class="st-h">❄ ASHRAE ջերմային ուղենիշ</div><div class="st-sub">Datacenter-ի ներսի ջերմաստիճան/խonavություն</div>'+
+    '<table class="st-tbl"><tr><th>Class</th><th>Ջերմ.</th><th>Խonav.</th><th>Կիրառum</th></tr>'+ashrae.map(function(t){return row(t,t[0].indexOf('Recommended')===0)}).join('')+'</table></div>'+
+   '<div class="st-sec"><div class="st-h">🔌 Մալուխման ստանդարտ</div>'+
+    '<table class="st-tbl"><tr><th>Տեսակ</th><th>Արագություն</th><th>Հեռ.</th><th>Կիրառum</th></tr>'+cab.map(function(t){return row(t)}).join('')+'</table></div>';
  }
 
  function wire(){
