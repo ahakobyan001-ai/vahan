@@ -1574,14 +1574,14 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
    kpi('Սարքեր',t.dev,'#f4a73b','Ընդ. սարքերի քանակ նախագծում')+kpi('Rack U',t.u+'U','#78a2c8','Ընդ. գրավյալ rack unit-եր ('+racks+'×42U rack)')+kpi('Հզորություն',(t.w/1000).toFixed(1)+' kW','#ef4e58','Ընդ. էներգ. սպառում · '+(t.w*3.412).toFixed(0)+' BTU/ժ ջերմ.')+kpi('PoE budget',t.poe+' W','#49c08a','Ընդ. PoE հզորություն access-switch-երից')+kpi('Արժեք','$'+t.price.toLocaleString(),'#f2c14e','CAPEX գնահատական (ինդիկատիվ)')}
  function kpi(l,v,c,note){return '<div class="kpi" data-pop-title="'+l+'" data-pop="'+note+'"><div class="k-l">'+l+'</div><div class="k-v" style="color:'+c+'">'+v+'</div></div>'}
  function render(){tabs();kpis();asst();const b=document.getElementById('ndBody');
-  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
+  if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
   else if(tab==='topology')b.innerHTML=rTopo();
@@ -2525,6 +2525,66 @@ function vNetDesign(){
   v.onchange=function(){var val=v.value;document.querySelectorAll('.rl-catblock').forEach(function(bl){var cat=bl.getAttribute('data-cat');var cards=MODELS[cat].filter(function(x){return val==='(բոլորը)'||x.v===val});bl.querySelector('.rl-grid').innerHTML=cards.map(function(x){return realCard(cat,x)}).join('');bl.style.display=cards.length?'':'none'})};
  }
 
+ /* ===================== IP / SUBNET (VLSM) ===================== */
+ function ipToInt(ip){var p=ip.split('.').map(Number);if(p.length!==4||p.some(function(x){return isNaN(x)||x<0||x>255}))return null;return ((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3]}
+ function intToIp(n){n=n>>>0;return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
+ function prefixForHosts(h){var need=h+2;var bits=0;while((1<<bits)<need)bits++;return 32-bits}
+ function vlsm(base,basePrefix,reqs){
+  var baseInt=ipToInt(base);if(baseInt==null)return {err:'Սխալ base IP'};
+  baseInt=baseInt & (basePrefix===0?0:(0xFFFFFFFF<<(32-basePrefix))>>>0);
+  var poolEnd=baseInt + Math.pow(2,32-basePrefix);
+  var items=reqs.slice().map(function(r,i){return {name:r.name||('net'+(i+1)),hosts:r.hosts}}).filter(function(r){return r.hosts>0});
+  items.sort(function(a,b){return b.hosts-a.hosts});
+  var cur=baseInt,out=[];
+  for(var i=0;i<items.length;i++){var pfx=prefixForHosts(items[i].hosts);var size=Math.pow(2,32-pfx);
+    if(cur+size>poolEnd)return {err:'Չի տեղավորվում '+items[i].name+' ('+items[i].hosts+' host) base /'+basePrefix+'-ում',out:out};
+    out.push({name:items[i].name,net:intToIp(cur),prefix:pfx,mask:intToIp((0xFFFFFFFF<<(32-pfx))>>>0),first:intToIp(cur+1),last:intToIp(cur+size-2),bcast:intToIp(cur+size-1),usable:size-2,req:items[i].hosts});
+    cur+=size}
+  var used=cur-baseInt,total=poolEnd-baseInt;
+  return {out:out,used:used,total:total,pct:Math.round(used/total*100)}
+ }
+ function rIpPlan(){
+  return '<style>.ipp-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:12px;margin-bottom:12px}'+
+   '.ipp-form label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.ipp-form input{background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#eef1f6;padding:6px 8px;font-size:12px}'+
+   '.ipp-tbl{width:100%;border-collapse:collapse;font-size:12px;font-family:monospace}.ipp-tbl th,.ipp-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid #141b26}.ipp-tbl th{color:#8b97a9}'+
+   '.ipp-bar{height:10px;background:#11161f;border-radius:5px;overflow:hidden;margin:8px 0}.ipp-bar i{display:block;height:100%;background:linear-gradient(90deg,#49c08a,#f4a73b)}</style>'+
+   '<div class="ipp-form">'+
+    '<label>Base ցանց<input id="ippBase" value="10.0.0.0" style="width:120px"></label>'+
+    '<label>Prefix (/)<input id="ippPfx" type="number" value="16" min="1" max="30" style="width:70px"></label>'+
+    '<label>Subnet-ներ (name:hosts, ստորակետով)<input id="ippReqs" value="USERS:500, VOICE:200, GUEST:100, SERVERS:50, MGMT:20, DMZ:10" style="width:min(520px,70vw)"></label>'+
+    '<button class="btn primary" id="ippGo">Հաշվել VLSM</button>'+
+   '</div><div id="ippRes"></div>';
+ }
+ function ipPlanRender(base,pfx,reqsStr){
+  var reqs=reqsStr.split(',').map(function(s){var p=s.split(':');return {name:(p[0]||'').trim(),hosts:parseInt(p[1],10)||0}}).filter(function(r){return r.hosts>0});
+  var r=vlsm(base.trim(),parseInt(pfx,10)||24,reqs);
+  var h='';if(r.err)h+='<div style="color:#f0a0a8;margin-bottom:8px">⚠ '+esc(r.err)+'</div>';
+  if(r.out&&r.out.length){
+   h+='<div class="ipp-bar"><i style="width:'+(r.pct||0)+'%"></i></div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Օգտագործված '+ (r.pct||0)+'% ('+(r.used||0).toLocaleString()+' / '+(r.total||0).toLocaleString()+' հասցե)</div>';
+   h+='<table class="ipp-tbl"><tr><th>Subnet</th><th>Network</th><th>Mask</th><th>Range</th><th>Broadcast</th><th>Usable</th><th>Req</th></tr>'+
+    r.out.map(function(o){return '<tr><td style="color:#f4a73b">'+esc(o.name)+'</td><td>'+o.net+'/'+o.prefix+'</td><td>'+o.mask+'</td><td>'+o.first+' – '+o.last+'</td><td>'+o.bcast+'</td><td>'+o.usable.toLocaleString()+'</td><td style="color:#8b97a9">'+o.req+'</td></tr>'}).join('')+'</table>';
+  }
+  return h;
+ }
+ 
+ /* ===================== POWER / REDUNDANCY ===================== */
+ function powerCalc(items){var load=0,devs=0;for(var id in items){var d=BY[id];if(!d)continue;load+=(d.w||0)*items[id];devs+=items[id]}
+  var kw=load/1000;var kva=load/0.9/1000; // PF 0.9
+  var upsKva=Math.ceil(kva/5)*5*1.3; // headroom + round to 5
+  var runtimeMin=upsKva?Math.max(8,Math.round(upsKva*1000*0.9/load*30)):0;
+  var circuits=Math.ceil(load/(230*16*0.8)); // 16A @230V, 80% derate
+  var pdus=Math.ceil(devs/24)*2; // dual-feed
+  return {load:load,devs:devs,kw:kw,kva:kva,upsKva:upsKva,runtime:isFinite(runtimeMin)?runtimeMin:0,circuits:circuits,pdus:pdus,
+    n1:upsKva+Math.ceil(upsKva/ (upsKva||1)) , cool:Math.round(kw*3412)}
+ }
+ function rPower(){var p=powerCalc(proj.items);
+  var cards=[['Ընդ. բեռ',p.kw.toFixed(1)+' kW','#f4a73b'],['Ակ. հզ.',p.kva.toFixed(1)+' kVA','#78a2c8'],['UPS չափ',p.upsKva+' kVA','#49c08a'],['Runtime','~'+p.runtime+' ր','#a78bfa'],['Սնուցման գծեր',p.circuits+'×16A','#f06a94'],['PDU (dual)',p.pdus+' հատ','#f0743c'],['Ջերմ. բեռ',p.cool.toLocaleString()+' BTU/h','#78a2c8'],['Սարքեր',p.devs+' հատ','#c9d2de']];
+  return '<style>.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}.pw-c{background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:12px}.pw-c span{font-size:11px;color:var(--muted);display:block}.pw-c b{font-size:20px;font-family:monospace}'+
+   '.pw-note{font-size:12px;color:var(--muted);line-height:1.7;background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:12px}</style>'+
+   '<div class="pw-grid">'+cards.map(function(c){return '<div class="pw-c"><span>'+c[0]+'</span><b style="color:'+c[2]+'">'+c[1]+'</b></div>'}).join('')+'</div>'+
+   '<div class="pw-note"><b>Ռեզերվավորման առաջարկ.</b><br>• <b>N+1</b> UPS՝ '+Math.ceil(p.upsKva/ (p.upsKva||1)===0?1:1)+'× լրացուցիչ '+p.upsKva+' kVA մոդուլ<br>• <b>2N</b>՝ երկու անկախ '+p.upsKva+' kVA ուղի, A/B feed ամեն rack<br>• Dual-feed PDU՝ '+p.pdus+' հատ, A/B գծերից<br>• Գեներատոր՝ ≥ '+Math.ceil(p.kw*1.25)+' kW (25% պահուստ)<br>• Հովացում՝ ≥ '+Math.ceil(p.kw*1.1)+' kW CRAC/CRAH</div>';
+ }
+
  function wire(){
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
@@ -2549,6 +2609,7 @@ function vNetDesign(){
   if(tab==='canvas')wireCanvas();
   if(tab==='proto')wireProto();
   if(tab==='real')wireReal();
+  if(tab==='ipplan'){var ig=document.getElementById('ippGo');if(ig)ig.onclick=function(){document.getElementById('ippRes').innerHTML=ipPlanRender(document.getElementById('ippBase').value,document.getElementById('ippPfx').value,document.getElementById('ippReqs').value)};if(ig)ig.onclick()}
  }
  render();
 }
