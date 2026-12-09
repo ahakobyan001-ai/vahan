@@ -1574,7 +1574,7 @@ function vNetDesign(){
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['proto','🏗 Պատրաստի նախատիպեր'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['bom','💰 BoM'],['config','⚙ Config']];
  function tabs(){document.getElementById('ndTabs').innerHTML=TABS.map(t=>'<button class="nd-tab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');document.querySelectorAll('.nd-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
  function totals(){let u=0,w=0,price=0,poe=0,dev=0,ports=0;for(const id in proj.items){const d=BY[id],q=proj.items[id];if(!d)continue;u+=d.u*q;w+=d.w*q;price+=d.price*q;poe+=(d.poe||0)*q;dev+=q;ports+=d.ports*q}return{u,w,price,poe,dev,ports}}
  function kpis(){const t=totals();const racks=Math.max(1,Math.ceil(t.u/42));document.getElementById('ndKpis').innerHTML=
@@ -1584,7 +1584,7 @@ function vNetDesign(){
   if(tab==='ai')b.innerHTML=rAI();else if(tab==='canvas')b.innerHTML=rCanvas();else if(tab==='proto')b.innerHTML=rProto();else if(tab==='real')b.innerHTML=rReal();else if(tab==='ipplan')b.innerHTML=rIpPlan();else if(tab==='power')b.innerHTML=rPower();else if(tab==='blueprints')b.innerHTML=rBlueprints();else if(tab==='dc')b.innerHTML=rDC();else if(tab==='twin')b.innerHTML=rTwin();else if(tab==='cooling')b.innerHTML=rCooling();else if(tab==='diag')b.innerHTML=rDiag();else if(tab==='templates')b.innerHTML=rTemplates();
   else if(tab==='catalog')b.innerHTML=rCatalog();
   else if(tab==='rack')b.innerHTML=rRack();
-  else if(tab==='topology')b.innerHTML=rTopo();
+  else if(tab==='topology')b.innerHTML=rTopo();else if(tab==='archdiag')b.innerHTML=rArchDiag();
   else if(tab==='cabling')b.innerHTML=rCabling();
   else if(tab==='bom')b.innerHTML=rBom();
   else if(tab==='config')b.innerHTML=rConfig();
@@ -2720,6 +2720,55 @@ function vNetDesign(){
   var ov=document.createElement('div');ov.className='b3-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000');
   ov.innerHTML='<style>'+p.css+'</style>'+p.body;document.body.appendChild(ov);
   var sc=document.createElement('script');sc.textContent=p.scr;ov.appendChild(sc);
+ }
+
+ /* ===================== ARCH DIAGRAM ===================== */
+ var LINKC={'100G':'#ef5a6a','40G':'#a78bfa','25G':'#f4a73b','10G':'#3d8bd4','1G':'#49c08a'};
+ function aSwitch(x,y,w,label,sub,clr){var ports='';var np=Math.floor(w/9);for(var i=0;i<np;i++)ports+='<rect x="'+(x+6+i*9)+'" y="'+(y+14)+'" width="6" height="8" rx="1" fill="#0b0f16" stroke="#2b3545" stroke-width="0.5"/>';
+  return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="30" rx="4" fill="#1a2230" stroke="'+(clr||'#2b3545')+'" stroke-width="1.5"/><rect x="'+x+'" y="'+y+'" width="4" height="30" rx="2" fill="'+(clr||'#555')+'"/><text x="'+(x+w/2)+'" y="'+(y-5)+'" text-anchor="middle" fill="#cfd6e2" font-size="10" font-weight="700">'+esc(label)+'</text>'+ports+(sub?'<text x="'+(x+w/2)+'" y="'+(y+42)+'" text-anchor="middle" fill="#8b97a9" font-size="8">'+esc(sub)+'</text>':'')+'</g>'}
+ function aBox(x,y,w,h,ic,label,sub,clr){return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#121926" stroke="'+(clr||'#2b3545')+'" stroke-width="1.3"/><text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" text-anchor="middle" font-size="20">'+ic+'</text><text x="'+(x+w/2)+'" y="'+(y+h-8)+'" text-anchor="middle" fill="#cfd6e2" font-size="9" font-weight="700">'+esc(label)+'</text>'+(sub?'<text x="'+(x+w/2)+'" y="'+(y+h+11)+'" text-anchor="middle" fill="#8b97a9" font-size="8">'+esc(sub)+'</text>':'')+'</g>'}
+ function aLink(x1,y1,x2,y2,speed,label){var c=LINKC[speed]||'#5a6b7e';var mx=(x1+x2)/2,my=(y1+y2)/2;
+  return '<path d="M'+x1+' '+y1+' C '+x1+' '+((y1+y2)/2)+' '+x2+' '+((y1+y2)/2)+' '+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="2" opacity="0.85"/>'+(speed?'<rect x="'+(mx-13)+'" y="'+(my-7)+'" width="26" height="13" rx="3" fill="#0a0d14" stroke="'+c+'" stroke-width="0.7"/><text x="'+mx+'" y="'+(my+3)+'" text-anchor="middle" fill="'+c+'" font-size="8" font-weight="700">'+speed+'</text>':'')}
+ function archSvg(inv){var W=1240,H=900,cx=W/2;
+  var s='<svg id="archSvg" viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:radial-gradient(circle at 50% 0,#0e1420,#07090d);border-radius:12px;font-family:system-ui">';
+  var edges=Math.max(1,Math.min(2,inv.Router||1));
+  var fws=Math.max(1,Math.min(2,inv.Firewall||2));
+  var cores=Math.max(1,Math.min(2,inv.Core||2));
+  var aggN=Math.min(6,Math.max(2,Math.ceil((inv.Access||4)/3)));
+  var accN=Math.min(8,Math.max(2,inv.Access||4));
+  var accMore=(inv.Access||0)>8?((inv.Access-8)):0;
+  // y tiers
+  var yNet=40,yEdge=110,yFw=180,yCore=265,yAgg=365,yAcc=470,yRes=600;
+  // Internet
+  s+='<ellipse cx="'+cx+'" cy="'+yNet+'" rx="54" ry="24" fill="#10151f" stroke="#2b3545"/><text x="'+cx+'" y="'+(yNet+4)+'" text-anchor="middle" fill="#9fb0c6" font-size="12">☁ Internet</text>';
+  // Edge routers
+  var ex=cx-(edges-1)*70;var edgePos=[];for(var i=0;i<edges;i++){var x=ex+i*140-55;edgePos.push(x+55);s+=aBox(x,yEdge-18,110,34,'🌐','Edge Router '+(edges>1?String.fromCharCode(65+i):''),'BGP / WAN','#a78bfa');s+=aLink(cx,yNet+22,x+55,yEdge-18,'');}
+  // Firewalls HA
+  var fwPos=[];var fx=cx-(fws-1)*80;for(var i2=0;i2<fws;i2++){var x2=fx+i2*160-60;fwPos.push(x2+60);s+=aBox(x2,yFw-18,120,34,'🧱','Firewall '+(fws>1?String.fromCharCode(65+i2):''),fws>1?'HA pair':'NGFW','#ef5a6a');edgePos.forEach(function(epx){s+=aLink(epx,yEdge+16,x2+60,yFw-18,'')});}
+  if(fws>1)s+='<line x1="'+(fwPos[0])+'" y1="'+(yFw-1)+'" x2="'+(fwPos[1])+'" y2="'+(yFw-1)+'" stroke="#ef5a6a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+cx+'" y="'+(yFw-22)+'" text-anchor="middle" fill="#ef8089" font-size="8">HA sync</text>';
+  // Core A/B
+  var corePos=[];var ccx=cx-(cores-1)*130;for(var i3=0;i3<cores;i3++){var x3=ccx+i3*260-90;corePos.push(x3+90);s+=aSwitch(x3,yCore,180,'Core Switch '+String.fromCharCode(65+i3),'L3 · 100G spine','#f4a73b');fwPos.forEach(function(fpx){s+=aLink(fpx,yFw+16,x3+90,yCore,'')});}
+  if(cores>1)s+=aLink(corePos[0],yCore+15,corePos[1],yCore+15,'100G');
+  // Aggregation
+  var aggPos=[];var aw=130,gap=(W-200)/aggN;for(var i4=0;i4<aggN;i4++){var x4=100+gap*i4+gap/2-aw/2;aggPos.push(x4+aw/2);s+=aSwitch(x4,yAgg,aw,'Agg '+(i4+1),'40G/25G','#49c08a');corePos.forEach(function(cp){s+=aLink(cp,yCore+30,x4+aw/2,yAgg,i4===0?'40G':'')});}
+  // Access
+  var accPos=[];var acw=110,agap=(W-160)/accN;for(var i5=0;i5<accN;i5++){var x5=80+agap*i5+agap/2-acw/2;accPos.push(x5+acw/2);s+=aSwitch(x5,yAcc,acw,'ToR '+(i5+1),'10G access','#3d8bd4');var ap=aggPos[i5%aggPos.length];s+=aLink(ap,yAgg+30,x5+acw/2,yAcc,i5===0?'10G':'');}
+  if(accMore)s+='<text x="'+(W-70)+'" y="'+(yAcc+15)+'" fill="#8b97a9" font-size="10">+'+accMore+' ToR</text>';
+  // Resource groups (bottom)
+  var groups=[['🗄','Server Racks',(inv.Compute||0)+' srv','#c9d2de'],['💾','Storage SAN/NAS',(inv.Storage||0)+' arrays','#9fb3cc'],['📶','Wireless',(inv.Wireless||0)+' AP','#78a2c8'],['📹','CCTV / Biometric','secured','#f2c14e'],['📊','Net Monitoring','NMS','#49c08a'],['🖲','Mgmt / IPAM','OOB','#a78bfa'],['🔋','Power & UPS',(inv.Power||0)+' UPS','#f0743c']];
+  var gw=150,ggap=(W-120)/groups.length;for(var i6=0;i6<groups.length;i6++){var g=groups[i6];var x6=60+ggap*i6+ggap/2-gw/2;var gy=yRes;
+    s+=aBox(x6,gy,gw,70,g[0],g[1],g[2],g[3]);
+    var ap2=accPos[Math.min(i6,accPos.length-1)];s+=aLink(ap2,yAcc+30,x6+gw/2,gy,i6<2?'10G':'1G');}
+  // legend
+  s+='<g transform="translate(40,'+(H-40)+')">';var lx=0;['100G','40G','25G','10G','1G'].forEach(function(sp){s+='<line x1="'+lx+'" y1="0" x2="'+(lx+26)+'" y2="0" stroke="'+LINKC[sp]+'" stroke-width="3"/><text x="'+(lx+32)+'" y="4" fill="#8b97a9" font-size="10">'+sp+'</text>';lx+=90});s+='</g>';
+  // title block
+  s+='<text x="40" y="'+(H-70)+'" fill="#6e7a8c" font-size="10" font-family="monospace">ՎԱՀԱՆ · Architecture · '+inv.total+' devices · 3-tier spine/leaf · N+1</text>';
+  s+='</svg>';return s}
+ function rArchDiag(){var inv=invFromItems(proj.items);
+  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">'+
+   '<div style="font-weight:700">🗺 Ճարտարապետական դիագրամ <span style="color:var(--muted);font-weight:400;font-size:12px">· '+inv.total+' սարք · 3-tier · HA</span></div>'+
+   '<div style="font-size:11px;color:var(--muted)">Edge → Firewall(HA) → Core(100G) → Aggregation → Access/ToR(10G) → Resources</div></div>'+
+   '<div style="overflow:auto;border:1px solid var(--line2);border-radius:12px">'+archSvg(inv)+'</div>';
  }
 
  function wire(){
