@@ -826,6 +826,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-section">Վահանակ</div>
     <div class="nav-item" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="label">Գլխավոր</span></div>
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
+    <div class="nav-item" data-v="deck"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><path d="M7 12 L20 6 M7 12 L20 12 M7 12 L20 18"/></svg><span class="label">Վիզուալ կենտրոն</span><span class="badge p">live</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
     <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">2431</span></div>
@@ -2551,7 +2552,7 @@ function vNetDesign(){
  }
  render();
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -5108,6 +5109,109 @@ function vLiveGraph(){
 }
 
 /* ===================== ՀՐԱՄԱՆԱՏԱՐԱԿԱՆ ԿԵՆՏՐՈՆ (multi-panel) ===================== */
+/* ===================== OPERATIONS DECK ===================== */
+function dkRnd(a,b){return a+Math.random()*(b-a)}
+function dkArcCells(){ // curved matrix band on the right
+ var s='';var cx=720,cy=330; // focal-ish
+ for(var ring=0;ring<34;ring++){
+   var rad=150+ring*13;                   // radius of this column-arc
+   var cells=10+Math.floor(ring/3);
+   for(var i=0;i<cells;i++){
+     var ang=(-55+ i*(110/cells))*Math.PI/180; // span vertical arc
+     var x=cx+Math.cos(ang)*rad - 560;    // shift so arc sits center-right
+     var y=cy+Math.sin(ang)*rad;
+     if(x<470||x>1010||y<20||y>650)continue;
+     var lit=Math.random();
+     var col=lit>0.82?'#f06a94':lit>0.6?'#b64f74':lit>0.4?'#5a2f44':'#241824';
+     var w=dkRnd(5,10),h=dkRnd(4,7);
+     s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1" fill="'+col+'" opacity="'+(lit>0.4?0.95:0.5).toFixed(2)+'"/>';
+   }
+ }
+ return s}
+function dkBeams(){var s='';var fx=150,fy=330;
+ for(var i=0;i<9;i++){var ty=120+i*48+dkRnd(-14,14);var tx=560+dkRnd(0,70);
+   s+='<line x1="'+fx+'" y1="'+fy+'" x2="'+tx.toFixed(0)+'" y2="'+ty.toFixed(0)+'" stroke="url(#dkBeam)" stroke-width="'+dkRnd(0.8,2.4).toFixed(1)+'" opacity="'+dkRnd(0.25,0.8).toFixed(2)+'"/>';}
+ return s}
+function dkBg(){var s='';for(var i=0;i<46;i++){var x1=dkRnd(0,1020),y1=dkRnd(0,30),x2=dkRnd(0,1020),y2=dkRnd(640,670);s+='<line x1="'+x1.toFixed(0)+'" y1="'+y1.toFixed(0)+'" x2="'+x2.toFixed(0)+'" y2="'+y2.toFixed(0)+'" stroke="#141c28" stroke-width="0.6" opacity="0.5"/>';}
+ return s}
+function dkHero(){
+ return '<svg id="dkSvg" viewBox="0 0 1020 660" style="width:100%;height:auto;display:block;background:radial-gradient(circle at 20% 45%,#0e1420,#07090d 70%);border-radius:14px">'+
+  '<defs><linearGradient id="dkBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a3c" stop-opacity="0"/><stop offset="0.5" stop-color="#ff8a4c" stop-opacity="0.5"/><stop offset="1" stop-color="#ffb27a"/></linearGradient>'+
+  '<radialGradient id="dkGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a3c" stop-opacity="0.5"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient></defs>'+
+  '<g id="dkBg">'+dkBg()+'</g>'+
+  '<g id="dkBeams">'+dkBeams()+'</g>'+
+  '<circle cx="150" cy="330" r="60" fill="url(#dkGlow)"/><circle cx="150" cy="330" r="6" fill="#ffb27a"/>'+
+  '<g id="dkArc">'+dkArcCells()+'</g>'+
+  // floating code labels
+  '<g font-family="monospace" font-size="8" fill="#6b5560">'+
+   '<text x="486" y="250">seed = 7</text><text x="486" y="262">inputs.json</text><text x="486" y="274">eqs.txt</text>'+
+   '<text x="486" y="430">dt = 0.01</text><text x="486" y="442">grid = 128 x 128</text><text x="486" y="454">repo: fluid-sim</text>'+
+  '</g></svg>';
+}
+function dkStat(l,v){return '<div class="dk-st"><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
+function dkFeedLine(){var acts=['read repo','extract eqs','attach refs','inspect diff','build scene','review output','resolve delta','dispatch agent','validate sample','index method'];
+ var tags=['readme','solver.py','test_mass.py','scene.json','issue #42','ref_scene','inputs.json','diff.png'];
+ var st=Math.random()>0.2?'ok':'…';
+ return '<div class="dk-fl"><span class="dk-fi '+(st==='ok'?'ok':'')+'">'+(st==='ok'?'✓':'·')+'</span><span class="dk-fa">'+acts[Math.floor(Math.random()*acts.length)]+'</span><span class="dk-ft">'+tags[Math.floor(Math.random()*tags.length)]+'</span></div>'}
+function dkAgents(){var s='';for(var i=1;i<=12;i++){var r=Math.random();var st=r>0.66?['read','#49c08a']:r>0.33?['build','#f4a73b']:['review','#78a2c8'];
+  s+='<div class="dk-ag"><span class="dk-an">A'+(i<10?'0':'')+i+'</span><span class="dk-as" style="color:'+st[1]+'">'+st[0]+'</span><div class="dk-ab"><i style="width:'+(20+Math.random()*78).toFixed(0)+'%;background:'+st[1]+'"></i></div></div>';}
+ return s}
+function dkHeat(n){var s='';for(var i=0;i<n;i++){var v=Math.random();var c=v>0.8?'#f06a94':v>0.6?'#f4a73b':v>0.4?'#b64f74':v>0.2?'#3a2838':'#1a2130';s+='<i style="background:'+c+'"></i>';}return s}
+function dkWave(id){var pts='';for(var i=0;i<=40;i++){var y=18+Math.sin(i*0.6+Math.random()*0.6)*dkRnd(3,11);pts+=(i*4)+','+y.toFixed(1)+' ';}
+ return '<svg viewBox="0 0 160 36" class="dk-wv" data-w="'+id+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#78a2c8" stroke-width="1.3"/></svg>'}
+function dkParticles(){var s='';for(var i=0;i<90;i++){s+='<circle cx="'+dkRnd(4,236).toFixed(0)+'" cy="'+dkRnd(4,86).toFixed(0)+'" r="'+dkRnd(0.6,1.8).toFixed(1)+'" fill="#9fb0c6" opacity="'+dkRnd(0.2,0.9).toFixed(2)+'"/>';}return s}
+
+function dkPanels(){
+ return '<div class="dk-grid">'+
+  '<div class="dk-p"><div class="dk-ph">INVESTIGATION FEED</div><div class="dk-pb" id="dkFeed"></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">ADVECTION / PARTICLE SOLVER</div><div class="dk-pb"><svg viewBox="0 0 240 90" id="dkPart" style="width:100%;height:90px">'+dkParticles()+'</svg><div class="dk-chips"><span class="dk-chip on">ADVECT</span><span class="dk-chip">PROJECT</span><span class="dk-chip">RERUN</span></div></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">METHOD WORKSPACE</div><div class="dk-pb dk-code" id="dkCode"><div>stats = method.step(inputs)</div><div class="hl">solver.solve()</div><div>err.root &larr; chain.1.$REPO</div><div># diff &lt; 1e-6</div><div>recon = shared_scene()</div><div>doc = extract_equations(repo)</div><div>index += j.collection()</div></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">SHARED SCENE / DIFFERENCE FIELD</div><div class="dk-pb"><div class="dk-heat h16" id="dkDiff">'+dkHeat(64)+'</div><div class="dk-lbl">SAME INPUT / LOCAL DIFFERENCE · diff 0.00061</div></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">SOURCE / EXTRACTION ROUTES</div><div class="dk-pb"><table class="dk-tbl" id="dkRoutes"><tr><th>REPO</th><th>EXTRACT</th><th>CODE</th><th>CHECK</th></tr>'+
+    ['readme','settings','inputs','assumpt.','issue refs','missing'].map(function(r){return '<tr><td>'+r+'</td><td>extract</td><td>attach</td><td class="ins">inspect</td></tr>'}).join('')+'</table></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">VALIDATION / SAMPLE BUFFER</div><div class="dk-pb"><div class="dk-wrow"><span>MASS</span>'+dkWave('mass')+'</div><div class="dk-wrow"><span>STABILITY</span>'+dkWave('stab')+'</div><div class="dk-wrow"><span>RESIDUAL</span>'+dkWave('res')+'</div></div></div>'+
+  '<div class="dk-p"><div class="dk-ph">12 AGENTS / DISPATCH</div><div class="dk-pb dk-agents" id="dkAgents">'+dkAgents()+'</div></div>'+
+  '<div class="dk-p"><div class="dk-ph">METHOD / REFERENCE INDEX</div><div class="dk-pb"><div class="dk-heat h12" id="dkIndex">'+dkHeat(96)+'</div></div></div>'+
+ '</div>';
+}
+
+function dkStyle(){return '<style>'+
+ '.dk-top{display:flex;gap:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:12px;background:#0a0d14}'+
+ '.dk-st{flex:1;padding:10px 14px;border-right:1px solid var(--line2)}.dk-st:last-child{border-right:0}.dk-st b{display:block;font-size:20px;color:#f06a94;font-family:monospace}.dk-st span{font-size:10px;color:#6e7a8c;text-transform:uppercase;letter-spacing:.6px}'+
+ '.dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}@media(max-width:900px){.dk-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.dk-grid{grid-template-columns:1fr}}'+
+ '.dk-p{background:#0a0d14;border:1px solid var(--line2);border-radius:10px;overflow:hidden}'+
+ '.dk-ph{font-family:monospace;font-size:9.5px;letter-spacing:.8px;color:#8b97a9;padding:7px 10px;border-bottom:1px solid var(--line2);background:#0d1119}'+
+ '.dk-pb{padding:9px;height:150px;overflow:hidden;font-size:11px}'+
+ '.dk-fl{display:flex;gap:6px;align-items:center;font-family:monospace;font-size:10px;padding:2px 0;color:#9aa6b6;animation:dkIn .3s}'+
+ '.dk-fi{width:12px;color:#5f6b7e}.dk-fi.ok{color:#49c08a}.dk-fa{flex:1;color:#c9d2de}.dk-ft{color:#f06a94}@keyframes dkIn{from{opacity:0;transform:translateX(-6px)}}'+
+ '.dk-chips{display:flex;gap:5px;margin-top:6px}.dk-chip{font-size:9px;font-family:monospace;padding:2px 7px;border-radius:20px;border:1px solid var(--line2);color:#6e7a8c}.dk-chip.on{background:#f06a9422;border-color:#f06a9455;color:#f49}'+
+ '.dk-code{font-family:monospace;font-size:10px;color:#6b7686;line-height:1.7}.dk-code .hl{color:#f4a73b}'+
+ '.dk-heat{display:grid;gap:2px}.dk-heat.h16{grid-template-columns:repeat(16,1fr)}.dk-heat.h12{grid-template-columns:repeat(12,1fr)}.dk-heat i{aspect-ratio:1;border-radius:1px;transition:background .5s}'+
+ '.dk-lbl{font-size:9px;color:#6e7a8c;margin-top:6px;font-family:monospace}'+
+ '.dk-tbl{width:100%;border-collapse:collapse;font-family:monospace;font-size:9.5px}.dk-tbl th{text-align:left;color:#5f6b7e;padding:3px 4px;font-weight:400}.dk-tbl td{padding:2px 4px;color:#9aa6b6;border-top:1px solid #121a26}.dk-tbl td.ins{color:#f06a94}.dk-tbl td.ins.act{background:#f06a9422;color:#f49}'+
+ '.dk-wrow{display:flex;align-items:center;gap:8px;margin-bottom:7px}.dk-wrow span{font-family:monospace;font-size:9px;color:#6e7a8c;width:54px}.dk-wv{flex:1;height:30px}'+
+ '.dk-agents{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.dk-ag{display:flex;align-items:center;gap:5px;font-family:monospace;font-size:9px}.dk-an{color:#6e7a8c;width:22px}.dk-as{width:32px}.dk-ab{flex:1;height:5px;background:#11161f;border-radius:3px;overflow:hidden}.dk-ab i{display:block;height:100%;transition:width .5s}'+
+ '</style>'}
+
+function vDeck(){var el=(typeof document!=='undefined')?document.getElementById('view'):null;if(!el)return dkStyle()+dkHero()+dkPanels();
+ el.innerHTML=dkStyle()+
+  '<div class="page-head"><h1>Վիզուալ կենտրոն</h1><span class="sub">· կենդանի օպերացիոն վահանակ · multi-agent lab</span><span class="live"><span class="dot"></span>LIVE</span></div>'+
+  '<div class="dk-top">'+dkStat('SOURCES','57')+dkStat('AGENTS','12')+dkStat('METHODS','25')+dkStat('SCENES','3')+dkStat('REVIEW','OK')+'</div>'+
+  dkHero()+dkPanels();
+ // animations
+ var feed=document.getElementById('dkFeed');
+ function pushFeed(){if(!feed)return;feed.insertAdjacentHTML('afterbegin',dkFeedLine());while(feed.children.length>11)feed.removeChild(feed.lastChild)}
+ for(var i=0;i<9;i++)pushFeed();
+ viewTimers.push(setInterval(pushFeed,900));
+ viewTimers.push(setInterval(function(){var a=document.getElementById('dkArc');if(a)a.innerHTML=dkArcCells()},1200));
+ viewTimers.push(setInterval(function(){var b=document.getElementById('dkBeams');if(b)b.innerHTML=dkBeams()},1600));
+ viewTimers.push(setInterval(function(){var p=document.getElementById('dkPart');if(p)p.innerHTML=dkParticles()},700));
+ viewTimers.push(setInterval(function(){var d=document.getElementById('dkDiff');if(d)d.innerHTML=dkHeat(64);var x=document.getElementById('dkIndex');if(x)x.innerHTML=dkHeat(96)},1000));
+ viewTimers.push(setInterval(function(){var ag=document.getElementById('dkAgents');if(ag)ag.innerHTML=dkAgents()},1400));
+ viewTimers.push(setInterval(function(){document.querySelectorAll('#dkSvg #dkArc rect').length;var ws=document.querySelectorAll('.dk-wv');ws.forEach(function(sv){var id=sv.getAttribute('data-w');sv.outerHTML=dkWave(id)})},1100));
+ viewTimers.push(setInterval(function(){var rows=document.querySelectorAll('#dkRoutes td.ins');if(!rows.length)return;rows.forEach(function(r){r.classList.remove('act')});var pick=rows[Math.floor(Math.random()*rows.length)];if(pick)pick.classList.add('act')},800));
+}
+
 function vCommand(){
  const el=document.getElementById('view');
  el.innerHTML=`<div class="page-head"><h1>Հրամանատարական կենտրոն</h1><span class="sub">· բազմաշերտ հետախուզական վահանակ · իրական online գործիքներ</span><span class="live"><span class="dot"></span>REAL-TIME</span></div>
