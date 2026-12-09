@@ -832,6 +832,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="label">Գլխավոր</span></div>
     <div class="nav-item" data-v="command"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg><span class="label">Հրամ. կենտրոն</span><span class="badge p">grid</span></div>
     <div class="nav-item" data-v="deck"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><path d="M7 12 L20 6 M7 12 L20 12 M7 12 L20 18"/></svg><span class="label">Վիզուալ կենտրոն</span><span class="badge p">live</span></div>
+    <div class="nav-item" data-v="hyper"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="16"/><rect x="17" y="4" width="4" height="16"/></svg><span class="label">Hyperscale DC</span><span class="badge p">100k</span></div>
     <div class="nav-item" data-v="socmap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M10.2 10.2 6.2 6.2M13.8 11l4-3.8M13.8 13.6l3 3.2M10.2 13.8l-3 3"/></svg><span class="label">SOC քարտեզ</span><span class="badge p">7</span></div>
     <div class="nav-item" data-v="livegraph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="12" cy="12" r="2.3"/><path d="M7 7l3 4M7 17l3-4M17 9l-3 2M17 16l-3-2"/></svg><span class="label">Live-գրաֆ</span><span class="badge p">neural</span></div>
     <div class="nav-item" data-v="arsenal"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span class="label">Զինանոց</span><span class="badge p">2431</span></div>
@@ -2856,9 +2857,11 @@ function vNetDesign(){
   if(tab==='real')wireReal();
   if(tab==='ipplan'){var ig=document.getElementById('ippGo');if(ig)ig.onclick=function(){document.getElementById('ippRes').innerHTML=ipPlanRender(document.getElementById('ippBase').value,document.getElementById('ippPfx').value,document.getElementById('ippReqs').value)};if(ig)ig.onclick()}
  }
+ try{window.vahanOpen3D=function(){building3D()}}catch(e){}
  render();
+ try{if(localStorage.getItem('vahan_open3d')==='1'){localStorage.removeItem('vahan_open3d');setTimeout(function(){building3D()},250)}}catch(e){}
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -5517,6 +5520,100 @@ function vDeck(){var el=(typeof document!=='undefined')?document.getElementById(
  viewTimers.push(setInterval(function(){document.querySelectorAll('#dkSvg #dkArc rect').length;var ws=document.querySelectorAll('.dk-wv');ws.forEach(function(sv){var id=sv.getAttribute('data-w');sv.outerHTML=dkWave(id)})},1100));
  viewTimers.push(setInterval(function(){var rows=document.querySelectorAll('#dkRoutes td.ins');if(!rows.length)return;rows.forEach(function(r){r.classList.remove('act')});var pick=rows[Math.floor(Math.random()*rows.length)];if(pick)pick.classList.add('act')},800));
 }
+
+/* ===================== HYPERSCALE DC ===================== */
+var HY={halls:20,rowsPerHall:100,racksPerRow:50,nav:['campus']};
+function hyLoad(){try{var o=JSON.parse(localStorage.getItem('vahan_hyper'));if(o&&o.halls){HY.halls=o.halls;HY.rowsPerHall=o.rowsPerHall;HY.racksPerRow=o.racksPerRow}}catch(e){}}
+function hySave(){try{localStorage.setItem('vahan_hyper',JSON.stringify({halls:HY.halls,rowsPerHall:HY.rowsPerHall,racksPerRow:HY.racksPerRow}))}catch(e){}}
+function hyTotals(){var racks=HY.halls*HY.rowsPerHall*HY.racksPerRow;
+ var srvPerRack=40,coresPerSrv=64;
+ var servers=racks*srvPerRack;var cores=servers*coresPerSrv;
+ var kwPerRack=12;var powerMW=racks*kwPerRack/1000;var coolingMW=powerMW*1.08;
+ var netPorts=servers*2+racks*48;var fiberKm=Math.round(racks*0.42);
+ var storagePB=Math.round(servers*0.03/1000*10)/10; // ~30TB/srv avg
+ var gpu=Math.round(servers*0.12);
+ var costB=Math.round(racks*0.32/1000*10)/10; // ~$320k/rack all-in
+ var pue=1.12;var ups=Math.ceil(powerMW/2.5);var crac=Math.ceil(coolingMW/0.35);
+ return {racks:racks,servers:servers,cores:cores,powerMW:powerMW,coolingMW:coolingMW,netPorts:netPorts,fiberKm:fiberKm,storagePB:storagePB,gpu:gpu,costB:costB,pue:pue,ups:ups,crac:crac};
+}
+function hyFmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(2)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return ''+Math.round(n)}
+function hyHeat(v){return v>0.85?'#ef5a6a':v>0.7?'#f4a73b':v>0.5?'#49c08a':'#3d8bd4'}
+function hyRand(seed){var x=Math.sin(seed*999.13)*43758.5453;return x-Math.floor(x)}
+
+function hyStatStrip(){var t=hyTotals();
+ var cards=[['Ռաքեր',t.racks.toLocaleString(),'#f4a73b'],['Սերվերներ',hyFmt(t.servers),'#c9d2de'],['CPU cores',hyFmt(t.cores),'#78a2c8'],['GPU',hyFmt(t.gpu),'#a78bfa'],['Հզորություն',t.powerMW.toFixed(0)+' MW','#ef5a6a'],['Հովացում',t.coolingMW.toFixed(0)+' MW','#49c08a'],['Ցանց պорт',hyFmt(t.netPorts),'#3d8bd4'],['Fiber',t.fiberKm.toLocaleString()+' km','#f0743c'],['Storage',t.storagePB+' PB','#9fb3cc'],['PUE',t.pue.toFixed(2),'#f2c14e'],['UPS',t.ups+' MW','#f0743c'],['Արժեք','$'+t.costB+'B','#49c08a']];
+ return '<div class="hy-stats">'+cards.map(function(c){return '<div class="hy-st"><span>'+c[0]+'</span><b style="color:'+c[2]+'">'+esc(c[1])+'</b></div>'}).join('')+'</div>';
+}
+function hyBread(){var b=['<a data-nav="campus">Campus</a>'];
+ if(HY.nav[0]==='hall')b.push('<span>Hall '+(HY.nav[1]+1)+'</span>');
+ if(HY.nav[0]==='row'){b.push('<a data-nav="hall:'+HY.nav[1]+'">Hall '+(HY.nav[1]+1)+'</a>');b.push('<span>Row '+(HY.nav[2]+1)+'</span>')}
+ return '<div class="hy-bread">'+b.join(' <i>›</i> ')+'</div>';
+}
+function hyCampus(){var n=HY.halls;var show=Math.min(n,28);var html='';
+ for(var i=0;i<show;i++){var util=0.45+hyRand(i+1)*0.5;var rk=HY.rowsPerHall*HY.racksPerRow;
+   html+='<div class="hy-hall" data-hall="'+i+'"><div class="hy-hh">🏭 Hall '+(i+1)+'</div><div class="hy-hrows">';
+   for(var r=0;r<Math.min(HY.rowsPerHall,36);r++){html+='<i style="background:'+hyHeat(0.3+hyRand(i*40+r)*0.65)+'"></i>'}
+   html+='</div><div class="hy-hmeta">'+rk.toLocaleString()+' rack · '+Math.round(util*100)+'% load</div><div class="hy-hbar"><b style="width:'+Math.round(util*100)+'%;background:'+hyHeat(util)+'"></b></div></div>';
+ }
+ if(n>show)html+='<div class="hy-hall hy-more">+'+(n-show)+' hall</div>';
+ return '<div class="hy-grid">'+html+'</div>';
+}
+function hyHall(h){var n=HY.rowsPerHall;var show=Math.min(n,120);var html='';
+ for(var i=0;i<show;i++){var util=0.3+hyRand(h*77+i)*0.68;
+   html+='<div class="hy-row" data-row="'+i+'"><span class="hy-rn">Row '+(i+1)+'</span><div class="hy-rbar"><b style="width:'+Math.round(util*100)+'%;background:'+hyHeat(util)+'"></b></div><span class="hy-rk">'+HY.racksPerRow+' rack</span></div>';
+ }
+ if(n>show)html+='<div class="hy-row hy-more">+'+(n-show)+' row ևս</div>';
+ return '<div class="hy-rows-wrap">'+html+'</div>';
+}
+function hyRow(h,rw){var n=HY.racksPerRow;var show=Math.min(n,80);var html='';
+ for(var i=0;i<show;i++){var util=0.3+hyRand(h*999+rw*50+i)*0.68;var hot=util>0.85;
+   html+='<div class="hy-rack" data-rack="'+i+'" title="Rack '+(i+1)+'"><div class="hy-rtop" style="background:'+hyHeat(util)+'"></div><span>R'+(i+1)+'</span></div>';
+ }
+ if(n>show)html+='<div class="hy-rack hy-more2">+'+(n-show)+'</div>';
+ return '<div class="hy-rackrow">'+html+'</div><div class="hy-hint">🖱 Սեղմիր ռաքի վրա՝ 3D-ով ներսը տեսնելու</div>';
+}
+function rHyper(){hyLoad();
+ var body;if(HY.nav[0]==='campus')body=hyCampus();else if(HY.nav[0]==='hall')body=hyHall(HY.nav[1]);else body=hyRow(HY.nav[1],HY.nav[2]);
+ return '<style>'+
+  '.hy-cfg{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:12px}'+
+  '.hy-cfg label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.hy-cfg input{width:90px;background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#eef1f6;padding:6px 8px;font-size:12px}'+
+  '.hy-tot{font-size:13px;font-weight:700;color:var(--acc)}'+
+  '.hy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}'+
+  '.hy-st{background:#0d1119;border:1px solid var(--line2);border-radius:9px;padding:8px}.hy-st span{font-size:9.5px;color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.4px}.hy-st b{font-size:16px;font-family:monospace}'+
+  '.hy-bread{font-size:12px;margin-bottom:10px;color:var(--muted)}.hy-bread a{color:var(--acc);cursor:pointer}.hy-bread i{color:#5f6b7e;font-style:normal;margin:0 2px}'+
+  '.hy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}'+
+  '.hy-hall{background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:10px;cursor:pointer;transition:border-color .15s,transform .15s}.hy-hall:hover{border-color:var(--acc);transform:translateY(-2px)}'+
+  '.hy-hh{font-weight:700;font-size:13px;margin-bottom:6px}.hy-hrows{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:6px}.hy-hrows i{height:8px;border-radius:1px}'+
+  '.hy-hmeta{font-size:10px;color:var(--muted)}.hy-hbar{height:6px;background:#11161f;border-radius:3px;overflow:hidden;margin-top:5px}.hy-hbar b{display:block;height:100%}'+
+  '.hy-more,.hy-more2{display:grid;place-items:center;color:var(--muted);font-weight:700;cursor:default}'+
+  '.hy-rows-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}'+
+  '.hy-row{display:flex;align-items:center;gap:8px;background:#0d1119;border:1px solid var(--line2);border-radius:7px;padding:6px 9px;cursor:pointer}.hy-row:hover{border-color:var(--acc)}'+
+  '.hy-rn{font-size:11px;color:#cfd6e2;min-width:52px}.hy-rbar{flex:1;height:7px;background:#11161f;border-radius:4px;overflow:hidden}.hy-rbar b{display:block;height:100%}.hy-rk{font-size:10px;color:var(--muted)}'+
+  '.hy-rackrow{display:flex;flex-wrap:wrap;gap:5px}'+
+  '.hy-rack{width:40px;cursor:pointer;text-align:center}.hy-rack:hover .hy-rtop{outline:2px solid #fff}.hy-rtop{height:46px;border-radius:3px 3px 0 0;box-shadow:inset 0 0 8px rgba(0,0,0,.5)}.hy-rack span{font-size:8px;color:var(--muted);display:block}'+
+  '.hy-hint{font-size:11px;color:var(--muted);margin-top:10px}'+
+  '</style>'+
+  '<div class="page-head"><h1>Hyperscale Datacenter</h1><span class="sub">· գերհզոր campus · drill-down · live</span></div>'+
+  '<div class="hy-cfg"><label>Hall-եր<input id="hyH" type="number" min="1" max="200" value="'+HY.halls+'"></label>'+
+   '<label>Row/hall<input id="hyR" type="number" min="1" max="500" value="'+HY.rowsPerHall+'"></label>'+
+   '<label>Rack/row<input id="hyK" type="number" min="1" max="200" value="'+HY.racksPerRow+'"></label>'+
+   '<button class="btn primary" id="hyApply">Կիրառել</button>'+
+   '<button class="btn" id="hy100k">⚡ 100,000 rack preset</button>'+
+   '<span class="hy-tot" id="hyTot">= '+(HY.halls*HY.rowsPerHall*HY.racksPerRow).toLocaleString()+' rack</span></div>'+
+  hyStatStrip()+hyBread()+'<div id="hyBody">'+body+'</div>';
+}
+function wireHyper(){
+ var g=function(id){return document.getElementById(id)};
+ function reTot(){var t=(+g('hyH').value||1)*(+g('hyR').value||1)*(+g('hyK').value||1);g('hyTot').textContent='= '+t.toLocaleString()+' rack'}
+ ['hyH','hyR','hyK'].forEach(function(id){var e=g(id);if(e)e.oninput=reTot});
+ var ap=g('hyApply');if(ap)ap.onclick=function(){HY.halls=Math.max(1,+g('hyH').value||1);HY.rowsPerHall=Math.max(1,+g('hyR').value||1);HY.racksPerRow=Math.max(1,+g('hyK').value||1);HY.nav=['campus'];hySave();vHyper()};
+ var p=g('hy100k');if(p)p.onclick=function(){HY.halls=20;HY.rowsPerHall=100;HY.racksPerRow=50;HY.nav=['campus'];hySave();vHyper()};
+ document.querySelectorAll('.hy-hall[data-hall]').forEach(function(el){el.onclick=function(){HY.nav=['hall',+el.getAttribute('data-hall')];vHyper()}});
+ document.querySelectorAll('.hy-row[data-row]').forEach(function(el){el.onclick=function(){HY.nav=['row',HY.nav[1],+el.getAttribute('data-row')];vHyper()}});
+ document.querySelectorAll('.hy-rack[data-rack]').forEach(function(el){el.onclick=function(){if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(e){};location.hash='netdesign'}}});
+ document.querySelectorAll('.hy-bread [data-nav]').forEach(function(el){el.onclick=function(){var v=el.getAttribute('data-nav');if(v==='campus')HY.nav=['campus'];else if(v.indexOf('hall:')===0)HY.nav=['hall',+v.split(':')[1]];vHyper()}});
+}
+function vHyper(){var el=(typeof document!=='undefined')?document.getElementById('view'):null;if(!el)return rHyper();el.innerHTML=rHyper();wireHyper();}
 
 function vCommand(){
  const el=document.getElementById('view');
