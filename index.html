@@ -2591,7 +2591,7 @@ function vNetDesign(){
    '<div class="pw-note"><b>Ռեզերվավորման առաջարկ.</b><br>• <b>N+1</b> UPS՝ '+Math.ceil(p.upsKva/ (p.upsKva||1)===0?1:1)+'× լրացուցիչ '+p.upsKva+' kVA մոդուլ<br>• <b>2N</b>՝ երկու անկախ '+p.upsKva+' kVA ուղի, A/B feed ամեն rack<br>• Dual-feed PDU՝ '+p.pdus+' հատ, A/B գծերից<br>• Գեներատոր՝ ≥ '+Math.ceil(p.kw*1.25)+' kW (25% պահուստ)<br>• Հովացում՝ ≥ '+Math.ceil(p.kw*1.1)+' kW CRAC/CRAH</div>';
  }
 
-  /* ===================== BUILD SCENE ===================== */
+   /* ===================== BUILD SCENE ===================== */
  function build3DScene(){
   var devs={},uid=0,order=['Firewall','Core','Router','LB','Access','Compute','Storage','Power'];
   var inv=[];for(var id in proj.items){var d=BY[id];if(!d)continue;for(var i=0;i<proj.items[id];i++)inv.push(d)}
@@ -2719,6 +2719,7 @@ function vNetDesign(){
    +'document.getElementById("b3Reset").onclick=function(){rx=7;ry=-26;zoom=-40;ty=70;apply();drawCables()};'
    +'var cb=document.getElementById("b3Cab");cb.onclick=function(){showCables=!showCables;cb.classList.toggle("on",showCables);drawCables()};cb.classList.toggle("on",showCables);'
    +'function flowT(id,key){var b=document.getElementById(id);b.onclick=function(){flows[key]=!flows[key];b.classList.toggle("on",flows[key]);drawCables()}}flowT("b3Data","data");flowT("b3Pow","power");flowT("b3Cool","cooling");'
+   +'var sv=document.getElementById("b3Save");if(sv)sv.onclick=function(){if(window.__vahan3DSave){window.__vahan3DSave(S);var o=sv.textContent;sv.textContent="✓ Պահված նախագծին";setTimeout(function(){sv.textContent=o},1700)}else{sv.textContent="(միայն հավելվածում)";setTimeout(function(){sv.textContent="💾 Պահել նախագծին"},1700)}};'
    +'document.getElementById("b3Close").onclick=function(){var o=document.querySelector(".b3-overlay");if(o)o.remove();else try{window.close()}catch(e){}};'
    +'document.getElementById("b3Enter").onclick=function(){document.getElementById("b3EnterScr").style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)};'
    +'apply();layout();setTimeout(drawCables,120);window.addEventListener("resize",drawCables);'
@@ -2728,6 +2729,7 @@ function vNetDesign(){
   var bld='';for(var f=0;f<nFloors;f++){var dc=f===0;var win='';for(var w=0;w<8;w++)win+='<span class="b3-bwin'+(dc?' dc':'')+'" style="opacity:'+(Math.random()>0.3?1:0.25)+'"></span>';bld+='<div class="b3-bfloor">'+win+'</div>'}
   var body='<div class="b3-root"><div class="b3-head">'
    +'<div class="b3-h1">🧊 '+esc(scene.title)+'</div>'
+   +'<button class="b3-btn" id="b3Save" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել նախագծին</button>'
    +'<button class="b3-btn" id="b3Data">🔵 Data</button><button class="b3-btn" id="b3Pow">🔴 Power</button><button class="b3-btn" id="b3Cool">🟢 Cooling</button>'
    +'<button class="b3-btn" id="b3Cab">🔌 Կաբելներ</button><button class="b3-btn" id="b3In">＋</button><button class="b3-btn" id="b3Out">－</button><button class="b3-btn" id="b3Reset">↺</button><button class="b3-btn" id="b3Close">✕</button>'
    +'</div><div class="b3-suite"><span class="lbl">SOFTWARE SUITE</span><span class="b3-mod">📊 Monitoring</span><span class="b3-mod">⚙ Orchestration</span><span class="b3-mod">🤖 Automation</span><span class="b3-mod">🛡 Security</span><span class="b3-mod">☁ Cloud</span></div>'
@@ -2738,7 +2740,15 @@ function vNetDesign(){
   return {css:css,body:body,scr:SCR};
  }
  function building3DDoc(scene){var p=b3Parts(scene);return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D շենք · ՎԱՀԱՆ</title><style>'+p.css+'</style></head><body>'+p.body+'<script>'+p.scr+'<\/script></body></html>'}
- function building3D(scene){scene=scene||build3DScene();var doc=building3DDoc(scene);var w=null;try{w=window.open('','_blank','width=1280,height=880')}catch(e){}
+ function sceneSig(items){var k=Object.keys(items||{}).sort();return k.map(function(x){return x+':'+items[x]}).join(',')}
+ function building3D(scene){
+  if(!scene){scene=build3DScene();
+    try{var saved=JSON.parse(localStorage.getItem('vahan_scene3d'));if(saved&&saved.sig===sceneSig(proj.items)&&saved.scene&&saved.scene.devs)scene=saved.scene}catch(e){}}
+  // round-trip hook: write the edited 3D scene back to the project
+  try{window.__vahan3DSave=function(S){var items={};for(var k in S.devs){var id=S.devs[k].id;if(id)items[id]=(items[id]||0)+1}
+    proj.items=items;save();try{localStorage.setItem('vahan_scene3d',JSON.stringify({sig:sceneSig(items),scene:S}))}catch(e){}
+    try{if(typeof kpis==='function')kpis()}catch(e){};try{if(typeof toast==='function')toast('3D փոփոխությունները պահված են նախագծին ✓')}catch(e){}}}catch(e){}
+  var doc=building3DDoc(scene);var w=null;try{w=window.open('','_blank','width=1280,height=880')}catch(e){}
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=b3Parts(scene);var old=document.querySelector('.b3-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='b3-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000');
