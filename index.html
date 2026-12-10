@@ -1685,7 +1685,7 @@ function vNetDesign(){
    +'<div id="aiOut" style="margin-top:12px"></div></div>';
  }
  /* ---- Blueprints (100k+) ---- */
- const BP={vert:Object.keys(VERTS),size:['XS','S','M','L','XL','XXL'],ha:['none','n1','2n'],wan:['single','dual','sdwan','mpls','dia'],wifi:['none','wifi6e','wifi7'],dctier:['none','T1','T2','T3','T4'],topo:['collapsed','3-tier','spine-leaf'],sec:['basic','ngfw','zerotrust']};
+ const BP={vert:Object.keys(VERTS),size:['XS','S','M','L','XL','XXL'],ha:['none','n1','2n'],wan:['single','dual','sdwan','mpls','dia'],wifi:['none','wifi6e','wifi7'],dctier:['none','T1','T2','T3','T4'],topo:['collapsed','3-tier','spine-leaf'],sec:['basic','ngfw','zerotrust'],density:['std','high','ultra'],cooling:['air','liquid','immersion'],gpu:['none','infer','train']};
  const BPCOUNT=Object.values(BP).reduce((a,v)=>a*v.length,1);
  const SIZEUSERS={XS:10,S:50,M:200,L:800,XL:3000,XXL:12000};
  function bpCompose(sel){
@@ -1693,7 +1693,12 @@ function vNetDesign(){
   const d=aiDesign({vert:sel.vert,users:users,sites:sel.wan==='mpls'?3:1,red:sel.ha,wifi:sel.wifi,bud:sel.size==='XXL'||sel.size==='XL'?'premium':'balanced'});
   if(sel.dctier!=='none'){d.items.san=(d.items.san||0)+2;d.items.srv=(d.items.srv||0)+10;d.items.core=Math.max(d.items.core||0,2);d.items.pdu=(d.items.pdu||0)+4}
   if(sel.sec==='zerotrust')d.items.lb=(d.items.lb||0)+1;
-  const code=[sel.vert.slice(0,3).toUpperCase(),sel.size,sel.ha.toUpperCase(),sel.wan.toUpperCase(),(sel.wifi==='none'?'NOWL':sel.wifi.toUpperCase()),(sel.dctier==='none'?'':sel.dctier),sel.topo.slice(0,2).toUpperCase(),sel.sec.slice(0,2).toUpperCase()].filter(Boolean).join('-');
+  var dens={std:1,high:1.5,ultra:2}[sel.density||'std']||1;
+  if(dens>1)d.items.srv=Math.max(1,Math.round((d.items.srv||0)*dens));
+  if(sel.gpu==='infer'){d.items.srv=(d.items.srv||0)+Math.max(2,Math.round((d.items.srv||4)*0.3));d.items.san=(d.items.san||0)+2}
+  else if(sel.gpu==='train'){d.items.srv=(d.items.srv||0)+Math.max(8,Math.round((d.items.srv||4)*0.8));d.items.san=(d.items.san||0)+4;d.items.core=Math.max(d.items.core||0,2);d.items.pdu=(d.items.pdu||0)+4}
+  if(sel.cooling==='liquid')d.items.pdu=(d.items.pdu||0)+2;else if(sel.cooling==='immersion')d.items.pdu=(d.items.pdu||0)+3;
+  const code=[sel.vert.slice(0,3).toUpperCase(),sel.size,sel.ha.toUpperCase(),sel.wan.toUpperCase(),(sel.wifi==='none'?'NOWL':sel.wifi.toUpperCase()),(sel.dctier==='none'?'':sel.dctier),sel.topo.slice(0,2).toUpperCase(),sel.sec.slice(0,2).toUpperCase(),(sel.density&&sel.density!=='std'?sel.density.toUpperCase():''),(sel.cooling&&sel.cooling!=='air'?sel.cooling.slice(0,3).toUpperCase():''),(sel.gpu&&sel.gpu!=='none'?'GPU'+sel.gpu.slice(0,1).toUpperCase():'')].filter(Boolean).join('-');
   let seed=0;for(const c of code)seed=(seed*31+c.charCodeAt(0))>>>0;
   return {items:d.items,why:d.why,code:'BP-'+code+'-#'+(seed%99999).toString().padStart(5,'0')};
  }
@@ -1710,6 +1715,9 @@ function vNetDesign(){
    +'<label>DC Tier'+sel('bpDc',BP.dctier)+'</label>'
    +'<label>Topology'+sel('bpTopo',BP.topo)+'</label>'
    +'<label>Security'+sel('bpSec',BP.sec)+'</label>'
+   +'<label>Density'+sel('bpDens',BP.density)+'</label>'
+   +'<label>Cooling'+sel('bpCool',BP.cooling)+'</label>'
+   +'<label>GPU'+sel('bpGpu',BP.gpu)+'</label>'
    +'</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" id="bpGen" style="flex:1;justify-content:center">⚡ Կոմպոզիցիա</button><button class="btn" id="bpRand">🎲 Պատահական</button></div>'
    +'<div id="bpOut" style="margin-top:12px"></div></div>';
  }
@@ -2235,7 +2243,7 @@ function vNetDesign(){
    '<div class="proto-grid" id="ptGenGrid"></div>';
  }
  function protoRandSel(filter){var pick=function(k){var f=filter&&filter[k];return (f&&f!=='(բոլորը)')?f:BP[k][Math.floor(Math.random()*BP[k].length)]};
-  return {vert:pick('vert'),size:pick('size'),ha:pick('ha'),wan:pick('wan'),wifi:pick('wifi'),dctier:pick('dctier'),topo:pick('topo'),sec:pick('sec')}}
+  return {vert:pick('vert'),size:pick('size'),ha:pick('ha'),wan:pick('wan'),wifi:pick('wifi'),dctier:pick('dctier'),topo:pick('topo'),sec:pick('sec'),density:pick('density'),cooling:pick('cooling'),gpu:pick('gpu')}}
  function protoOpenInBuilding(sel){var r=bpCompose(sel);proj.items=r.items;save();tab='twin';twinNav=['bldg'];twinRender='realistic';render()}
  function protoToCanvas(items){cvs.nodes=[];cvs.links=[];cvs.seq=1;cvs.sel=null;var budget=42;
   for(var id in items){if(!BY[id])continue;var q=items[id];while(q-->0&&budget-->0)cvsAdd(id)}
@@ -3008,7 +3016,7 @@ function vNetDesign(){
   const bp=document.getElementById('bomPop');if(bp)bp.onclick=()=>{const ids=Object.keys(proj.items).filter(id=>proj.items[id]>0);const t=totals();vPop('BoM export (CSV)','<pre class="mono" style="white-space:pre-wrap;font-size:11px">device,qty,U,W,price\n'+ids.map(id=>{const d=BY[id],q=proj.items[id];return d.n+','+q+','+(d.u*q)+','+(d.w*q)+','+(d.price*q)}).join('\n')+'\nTOTAL,'+t.dev+','+t.u+','+t.w+','+t.price+'</pre>')};
   var aig=document.getElementById('aiGen');
   if(aig)aig.onclick=function(){var r=aiDesign({vert:document.getElementById('aiVert').value,users:document.getElementById('aiUsers').value,sites:document.getElementById('aiSites').value,red:document.getElementById('aiRed').value,wifi:document.getElementById('aiWifi').value,bud:document.getElementById('aiBud').value});proj.items=r.items;save();kpis();document.getElementById('aiOut').innerHTML='<div class="nd-card" style="border-left:3px solid var(--acc)"><b>✓ Դիզայնը գեներացված է</b><ul style="margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.8">'+r.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="aiToRack">🗄 Rack</button><button class="btn" id="aiToTopo">🕸 Տоպ.</button><button class="btn" id="aiToBom">💰 BoM</button></div></div>';document.getElementById('aiToRack').onclick=function(){tab='rack';render()};document.getElementById('aiToTopo').onclick=function(){tab='topology';render()};document.getElementById('aiToBom').onclick=function(){tab='bom';render()}};
-  function bpRun(rand){var g=function(id){return document.getElementById(id)};var pick=function(id,arr){return rand?arr[Math.floor(Math.random()*arr.length)]:g(id).value};var selv={vert:pick('bpVert',BP.vert),size:pick('bpSize',BP.size),ha:pick('bpHa',BP.ha),wan:pick('bpWan',BP.wan),wifi:pick('bpWifi',BP.wifi),dctier:pick('bpDc',BP.dctier),topo:pick('bpTopo',BP.topo),sec:pick('bpSec',BP.sec)};if(rand){g('bpVert').value=selv.vert;g('bpSize').value=selv.size;g('bpHa').value=selv.ha;g('bpWan').value=selv.wan;g('bpWifi').value=selv.wifi;g('bpDc').value=selv.dctier;g('bpTopo').value=selv.topo;g('bpSec').value=selv.sec}var r=bpCompose(selv);proj.items=r.items;save();kpis();var dev=Object.values(r.items).reduce(function(a,b){return a+b},0);document.getElementById('bpOut').innerHTML='<div class="nd-card" style="border-left:3px solid var(--steel)"><div class="mono" style="color:var(--acc);font-size:13px">'+esc(r.code)+'</div><div style="font-size:12px;color:var(--muted);margin:6px 0">'+dev+' սարք · '+Object.keys(r.items).length+' տեսակ</div><div style="display:flex;gap:8px"><button class="btn" id="bpToRack">🗄 Rack</button><button class="btn" id="bpToTopo">🕸 Տоպ.</button></div></div>';document.getElementById('bpToRack').onclick=function(){tab='rack';render()};document.getElementById('bpToTopo').onclick=function(){tab='topology';render()}}
+  function bpRun(rand){var g=function(id){return document.getElementById(id)};var pick=function(id,arr){return rand?arr[Math.floor(Math.random()*arr.length)]:g(id).value};var selv={vert:pick('bpVert',BP.vert),size:pick('bpSize',BP.size),ha:pick('bpHa',BP.ha),wan:pick('bpWan',BP.wan),wifi:pick('bpWifi',BP.wifi),dctier:pick('bpDc',BP.dctier),topo:pick('bpTopo',BP.topo),sec:pick('bpSec',BP.sec),density:pick('bpDens',BP.density),cooling:pick('bpCool',BP.cooling),gpu:pick('bpGpu',BP.gpu)};if(rand){g('bpVert').value=selv.vert;g('bpSize').value=selv.size;g('bpHa').value=selv.ha;g('bpWan').value=selv.wan;g('bpWifi').value=selv.wifi;g('bpDc').value=selv.dctier;g('bpTopo').value=selv.topo;g('bpSec').value=selv.sec;g('bpDens').value=selv.density;g('bpCool').value=selv.cooling;g('bpGpu').value=selv.gpu}var r=bpCompose(selv);proj.items=r.items;save();kpis();var dev=Object.values(r.items).reduce(function(a,b){return a+b},0);document.getElementById('bpOut').innerHTML='<div class="nd-card" style="border-left:3px solid var(--steel)"><div class="mono" style="color:var(--acc);font-size:13px">'+esc(r.code)+'</div><div style="font-size:12px;color:var(--muted);margin:6px 0">'+dev+' սարք · '+Object.keys(r.items).length+' տեսակ</div><div style="display:flex;gap:8px"><button class="btn" id="bpToRack">🗄 Rack</button><button class="btn" id="bpToTopo">🕸 Տоպ.</button></div></div>';document.getElementById('bpToRack').onclick=function(){tab='rack';render()};document.getElementById('bpToTopo').onclick=function(){tab='topology';render()}}
   var bgen=document.getElementById('bpGen'),brand=document.getElementById('bpRand');if(bgen)bgen.onclick=function(){bpRun(false)};if(brand)brand.onclick=function(){bpRun(true)};
   var dgen=document.getElementById('dcGen');
   if(dgen)dgen.onclick=function(){var g=function(id){return document.getElementById(id)};var r=dcCompute({srv:g('dcSrv').value,u:g('dcU').value,nic:g('dcNic').value,ov:g('dcOv').value,kw:g('dcKw').value,tier:g('dcTier').value});document.getElementById('dcOut').innerHTML='<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">'+kpi('Leaf','×'+r.leaf,'#49c08a','Leaf (ToR) switch-եր')+kpi('Spine','×'+r.spine,'#f4a73b','Spine switch-եր')+kpi('Rack-եր',r.racks,'#78a2c8',r.srvPerRack+' srv/rack')+kpi('Facility','~'+Math.round(r.facilityKw)+'kW','#ef4e58','PUE '+r.pue+' · IT '+r.totalKw+'kW')+'</div>'+dcFabricSvg(r)+'<div style="margin-top:10px;font-size:12px;color:var(--muted)">Cooling ≈ '+Math.round(r.coolТons)+' tons · Fabric links '+r.links+' · Redundancy '+esc(r.redund)+'</div>'};
