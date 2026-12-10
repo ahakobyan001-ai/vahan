@@ -2615,7 +2615,7 @@ function vNetDesign(){
    '<div class="pw-note"><b>Ռեզերվավորման առաջարկ.</b><br>• <b>N+1</b> UPS՝ '+Math.ceil(p.upsKva/ (p.upsKva||1)===0?1:1)+'× լրացուցիչ '+p.upsKva+' kVA մոդուլ<br>• <b>2N</b>՝ երկու անկախ '+p.upsKva+' kVA ուղի, A/B feed ամեն rack<br>• Dual-feed PDU՝ '+p.pdus+' հատ, A/B գծերից<br>• Գեներատոր՝ ≥ '+Math.ceil(p.kw*1.25)+' kW (25% պահուստ)<br>• Հովացում՝ ≥ '+Math.ceil(p.kw*1.1)+' kW CRAC/CRAH</div>';
  }
 
-    /* ===================== BUILD SCENE ===================== */
+ /* ===================== BUILD SCENE ===================== */
  function build3DScene(){
   var devs={},uid=0,order=['Firewall','Core','Router','LB','Access','Compute','Storage','Power'];
   var inv=[];for(var id in proj.items){var d=BY[id];if(!d)continue;for(var i=0;i<proj.items[id];i++)inv.push(d)}
@@ -2645,7 +2645,7 @@ function vNetDesign(){
   var models={};for(var c in MODELS)models[c]=MODELS[c].map(function(m){return {v:m.v,m:m.m,u:m.u}});
   return {title:'ՎԱՀԱՆ · 3D շենք',racks:racks,devs:devs,links:links,models:models,aps:aps};
  }
- 
+
  /* ===================== 3D VIEW ===================== */
  function b3Parts(scene){
   var SJ=JSON.stringify(scene);
@@ -2684,6 +2684,18 @@ function vNetDesign(){
    +'.b3-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid #141b26}.b3-row .k{color:#8b97a9}.b3-row .v{font-family:monospace}'
    +'.b3-act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.b3-act button{border:1px solid #2a3443;background:#131a26;color:#cdd6e2;border-radius:7px;padding:8px;font-size:12px;cursor:pointer}.b3-act button:hover{border-color:#f4a73b}.b3-act .danger{color:#ef8089}.b3-act .wide{grid-column:1/3}'
    +'.b3-hint{font-size:11px;color:#6e7a8c;line-height:1.7;margin-top:10px}'
+   +'.b3-modal{position:absolute;inset:0;z-index:200;background:rgba(4,7,12,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}'
+   +'.b3-mcard{width:min(680px,96%);max-height:88%;display:flex;flex-direction:column;background:linear-gradient(180deg,#0e141f,#0a0e16);border:1px solid #243247;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(90,150,230,.08) inset;overflow:hidden}'
+   +'.b3-mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1b2636;background:linear-gradient(180deg,#131c2b,#0d131d)}'
+   +'.b3-mh{font-weight:700;font-size:15px;color:#eaf1fb}.b3-mh2{font-size:11px;color:#8b97a9;margin-top:2px}'
+   +'.b3-mhead button{width:30px;height:30px;border-radius:8px;border:1px solid #2a3647;background:#141c29;color:#cdd6e2;cursor:pointer;font-size:14px}.b3-mhead button:hover{border-color:#ef8089;color:#ef8089}'
+   +'.b3-mtabs{display:flex;gap:6px;padding:10px 14px 0}.b3-mtabs .mt{border:1px solid #243247;background:#111926;color:#9fb0c6;border-radius:8px 8px 0 0;padding:8px 16px;font-size:12px;cursor:pointer;font-weight:600}.b3-mtabs .mt.on{background:#0a0d14;color:#f4a73b;border-color:#2e3e54;border-bottom-color:#0a0d14}'
+   +'.b3-mbody{flex:1;min-height:0;padding:14px;display:flex;flex-direction:column}'
+   +'.b3-term{flex:1;min-height:240px;overflow:auto;background:#05080d;border:1px solid #16202e;border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#9fe6b4;white-space:pre-wrap;word-break:break-word}'
+   +'.b3-term .sys{color:#5f7a88}.b3-term .cmd{color:#f4a73b}'
+   +'.b3-tin{display:flex;align-items:center;gap:8px;margin-top:10px;background:#05080d;border:1px solid #243247;border-radius:10px;padding:8px 12px;font-family:ui-monospace,Menlo,Consolas,monospace}.b3-tin span{color:#f4a73b;font-size:12.5px}.b3-tin input{flex:1;background:none;border:none;outline:none;color:#eaf1fb;font-family:inherit;font-size:12.5px}'
+   +'.b3-cfgt{flex:1;min-height:300px;width:100%;box-sizing:border-box;background:#05080d;border:1px solid #16202e;border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:#cfe3ff;resize:none;outline:none}.b3-cfgt:focus{border-color:#2e4a6e}'
+   +'.b3-cfgbar{display:flex;align-items:center;gap:10px;margin-top:10px}.b3-cfgm{flex:1;font-size:11px;color:#8b97a9}.b3-cfgbar button{border:1px solid #2a3443;background:#131a26;color:#cdd6e2;border-radius:8px;padding:9px 14px;font-size:12px;cursor:pointer}.b3-cfgbar button:hover{border-color:#f4a73b}.b3-cfgbar .pr{background:#1b2a1e;border-color:#2f5a3a;color:#8fe6a8}.b3-cfgbar .pr:hover{border-color:#49e08a}'
    +'.b3-enter{position:absolute;inset:0;display:grid;place-items:center;z-index:7;background:radial-gradient(circle at 50% 40%,#0e1826,#06080c)}'
    +'.b3-bld{display:flex;flex-direction:column-reverse;gap:3px;cursor:pointer}'
    +'.b3-bfloor{width:200px;height:34px;background:linear-gradient(135deg,#202b3c,#141c28);border:1px solid #2b3545;border-radius:3px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:6px 8px;align-items:center}'
@@ -2734,12 +2746,61 @@ function vNetDesign(){
    +'+"<div class=\\"b3-row\\"><span class=\\"k\\">Մոդել</span><span class=\\"v\\" style=\\"color:#f4a73b\\">"+d.model+"</span></div>"'
    +'+"<div class=\\"b3-row\\"><span class=\\"k\\">Վիճակ</span><span class=\\"v\\">"+(d.on?"🟢 ON":"⚪ OFF")+"</span></div>"'
    +'+"<div class=\\"b3-row\\"><span class=\\"k\\">Կապեր</span><span class=\\"v\\">"+(linked.length?linked.join(", "):"—")+"</span></div>"'
-   +'+"<div class=\\"b3-act\\"><button id=\\"b3Tog\\">"+(d.on?"⏻ Անջատել":"⏻ Միացնել")+"</button><button id=\\"b3Chg\\">🔄 Փոխել մոդել</button><button id=\\"b3Con\\" class=\\"wide\\">🔌 Միացնել մյուսին</button><button id=\\"b3Del\\" class=\\"danger wide\\">🗑 Հանել սարքը</button></div>"'
+   +'+"<div class=\\"b3-act\\"><button id=\\"b3Tog\\">"+(d.on?"⏻ Անջատել":"⏻ Միացնել")+"</button><button id=\\"b3Chg\\">🔄 Փոխել մոդել</button><button id=\\"b3Con2\\">⌨ Կонսол</button><button id=\\"b3Cfg\\">📄 Config</button><button id=\\"b3Con\\" class=\\"wide\\">🔌 Միացնել մյուսին</button><button id=\\"b3Del\\" class=\\"danger wide\\">🗑 Հանել սարքը</button></div>"'
    +'+"<div class=\\"b3-hint\\">🔄 Քաշիր տեսարանը՝ պտտելու · +/- զում · Միացնել՝ սեղմիր այս, հետո մյուս սարքը</div>";'
    +'document.getElementById("b3Tog").onclick=function(){d.on=!d.on;layout();select(uid)};'
    +'document.getElementById("b3Chg").onclick=function(){var opts=S.models[d.cat]||[];if(!opts.length)return;var cur=opts.findIndex(function(m){return (m.v+" "+m.m)===d.model});var nx=opts[(cur+1)%opts.length];d.model=nx.v+" "+nx.m;d.u=nx.u||d.u;layout();select(uid)};'
    +'document.getElementById("b3Con").onclick=function(){connectMode=uid;side.innerHTML="<div class=\\"b3-sh\\">🔌 Միացման ռեժիմ</div><div class=\\"b3-sm\\">Սեղմիր մյուս սարքի վրա՝ "+d.name+"-ի հետ կապելու համար</div>"};'
+   +'document.getElementById("b3Con2").onclick=function(){openDev(uid,"console")};'
+   +'document.getElementById("b3Cfg").onclick=function(){openDev(uid,"config")};'
    +'document.getElementById("b3Del").onclick=function(){delDev(uid)}}'
+   +'function b3Ctx(d){var raw=(d.cat||"").toLowerCase();var c="gen";if(/fire|fw|ngfw/.test(raw))c="fw";else if(/spine/.test(raw))c="spine";else if(/core/.test(raw))c="core";else if(/leaf|access|acc|switch/.test(raw))c="acc";else if(/rout|wan|edge/.test(raw))c="rtr";else if(/gpu|ai|train|infer/.test(raw))c="gpu";else if(/comput|server|srv|host/.test(raw))c="srv";else if(/stor|san|nas|disk/.test(raw))c="san";else if(/balanc|lb|adc/.test(raw))c="lb";else if(/power|pdu|ups|pwr/.test(raw))c="pdu";else if(/wire|wifi|ap|radio/.test(raw))c="ap";var vl={fw:99,core:10,spine:10,acc:20,rtr:1,gpu:40,srv:30,san:50,lb:60,pdu:70,ap:80,gen:10}[c];var num=parseInt(String(d.uid||d.id||"").replace(/\\D/g,""),10);if(!(num>=0))num=0;num=num%250;var nm=(d.name||"dev").replace(/[^A-Za-z0-9]/g,"").slice(0,18)||"DEV";var ip="10."+vl+".0."+(num+2);return {c:c,vlan:vl,num:num,nm:nm,ip:ip}}'
+   +'function b3Config(d){if(d.config)return d.config;var x=b3Ctx(d),c=x.c,nm=x.nm,ip=x.ip,vlan=x.vlan;var L=[];'
+   +'L.push("! "+d.model+" — "+d.name);L.push("! generated-config  status="+(d.on?"active":"shutdown"));L.push("hostname "+nm);L.push("!");'
+   +'if(c==="fw"){L.push("set system host-name "+nm);L.push("set interfaces ge-0/0/0 unit 0 family inet address "+ip+"/24");L.push("set security zones security-zone trust interfaces ge-0/0/0.0");L.push("set security policies from-zone trust to-zone untrust policy allow match application any");L.push("set security policies default-policy deny-all");L.push("set security nat source rule-set trust-to-untrust");}'
+   +'else if(c==="core"||c==="spine"){L.push("feature bgp");L.push("feature interface-vlan");L.push("vlan 10,20,30,100");L.push("interface Vlan10");L.push(" ip address "+ip+"/24");L.push("router bgp 65001");L.push(" router-id "+ip);L.push(" neighbor SPINE peer-group");L.push(" address-family ipv4 unicast");}'
+   +'else if(c==="acc"||c==="leaf"||c==="sw"){L.push("vlan "+vlan);L.push(" name USER-"+vlan);L.push("interface range Eth1/1-48");L.push(" switchport mode access");L.push(" switchport access vlan "+vlan);L.push(" spanning-tree portfast");L.push("interface Eth1/49");L.push(" switchport mode trunk");}'
+   +'else if(c==="rtr"||c==="wan"){L.push("interface GigabitEthernet0/0");L.push(" ip address "+ip+" 255.255.255.0");L.push(" no shutdown");L.push("router ospf 1");L.push(" network "+ip+" 0.0.0.255 area 0");L.push("ip route 0.0.0.0 0.0.0.0 "+"10."+(vlan)+".0.1");}'
+   +'else if(c==="srv"||c==="gpu"){L.push("# OS: Linux  roles: "+(c==="gpu"?"compute/GPU":"compute"));L.push("ip addr add "+ip+"/24 dev eth0");L.push("ip route add default via 10."+(vlan)+".0.1");L.push("systemctl enable "+(c==="gpu"?"nvidia-persistenced":"workload")+".service");L.push("ulimit -n 1048576");}'
+   +'else if(c==="san"||c==="stor"){L.push("# Storage array  protocol: iSCSI/NVMe-oF");L.push("volume create vol0 size 10T raid dp");L.push("lif create -address "+ip+" -netmask 255.255.255.0");L.push("iscsi start");L.push("export-policy rule create -policy default -clientmatch 10."+(vlan)+".0.0/24");}'
+   +'else if(c==="lb"){L.push("virtual vs_https { destination "+ip+":443");L.push("  pool pool_web");L.push("  profiles { http {} clientssl {} } }");L.push("pool pool_web { members { node1:443 node2:443 }");L.push("  monitor https }");}'
+   +'else if(c==="pdu"||c==="pwr"){L.push("# PDU  intelligent/metered");L.push("outlet all state on");L.push("threshold current 32A alarm 28A");L.push("snmp community vahan-ro ro");L.push("network ip "+ip+" mask 255.255.255.0");}'
+   +'else{L.push("interface mgmt0");L.push(" ip address "+ip+"/24");L.push(" no shutdown");}'
+   +'L.push("!");L.push("snmp-server host 10."+(vlan)+".0.5 version 3");L.push("logging host 10."+(vlan)+".0.6");L.push("ntp server 10."+(vlan)+".0.7");L.push("! end");return L.join("\\n")}'
+   +'function cfgCli(d,cmd){cmd=(cmd||"").trim();var x=b3Ctx(d),ip=x.ip,num=(x.num||1)+1,cc=x.c;var lc=cmd.toLowerCase();'
+   +'if(!cmd)return"";if(lc==="?"||lc==="help")return"Հրամաններ՝ show version · show ip · show status · show interfaces · show config · show neighbors · ping <ip> · shutdown · no shutdown · clear";'
+   +'if(lc==="show version")return d.model+"\\nVAHAN-OS 2.4  uptime "+((num*7)%90+1)+" days\\nserial VH"+(100000+(num*37)%899999);'
+   +'if(lc==="show ip"||lc==="show ip int brief")return "Interface    IP                Status\\nmgmt0        "+ip+"      "+(d.on?"up":"admin-down")+"\\neth0         "+ip+"      "+(d.on?"up":"down");'
+   +'if(lc==="show status")return "device="+d.name+"  model="+d.model+"\\nstate="+(d.on?"OPERATIONAL 🟢":"SHUTDOWN ⚪")+"  cat="+d.cat+"  "+d.u+"U";'
+   +'if(lc==="show interfaces"){var n=(cc==="acc")?48:(cc==="core"||cc==="spine")?32:4;var up=d.on?Math.max(1,Math.round(n*0.6)):0;return n+" interfaces · "+up+" up / "+(n-up)+" down\\nrate: "+(d.on?(Math.round(((num*13)%80)+5))+" Gbps":"0 Gbps")+"  errors: 0";}'
+   +'if(lc==="show config"||lc==="show running-config")return b3Config(d);'
+   +'if(lc==="show neighbors"||lc==="show cdp neighbors"){return"(կապերը տես Config/գրաֆիկում)";}'
+   +'if(lc.indexOf("ping ")===0){var t=cmd.slice(5).trim();if(!d.on)return"ping: սարքը անջատված է";return"PING "+t+" : 5 packets, 5 received, 0% loss, avg "+((num%9)+0.3).toFixed(1)+"ms";}'
+   +'if(lc==="shutdown"){d.on=false;return"% "+d.name+" → SHUTDOWN";}'
+   +'if(lc==="no shutdown"||lc==="no shut"){d.on=true;return"% "+d.name+" → ACTIVE 🟢";}'
+   +'if(lc==="clear"||lc==="cls")return"__CLEAR__";'
+   +'return"% անհայտ հրաման՝ "+cmd+"  (գրիր ? օգնության համար)"}'
+   +'function openDev(uid,mode){var d=S.devs[uid];var ov=document.createElement("div");ov.className="b3-modal";ov.id="b3Modal";'
+   +'ov.innerHTML="<div class=\\"b3-mcard\\"><div class=\\"b3-mhead\\"><div><div class=\\"b3-mh\\">"+d.name+"</div><div class=\\"b3-mh2\\">"+d.model+" · "+(d.on?"🟢 ON":"⚪ OFF")+"</div></div><button id=\\"b3MX\\">✕</button></div>"'
+   +'+"<div class=\\"b3-mtabs\\"><button id=\\"b3Tc\\" class=\\"mt\\">⌨ Կонսол</button><button id=\\"b3Tf\\" class=\\"mt\\">📄 Config</button></div>"'
+   +'+"<div id=\\"b3MBody\\" class=\\"b3-mbody\\"></div></div>";'
+   +'(document.querySelector(".b3-overlay")||document.body).appendChild(ov);'
+   +'var body=ov.querySelector("#b3MBody");'
+   +'function showConsole(){body.innerHTML="<div id=\\"b3Term\\" class=\\"b3-term\\"></div><div class=\\"b3-tin\\"><span>"+d.name.replace(/[^A-Za-z0-9]/g,"").slice(0,12)+"#</span><input id=\\"b3Ti\\" autocomplete=\\"off\\" spellcheck=\\"false\\" placeholder=\\"գրիր հրաման, Enter · ? օգնություն\\"></div>";'
+   +'var term=body.querySelector("#b3Term");var inp=body.querySelector("#b3Ti");'
+   +'function wr(t,cls){var ln=document.createElement("div");if(cls)ln.className=cls;ln.textContent=t;term.appendChild(ln);term.scrollTop=term.scrollHeight}'
+   +'wr(d.model+" — console","sys");wr("connected to "+d.name+" ("+(d.on?"active":"shutdown")+")","sys");wr("գրիր ? հրամանների ցանկի համար","sys");'
+   +'inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;var c=inp.value;inp.value="";wr(d.name.replace(/[^A-Za-z0-9]/g,"").slice(0,12)+"# "+c,"cmd");var r=cfgCli(d,c);if(r==="__CLEAR__"){term.innerHTML="";return}if(r)r.split("\\n").forEach(function(x){wr(x)});if(/shut/.test(c.toLowerCase())){layout();select(uid);ov.querySelector(".b3-mh2").innerHTML=d.model+" · "+(d.on?"🟢 ON":"⚪ OFF")}});'
+   +'setTimeout(function(){inp.focus()},40)}'
+   +'function showConfig(){body.innerHTML="<textarea id=\\"b3Cfgt\\" class=\\"b3-cfgt\\" spellcheck=\\"false\\"></textarea><div class=\\"b3-cfgbar\\"><span id=\\"b3Cfgm\\" class=\\"b3-cfgm\\">խմբագրելի · պահը գրվում է սարքին</span><button id=\\"b3CfgR\\">↺ Վերականգնել</button><button id=\\"b3CfgS\\" class=\\"pr\\">💾 Պահել config</button></div>";'
+   +'var ta=body.querySelector("#b3Cfgt");ta.value=b3Config(d);'
+   +'body.querySelector("#b3CfgR").onclick=function(){delete d.config;ta.value=b3Config(d);body.querySelector("#b3Cfgm").textContent="վերականգնված գործարանային"};'
+   +'body.querySelector("#b3CfgS").onclick=function(){d.config=ta.value;var m=body.querySelector("#b3Cfgm");m.textContent="✓ պահված սարքին ("+ta.value.split("\\n").length+" տող) — սեղմիր 💾 Պահել նախագծին՝ ֆայլում ֆիքսելու";m.style.color="#49e08a"}}'
+   +'var tc=ov.querySelector("#b3Tc"),tf=ov.querySelector("#b3Tf");'
+   +'function act(which){tc.classList.toggle("on",which==="console");tf.classList.toggle("on",which==="config");if(which==="console")showConsole();else showConfig()}'
+   +'tc.onclick=function(){act("console")};tf.onclick=function(){act("config")};'
+   +'ov.querySelector("#b3MX").onclick=function(){ov.remove()};ov.addEventListener("click",function(e){if(e.target===ov)ov.remove()});'
+   +'act(mode==="config"?"config":"console")}'
    +'function addLink(a,b){if(a===b)return;var ex=S.links.some(function(l){return (l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a)});if(!ex)S.links.push([a,b]);select(b)}'
    +'function delDev(uid){S.racks.forEach(function(rk){rk.devs=rk.devs.filter(function(u){return u!==uid})});S.links=S.links.filter(function(l){return l[0]!==uid&&l[1]!==uid});delete S.devs[uid];selected=null;document.getElementById("b3Side").innerHTML="<div class=\\"b3-sm\\">Սարքը հանված է։ Սեղմիր մեկ ուրիշի վրա։</div>";layout()}'
    // interactions
@@ -2788,7 +2849,6 @@ function vNetDesign(){
   ov.innerHTML='<style>'+p.css+'</style>'+p.body;document.body.appendChild(ov);
   var sc=document.createElement('script');sc.textContent=p.scr;ov.appendChild(sc);
  }
-
  /* ===================== ARCH DIAGRAM ===================== */
  var LINKC={'100G':'#ef5a6a','40G':'#a78bfa','25G':'#f4a73b','10G':'#3d8bd4','1G':'#49c08a'};
  function aSwitch(x,y,w,label,sub,clr){var ports='';var np=Math.floor(w/9);for(var i=0;i<np;i++)ports+='<rect x="'+(x+6+i*9)+'" y="'+(y+14)+'" width="6" height="8" rx="1" fill="#0b0f16" stroke="#2b3545" stroke-width="0.5"/>';
