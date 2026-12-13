@@ -682,7 +682,7 @@ body{font-family:var(--font-ui)}
 .tw-cr:hover{color:var(--acc);border-color:var(--acc-line)}
 .tw-cr.cur{color:var(--acc);background:var(--acc-soft);border-color:var(--acc-line)}
 .tw-sep{color:var(--muted2)}
-.tw-stageWrap{overflow:auto;padding:10px;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px;min-height:300px}
+.tw-stageWrap{overflow:auto;padding:10px;background:radial-gradient(circle at 50% 0,#141924,#0b0e15);border-radius:12px;min-height:300px;position:relative}
 .tw-stage{transform-origin:top left;transition:transform .25s var(--ease)}
 .tw-floors,.tw-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .tw-floor,.tw-room{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:14px;cursor:pointer;transition:transform .18s,border-color .18s}
@@ -718,9 +718,12 @@ body{font-family:var(--font-ui)}
 .tw-stage[data-render=thermal]{background:linear-gradient(180deg,rgba(239,78,88,.14),rgba(244,167,59,.05))}
 .tw-stage[data-render=thermal] .nd-ru{filter:hue-rotate(-18deg) saturate(1.5) brightness(1.1)}
 .tw-stage[data-render=health] .nd-ru::after{content:'';position:absolute;right:7px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#49c08a;animation:pulse 1.8s infinite}
-.tw3d{transform-style:preserve-3d}
-.tw3d .nd-rack{transform:perspective(1400px) rotateY(-24deg) rotateX(6deg);box-shadow:34px 34px 70px -22px rgba(0,0,0,.85);transition:transform .3s var(--ease)}
-.tw3d .nd-rack:hover{transform:perspective(1400px) rotateY(-8deg) rotateX(2deg)}
+.tw-stageWrap:has(.tw3d){perspective:1700px}
+.tw3d{transform-style:preserve-3d;transition:transform .08s linear;cursor:grab}
+.tw3d:active{cursor:grabbing}
+.tw3d .nd-rack{transform:translateZ(26px);box-shadow:30px 30px 64px -22px rgba(0,0,0,.8);transition:transform .25s var(--ease)}
+.tw3d .nd-rack:hover{transform:translateZ(52px)}
+.tw-3dhint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:rgba(9,14,21,.75);border:1px solid var(--line2);border-radius:7px;padding:4px 9px;pointer-events:none;z-index:3}
 /* persistent assistant dock */
 .nd-asst{position:sticky;bottom:8px;margin-top:14px;display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--acc-line);border-radius:13px;padding:10px 13px;box-shadow:0 -10px 30px -14px rgba(0,0,0,.7),0 0 0 1px rgba(244,167,59,.05);z-index:60}
 .asst-ico{font-size:22px;flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(244,167,59,.4))}
@@ -1639,8 +1642,8 @@ function vNetDesign(){
  };
  let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
  const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
- let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
- let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null,iso3d:{az:0.0,A:Math.PI/6,scale:1}};
+ let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false,twRx=16,twRy=-22;
+ let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null,ortho:true,iso3d:{az:0.0,A:Math.PI/6,scale:1}};
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
  const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config']];
@@ -1926,7 +1929,7 @@ function vNetDesign(){
   if(twinNav[0]==='room')stage='<button class="btn primary" id="twOpenRoom" style="margin-bottom:12px">🪟 Բացել աշխատանքային պատուհանում</button>'+stage;
   return '<div class="card"><div class="card-h">🔍 Digital-Twin Explorer<span class="mini">zoom՝ հարկ→սենյ.→rack→սարք</span></div>'
    +'<div class="tw-crumbs">'+crumb.join('<span class="tw-sep">→</span>')+'<select id="twRender" class="sel" style="padding:4px 8px;font-size:11px;margin-right:6px"><option value="schematic">Schematic</option><option value="realistic">Realistic</option><option value="thermal">Thermal</option><option value="health">Health</option></select><button class="btn" id="tw3dBtn" style="padding:4px 10px">🧊 3D</button><span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">🔍<input type="range" id="twZoom" min="60" max="180" value="'+Math.round(twinZoom*100)+'" style="width:120px"></span></div>'
-   +'<div class="tw-stageWrap"><div class="tw-stage'+(twin3d?' tw3d':'')+'" id="twStage" data-render="'+twinRender+'" style="transform:scale('+twinZoom+')">'+stage+'</div></div></div>';
+   +'<div class="tw-stageWrap"><div class="tw-stage'+(twin3d?' tw3d':'')+'" id="twStage" data-render="'+twinRender+'" style="transform:scale('+twinZoom+')'+(twin3d?' rotateX('+twRx+'deg) rotateY('+twRy+'deg)':'')+'">'+stage+'</div>'+(twin3d?'<div class="tw-3dhint">🧊 քաշիր՝ պտտելու · 🔍 zoom</div>':'')+'</div></div>';
  }
 
  /* ============ DIAGNOSTICS (fault detection) ============ */
@@ -3312,6 +3315,7 @@ function vNetDesign(){
    h+='<div class="fp-tbg"><span class="fp-tbl">Սարք/Կահույք</span>'+pal+'</div>';
    h+='<div class="fp-tbg"><span class="fp-tbl">Շերտ</span>'+lay('grid','Ցանց')+lay('walls','Պատեր')+lay('dims','Չափեր')+lay('equip','Սարքեր')
      +'<span class="fp-tbl">Քայլ</span><select id="fpGrid" class="fp-sel"><option value="0.25">0.25մ</option><option value="0.5">0.5մ</option><option value="1">1մ</option></select>'
+     +'<button class="fp-tool'+(fpUI.ortho?' on':'')+'" id="fpOrtho" title="Ուղղանկյուն կողպեք (0/90°)">⊾ Ortho</button>'
      +'<button class="fp-tool" id="fpIso">'+(fpUI.iso?'🧊 3D ✓':'🧊 2D/3D')+'</button>'
      +'<button class="fp-tool" id="fpZin">＋</button><button class="fp-tool" id="fpZout">－</button><button class="fp-tool" id="fpFit">⌂ Fit</button>'
      +'<span class="fp-tbl">Նախագիծ</span><button class="fp-tool" id="fp3D" style="border-color:#5a86c8;color:#bcd4f5">🏗 3D շենք</button><button class="fp-tool" id="fpSync" style="border-color:#49c08a;color:#9fe8c0">➕ Rack→նախագիծ</button>'
@@ -3401,10 +3405,11 @@ function vNetDesign(){
    document.querySelectorAll('[data-lay]').forEach(function(c){c.onchange=function(){f.layers[c.dataset.lay]=c.checked?1:0;fpSave();fpDraw()}});
    var gr=document.getElementById('fpGrid');if(gr){gr.value=String(f.grid);gr.onchange=function(){f.grid=parseFloat(gr.value);fpSave();fpDraw()}}
    var g=function(id){return document.getElementById(id)};
+   if(g('fpOrtho'))g('fpOrtho').onclick=function(){fpUI.ortho=!fpUI.ortho;g('fpOrtho').classList.toggle('on',fpUI.ortho)};
    if(g('fpIso'))g('fpIso').onclick=function(){fpUI.iso=!fpUI.iso;render()};
    if(g('fpZin'))g('fpZin').onclick=function(){f.view.z=Math.min(160,f.view.z*1.2);fpSave();fpDraw()};
    if(g('fpZout'))g('fpZout').onclick=function(){f.view.z=Math.max(12,f.view.z/1.2);fpSave();fpDraw()};
-   if(g('fpFit'))g('fpFit').onclick=function(){fpFit(f);fpSave();fpDraw()};
+   if(g('fpFit'))g('fpFit').onclick=function(){if(fpUI.iso){fpUI.iso3d={az:0.0,A:Math.PI/6,scale:1};fpDraw();return}fpFit(f);fpSave();fpDraw()};
    if(g('fpClr'))g('fpClr').onclick=function(){if(confirm('Մաքրե՞լ ամբողջ հատակագիծը')){f.walls=[];f.doors=[];f.equip=[];f.dims=[];fpUI.draft=[];fpSave();fpDraw()}};
    if(g('fpExp'))g('fpExp').onclick=function(){fpExport(f)};
    if(g('fp3D'))g('fp3D').onclick=function(){try{building3D()}catch(e){try{if(window.vahanOpen3D)window.vahanOpen3D()}catch(_){}}};
@@ -3413,7 +3418,14 @@ function vNetDesign(){
      if(cmpId)proj.items[cmpId]=(proj.items[cmpId]||0)+nr*4;if(accId)proj.items[accId]=(proj.items[accId]||0)+nr;if(pduId)proj.items[pduId]=(proj.items[pduId]||0)+nr;
      save();if(typeof toast==='function'){try{toast(nr+' rack → նախագիծ ('+(nr*4)+' server, '+nr+' switch)')}catch(e){}}alert(nr+' rack ավելացվեց նախագծին՝ '+(nr*4)+' server + '+nr+' switch + '+nr+' PDU։ Բաց 3D շենքը՝ տեսնելու։')};
    var pt=function(ev){var r=svg.getBoundingClientRect();var e=ev.touches?ev.touches[0]:ev;return [e.clientX-r.left,e.clientY-r.top]};
-   var wrld=function(ev,snap){var p=pt(ev);var w=fpS2W(f,p[0],p[1]);if(snap!==false){w=[fpSnap(f,w[0]),fpSnap(f,w[1])]}return w};
+   var wrld=function(ev,snap){var p=pt(ev);var w=fpS2W(f,p[0],p[1]);if(snap===false)return w;
+    /* endpoint snap: snap to a nearby existing wall vertex */
+    var tol=12/f.view.z;var best=null;f.walls.forEach(function(wl){wl.forEach(function(q){var d=Math.hypot(q[0]-w[0],q[1]-w[1]);if(d<tol&&(!best||d<best.d))best={d:d,p:q}})});
+    if(best)return [best.p[0],best.p[1]];
+    var sx=fpSnap(f,w[0]),sy=fpSnap(f,w[1]);
+    /* ortho lock from last draft point (wall/dim) */
+    if(fpUI.ortho&&fpUI.draft.length&&(fpUI.tool==='wall'||fpUI.tool==='dim')){var la=fpUI.draft[fpUI.draft.length-1];var dx=sx-la[0],dy=sy-la[1];if(Math.abs(dx)>=Math.abs(dy))sy=la[1];else sx=la[0]}
+    return [sx,sy]};
    svg.onpointermove=function(ev){if(fpUI.iso){if(fpUI.drag&&fpUI.drag.mode==='iso'){var p0=pt(ev);fpUI.iso3d.az=fpUI.drag.az+(p0[0]-fpUI.drag.sx)*0.012;fpUI.iso3d.A=Math.max(0.08,Math.min(1.3,fpUI.drag.A-(p0[1]-fpUI.drag.sy)*0.006));fpDraw()}return}var w=wrld(ev,fpUI.tool!=='select'&&fpUI.tool!=='pan');
     if(fpUI.drag&&fpUI.drag.mode==='pan'){var p=pt(ev);f.view.px=fpUI.drag.px+(p[0]-fpUI.drag.sx);f.view.py=fpUI.drag.py+(p[1]-fpUI.drag.sy);fpDraw();return}
     if(fpUI.drag&&fpUI.drag.mode==='move'){f.equip[fpUI.drag.i].x=fpSnap(f,w[0]);f.equip[fpUI.drag.i].y=fpSnap(f,w[1]);fpDraw();return}
