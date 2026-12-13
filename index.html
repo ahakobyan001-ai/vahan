@@ -3262,7 +3262,7 @@ function vNetDesign(){
   var dfl=g('hdDflt');if(dfl)dfl.onclick=function(){var ty=hyType();HY.halls=ty.dflt.halls;HY.rowsPerHall=ty.dflt.rowsPerHall;HY.racksPerRow=ty.dflt.racksPerRow;hySave();tab='hyperdc';render()};
   var p=g('hd100k');if(p)p.onclick=function(){HY.halls=20;HY.rowsPerHall=100;HY.racksPerRow=50;hySave();tab='hyperdc';render()};
   function gen(){proj.items=hyPod();save();if(typeof kpis==='function')kpis();if(typeof toast==='function')toast('⚡ '+hyType().n+' POD գեներացված է որպես նախագիծ ✓')}
-  var hf=g('hdcFull');if(hf)hf.onclick=function(){hyperDC3D()};
+  var hf=g('hdcFull');if(hf)hf.onclick=function(){try{hyperDC3DGL()}catch(e){hyperDC3D()}};
   var gn=g('hdGen');if(gn)gn.onclick=function(){gen();tab='hyperdc';render()};
   var b3=g('hdd3d');if(b3)b3.onclick=function(){gen();building3D()};
   var ba=g('hddArch');if(ba)ba.onclick=function(){gen();tab='archdiag';render()};
@@ -6456,6 +6456,177 @@ function hyperDC3D(){
  ov.querySelector('#hdcX').onclick=function(){ov.remove()};
  var onR=function(){if(document.getElementById('hdcOverlay')){if(S.level===1)drawInterior()}};window.addEventListener('resize',onR);
  render();
+}
+
+/* ===== REAL WebGL (Three.js) datacenter hall ===== */
+var __VAHAN_GL_MODSRC = `
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+(function(){
+ var CFG = window.__vahanGLCfg || {};
+ var mount = document.getElementById('vahanGLMount');
+ if(!mount){ return; }
+ try{
+  var W = mount.clientWidth||800, H = mount.clientHeight||520;
+  var cols = Math.max(2, Math.min(CFG.cols||40, 70));
+  var rows = Math.max(2, Math.min(CFG.rows||80, 160));
+  while(rows*cols>9000 && rows>4){ rows-=2; }
+  var seed = CFG.hall||0, gpuPct = CFG.gpuPct||0;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05080e);
+  scene.fog = new THREE.Fog(0x05080e, 14, 95);
+  var camera = new THREE.PerspectiveCamera(60, W/H, 0.1, 700);
+  var renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.8));
+  renderer.setSize(W,H);
+  mount.appendChild(renderer.domElement);
+
+  var xPitch=0.64, boxW=0.58, boxH=2.0, boxD=1.02;
+  function rowZ(r){ var pair=Math.floor(r/2), within=r%2; return pair*3.6 + within*1.12; }
+  var zTot = rowZ(rows-1), xHalf = (cols-1)*xPitch/2;
+  function zc(r){ return rowZ(r) - zTot/2; }
+  function xc(c){ return c*xPitch - xHalf; }
+
+  var floorW = (cols*xPitch)+10, floorD = zTot+16;
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(floorW, floorD), new THREE.MeshStandardMaterial({color:0x0a1119, roughness:0.85, metalness:0.1}));
+  floor.rotation.x = -Math.PI/2; scene.add(floor);
+  var gdiv = Math.max(10, Math.round(Math.max(floorW,floorD)/0.6));
+  var grid = new THREE.GridHelper(Math.max(floorW,floorD), gdiv, 0x12324a, 0x0d1f30);
+  grid.position.y=0.012; scene.add(grid);
+  var ceil = new THREE.Mesh(new THREE.PlaneGeometry(floorW, floorD), new THREE.MeshStandardMaterial({color:0x070b12, roughness:1}));
+  ceil.rotation.x=Math.PI/2; ceil.position.y=4.6; scene.add(ceil);
+
+  scene.add(new THREE.AmbientLight(0x2a3b52, 0.78));
+  scene.add(new THREE.HemisphereLight(0x8fb6ff, 0x0a0f18, 0.5));
+  var stripMat = new THREE.MeshBasicMaterial({color:0xbcd6ff});
+  var nPairs = Math.ceil(rows/2);
+  for(var p=0;p<nPairs;p++){
+   var bar = new THREE.Mesh(new THREE.BoxGeometry(cols*xPitch*0.96,0.08,0.18), stripMat);
+   bar.position.set(0,4.45,(p*3.6)-zTot/2+1.8); scene.add(bar);
+   if(p%2===0){ var pl=new THREE.PointLight(0x9fc4ff,0.55,16); pl.position.set(0,4.2,(p*3.6)-zTot/2+1.8); scene.add(pl); }
+  }
+
+  var N = rows*cols;
+  var cab = new THREE.InstancedMesh(new THREE.BoxGeometry(boxW,boxH,boxD), new THREE.MeshStandardMaterial({color:0x151c26, roughness:0.6, metalness:0.5}), N);
+  var pan = new THREE.InstancedMesh(new THREE.BoxGeometry(boxW*0.86, boxH*0.9, 0.05), new THREE.MeshStandardMaterial({color:0x0b1016, emissive:0x1b3a66, emissiveIntensity:1.15, roughness:0.4}), N);
+  var dummy = new THREE.Object3D(), colC = new THREE.Color();
+  var rackR = new Int16Array(N), rackC = new Int16Array(N);
+  function rnd(i){ var x=Math.sin((i+1)*12.9898 + seed*7.33)*43758.5453; return x-Math.floor(x); }
+  var id=0;
+  for(var r=0;r<rows;r++){
+   for(var c=0;c<cols;c++){
+    var x=xc(c), z=zc(r);
+    dummy.position.set(x, boxH/2, z); dummy.rotation.set(0,0,0); dummy.updateMatrix();
+    cab.setMatrixAt(id, dummy.matrix);
+    var within=r%2, sign=within?1:-1;
+    dummy.position.set(x, boxH/2+0.02, z + sign*(boxD/2+0.03)); dummy.updateMatrix();
+    pan.setMatrixAt(id, dummy.matrix);
+    var hot = rnd(id) < (gpuPct/100)*0.8;
+    colC.setHex(hot?0x3a1414:0x151c26); cab.setColorAt(id, colC);
+    rackR[id]=r; rackC[id]=c; id++;
+   }
+  }
+  cab.instanceMatrix.needsUpdate=true; if(cab.instanceColor)cab.instanceColor.needsUpdate=true; pan.instanceMatrix.needsUpdate=true;
+  scene.add(cab); scene.add(pan);
+
+  camera.position.set(0, 2.0, -zTot/2 - 7); camera.lookAt(0, 1.4, 0);
+  var orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.target.set(0,1.3,0); orbit.enableDamping=true; orbit.dampingFactor=0.08;
+  orbit.maxPolarAngle=Math.PI*0.52; orbit.minDistance=2; orbit.maxDistance=zTot+60; orbit.update();
+
+  var walk = new PointerLockControls(camera, renderer.domElement);
+  var keys={}, walking=false;
+  function onKey(e,v){ var k=e.key.toLowerCase(); if('wasd'.indexOf(k)>=0||k.indexOf('arrow')===0){keys[k]=v;} }
+  window.addEventListener('keydown', function(e){onKey(e,true);}, false);
+  window.addEventListener('keyup', function(e){onKey(e,false);}, false);
+  walk.addEventListener('unlock', function(){ walking=false; });
+
+  var ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), down=null;
+  renderer.domElement.addEventListener('pointerdown', function(e){ down={x:e.clientX,y:e.clientY}; });
+  renderer.domElement.addEventListener('pointerup', function(e){
+   if(!down)return; var dx=Math.abs(e.clientX-down.x), dy=Math.abs(e.clientY-down.y); down=null;
+   if(dx>5||dy>5||walking)return;
+   var rect=renderer.domElement.getBoundingClientRect();
+   mouse.x=((e.clientX-rect.left)/rect.width)*2-1; mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+   ray.setFromCamera(mouse,camera);
+   var hit=ray.intersectObject(cab);
+   if(hit&&hit.length){ var iid=hit[0].instanceId; if(iid!=null&&window.__vahanGLPick){ window.__vahanGLPick(CFG.hall||0, rackR[iid], rackC[iid]); } }
+  });
+
+  var clock = new THREE.Clock(), raf=null, disposed=false;
+  function loop(){
+   if(disposed)return; raf=requestAnimationFrame(loop);
+   var dt=Math.min(0.05, clock.getDelta());
+   if(walking && walk.isLocked){
+    var sp=6*dt;
+    var fwd=((keys['w']||keys['arrowup'])?1:0)-((keys['s']||keys['arrowdown'])?1:0);
+    var str=((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0);
+    walk.moveForward(fwd*sp); walk.moveRight(str*sp); camera.position.y=1.65;
+   } else { orbit.update(); }
+   renderer.render(scene,camera);
+  }
+  loop();
+  function resize(){ var w=mount.clientWidth||800,h=mount.clientHeight||520; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); }
+  window.addEventListener('resize', resize);
+
+  window.__vahanGLAPI = {
+   reset:function(){ walking=false; try{walk.unlock();}catch(e){} camera.position.set(0,2.0,-zTot/2-7); orbit.target.set(0,1.3,0); camera.lookAt(0,1.4,0); orbit.update(); },
+   walk:function(){ walking=true; try{walk.lock();}catch(e){} },
+   orbitMode:function(){ walking=false; try{walk.unlock();}catch(e){} },
+   dispose:function(){ disposed=true; if(raf)cancelAnimationFrame(raf); window.removeEventListener('resize',resize); try{renderer.dispose();}catch(e){} try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(e){} }
+  };
+  window.__vahanGLReady = true;
+ }catch(err){
+  window.__vahanGLError=(err&&err.message)||String(err);
+  var m=document.getElementById('vahanGLMount');
+  if(m){ m.innerHTML='<div style="color:#f4a73b;padding:30px;text-align:center;font-size:14px">WebGL 3D չբեռնվեց։ '+((err&&err.message)||'')+'</div>'; }
+ }
+})();
+`;
+
+function hyGLWebGLOK(){ try{ var c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; } }
+
+function hyperDC3DGL(){
+ if(document.getElementById('hdcOverlay'))return;
+ if(!hyGLWebGLOK()){ return hyperDC3D(); }
+ var t=hyTotals(), ty=t.ty, hallN=0;
+ var ov=document.createElement('div'); ov.className='hdc-overlay'; ov.id='hdcOverlay';
+ ov.innerHTML='<div class="hdc-bar"><b>🏙 '+esc(ty.n)+' · իսկական 3D (WebGL)</b><span class="hdc-sub">'+t.racks.toLocaleString()+' rack · '+t.facilityMW+' MW · '+HY.halls+' hall</span>'
+  +'<span class="hdc-ctrls"><button class="hdc-mini" id="glPrev">◀</button><span class="hdc-hc" id="glHall">Hall 1/'+HY.halls+'</span><button class="hdc-mini" id="glNext">▶</button>'
+  +'<button class="hdc-mini" id="glWalk">🚶 Քայլել</button><button class="hdc-mini" id="glOrbit">🖱 Պտտել</button><button class="hdc-mini" id="glReset">↺</button></span>'
+  +'<button class="hdc-x" id="hdcX">✕</button></div>'
+  +'<div class="hdc-stage" id="hdcStage"><div id="vahanGLMount" style="position:absolute;inset:0"></div><div id="glLoad" style="position:absolute;inset:0;display:grid;place-items:center;color:#8fb6ff;font-size:14px;background:#05080e;z-index:3">⏳ Բեռնում եմ իսկական 3D սրահը…</div></div>'
+  +'<div class="hdc-foot" id="hdcFoot">🖱 Քաշիր՝ պտտելու · անիվ՝ զում · 🚶 Քայլել՝ WASD + մկնիկ · ռաքին սեղմիր՝ մտնել</div>';
+ document.body.appendChild(ov);
+
+ function cfgFor(h){ return {cols:Math.min(HY.racksPerRow,70), rows:Math.min(HY.rowsPerHall,160), hall:h, gpuPct:ty.gpuPct||0}; }
+ window.__vahanGLPick=function(hall,r,c){ try{if(window.__vahanGLAPI)window.__vahanGLAPI.dispose();}catch(e){} ov.remove(); window.__vahanAutoEnter=1; try{if(window.vahanOpen3D){window.vahanOpen3D();}else{location.hash='netdesign';}}catch(e){} };
+
+ function launch(){
+  try{if(window.__vahanGLAPI)window.__vahanGLAPI.dispose();}catch(e){}
+  window.__vahanGLReady=false; window.__vahanGLError=null; window.__vahanGLCfg=cfgFor(hallN);
+  if(!document.getElementById('vahan-threemap')){
+   var im=document.createElement('script'); im.type='importmap'; im.id='vahan-threemap';
+   im.textContent=JSON.stringify({imports:{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}});
+   document.head.appendChild(im);
+  }
+  var sc=document.createElement('script'); sc.type='module'; sc.textContent=__VAHAN_GL_MODSRC; document.body.appendChild(sc);
+  var tries=0, iv=setInterval(function(){ tries++;
+   if(window.__vahanGLReady){ var l=document.getElementById('glLoad'); if(l)l.style.display='none'; clearInterval(iv); }
+   else if(window.__vahanGLError||tries>150){ var l2=document.getElementById('glLoad'); if(l2){ l2.innerHTML = window.__vahanGLError ? ('⚠ '+window.__vahanGLError) : '⚠ 3D-ն չբեռնվեց (ցանց/WebGL)։'; } clearInterval(iv); }
+  },120);
+ }
+
+ var g=function(id){return document.getElementById(id);};
+ g('hdcX').onclick=function(){ try{if(window.__vahanGLAPI)window.__vahanGLAPI.dispose();}catch(e){} ov.remove(); };
+ g('glPrev').onclick=function(){ hallN=(hallN-1+HY.halls)%HY.halls; g('glHall').textContent='Hall '+(hallN+1)+'/'+HY.halls; var l=document.getElementById('glLoad'); if(l)l.style.display='grid'; launch(); };
+ g('glNext').onclick=function(){ hallN=(hallN+1)%HY.halls; g('glHall').textContent='Hall '+(hallN+1)+'/'+HY.halls; var l=document.getElementById('glLoad'); if(l)l.style.display='grid'; launch(); };
+ g('glWalk').onclick=function(){ if(window.__vahanGLAPI)window.__vahanGLAPI.walk(); };
+ g('glOrbit').onclick=function(){ if(window.__vahanGLAPI)window.__vahanGLAPI.orbitMode(); };
+ g('glReset').onclick=function(){ if(window.__vahanGLAPI)window.__vahanGLAPI.reset(); };
+ launch();
 }
 
 
