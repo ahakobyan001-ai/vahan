@@ -3034,7 +3034,7 @@ function vNetDesign(){
    +'function flowT(id,key){var b=document.getElementById(id);b.onclick=function(){flows[key]=!flows[key];b.classList.toggle("on",flows[key]);drawCables()}}flowT("b3Data","data");flowT("b3Pow","power");flowT("b3Cool","cooling");'
    +'var sv=document.getElementById("b3Save");if(sv)sv.onclick=function(){if(window.__vahan3DSave){window.__vahan3DSave(S);var o=sv.textContent;sv.textContent="✓ Պահված նախագծին";setTimeout(function(){sv.textContent=o},1700)}else{sv.textContent="(միայն հավելվածում)";setTimeout(function(){sv.textContent="💾 Պահել նախագծին"},1700)}};'
    +'document.getElementById("b3Close").onclick=function(){var o=document.querySelector(".b3-overlay");if(o)o.remove();else try{window.close()}catch(e){}};'
-   +'document.getElementById("b3Enter").onclick=function(){document.getElementById("b3EnterScr").style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)};'
+   +'(function(){var es=document.getElementById("b3EnterScr");function doEnter(){if(!es)return;es.style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)}if(es){es.style.cursor="pointer";es.onclick=doEnter}var eb=document.getElementById("b3EnterBtn");if(eb)eb.onclick=function(ev){ev.stopPropagation();doEnter()};})();'
    +'apply();layout();setTimeout(drawCables,120);window.addEventListener("resize",drawCables);'
    +'})();';
   // building preview floors for the enter screen
@@ -3048,7 +3048,7 @@ function vNetDesign(){
    +'</div><div class="b3-suite"><span class="lbl">SOFTWARE SUITE</span><span class="b3-mod">📊 Monitoring</span><span class="b3-mod">⚙ Orchestration</span><span class="b3-mod">🤖 Automation</span><span class="b3-mod">🛡 Security</span><span class="b3-mod">☁ Cloud</span></div>'
    +'<div class="b3-main"><div class="b3-stage" id="b3Stage"><div class="b3-world" id="b3World"></div><div class="b3-cables" id="b3Cables"></div>'
    +'<div class="b3-legend"><span><i style="background:#3d8bd4"></i>Data flow</span><span><i style="background:#ef5a6a"></i>Power flow</span><span><i style="background:#49c08a"></i>Cooling flow</span></div>'
-   +'<div class="b3-enter" id="b3EnterScr"><div style="text-align:center"><div class="b3-bld" id="b3Enter">'+bld+'</div><div style="margin-top:14px;color:#8b97a9;font-size:13px">⬇ Սեղմիր շենքը՝ ներս մտնելու</div></div></div>'
+   +'<div class="b3-enter" id="b3EnterScr"><div style="text-align:center"><div class="b3-bld" id="b3Enter">'+bld+'</div><button class="b3-btn" id="b3EnterBtn" style="margin-top:16px;font-size:14px;padding:10px 22px;border-color:#49c08a;color:#9fe8c0;background:#13251b">▶ Ներս մտնել շենք</button><div style="margin-top:8px;color:#8b97a9;font-size:12px">(կամ սեղմիր ցանկացած տեղ)</div></div></div>'
    +'</div><div class="b3-side" id="b3Side"><div class="b3-sm">Սեղմիր սարքի վրա՝ տեսնելու, հանելու, փոխելու, միացնելու։</div></div></div></div>';
   return {css:css,body:body,scr:SCR};
  }
