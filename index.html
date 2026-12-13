@@ -3046,12 +3046,26 @@ function vNetDesign(){
    +'function flowT(id,key){var b=document.getElementById(id);b.onclick=function(){flows[key]=!flows[key];b.classList.toggle("on",flows[key]);drawCables()}}flowT("b3Data","data");flowT("b3Pow","power");flowT("b3Cool","cooling");'
    +'var sv=document.getElementById("b3Save");if(sv)sv.onclick=function(){if(window.__vahan3DSave){window.__vahan3DSave(S);var o=sv.textContent;sv.textContent="✓ Պահված նախագծին";setTimeout(function(){sv.textContent=o},1700)}else{sv.textContent="(միայն հավելվածում)";setTimeout(function(){sv.textContent="💾 Պահել նախագծին"},1700)}};'
    +'document.getElementById("b3Close").onclick=function(){var o=document.querySelector(".b3-overlay");if(o)o.remove();else try{window.close()}catch(e){}};'
-   +'(function(){var es=document.getElementById("b3EnterScr");function doEnter(){if(!es)return;es.style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)}if(es){es.style.cursor="pointer";es.onclick=doEnter}var eb=document.getElementById("b3EnterBtn");if(eb)eb.onclick=function(ev){ev.stopPropagation();doEnter()};})();'
+   +'(function(){var es=document.getElementById("b3EnterScr");function doEnter(){if(!es)return;es.style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)}if(es){es.style.cursor="pointer";es.onclick=doEnter}var eb=document.getElementById("b3EnterBtn");if(eb)eb.onclick=function(ev){ev.stopPropagation();doEnter()};if(window.__vahanAutoEnter){window.__vahanAutoEnter=0;setTimeout(doEnter,50)}})();'
    +'apply();layout();setTimeout(drawCables,120);window.addEventListener("resize",drawCables);'
    +'})();';
   // building preview floors for the enter screen
-  var nFloors=Math.max(2,Math.min(8,scene.racks.length+1));
-  var bld='';for(var f=0;f<nFloors;f++){var dc=f===0;var win='';for(var w=0;w<8;w++)win+='<span class="b3-bwin'+(dc?' dc':'')+'" style="opacity:'+(Math.random()>0.3?1:0.25)+'"></span>';bld+='<div class="b3-bfloor">'+win+'</div>'}
+  var bld='<svg width="162" height="250" viewBox="0 0 162 250" xmlns="http://www.w3.org/2000/svg">'
+   +'<defs><linearGradient id="bcab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121d2b"/><stop offset="1" stop-color="#060b12"/></linearGradient>'
+   +'<linearGradient id="bdev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3543"/><stop offset="1" stop-color="#18212c"/></linearGradient></defs>'
+   +'<rect x="6" y="4" width="150" height="242" rx="8" fill="url(#bcab)" stroke="#2d3f54" stroke-width="2"/>'
+   +'<rect x="15" y="12" width="132" height="226" rx="3" fill="#05090f" stroke="#1a2534"/>'
+   +'<rect x="17" y="12" width="4" height="226" fill="#223044"/><rect x="141" y="12" width="4" height="226" fill="#223044"/>';
+  var yy=16;var kinds=['sw','sw','srv','srv','srv','stor','srv','fw','srv','srv','blank','stor','srv','srv'];
+  for(var i=0;i<kinds.length&&yy<230;i++){var k=kinds[i];var h=(k==='stor')?22:(k==='srv'?13:12);
+   if(k==='blank'){bld+='<rect x="24" y="'+yy+'" width="114" height="'+h+'" rx="1.5" fill="#0f151e" stroke="#1a2430"/>';yy+=h+3;continue;}
+   var col=(k==='sw')?'#1d3550':(k==='fw')?'#3a1d24':'url(#bdev)';
+   bld+='<rect x="24" y="'+yy+'" width="114" height="'+h+'" rx="1.5" fill="'+col+'" stroke="#0a0f16"/>';
+   var leds=['#49c08a','#3d8bd4','#f4a73b'];for(var L=0;L<3;L++)bld+='<circle cx="'+(30+L*5)+'" cy="'+(yy+h/2)+'" r="1.6" fill="'+leds[L]+'"/>';
+   if(k==='stor'){for(var b=0;b<8;b++)bld+='<rect x="'+(50+b*10.5)+'" y="'+(yy+3)+'" width="7.5" height="'+(h-6)+'" rx="0.8" fill="#0c1119" stroke="#2a3744"/>';}
+   else{for(var p=0;p<10;p++)bld+='<rect x="'+(52+p*8)+'" y="'+(yy+h/2-2.5)+'" width="5" height="5" rx="0.6" fill="#0c1119" stroke="#30506e"/>';}
+   yy+=h+3;}
+  bld+='</svg>';
   var body='<div class="b3-root"><div class="b3-head">'
    +'<div class="b3-h1">🧊 '+esc(scene.title)+'</div>'
    +'<button class="b3-btn" id="b3Save" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել նախագծին</button>'
@@ -6438,7 +6452,7 @@ function hyperDC3D(){
   if(g('hdcExt'))g('hdcExt').onclick=function(){S.level=0;render()};
   drawInterior();
  }
- function openRack(hall,r,c){ov.remove();try{if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(_){};location.hash='netdesign'}}catch(e){}}
+ function openRack(hall,r,c){ov.remove();window.__vahanAutoEnter=1;try{if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(_){};location.hash='netdesign'}}catch(e){}}
  ov.querySelector('#hdcX').onclick=function(){ov.remove()};
  var onR=function(){if(document.getElementById('hdcOverlay')){if(S.level===1)drawInterior()}};window.addEventListener('resize',onR);
  render();
@@ -6492,7 +6506,7 @@ function wireHyper(){
  var p=g('hy100k');if(p)p.onclick=function(){HY.halls=20;HY.rowsPerHall=100;HY.racksPerRow=50;HY.nav=['campus'];hySave();vHyper()};
  document.querySelectorAll('.hy-hall[data-hall]').forEach(function(el){el.onclick=function(){HY.nav=['hall',+el.getAttribute('data-hall')];vHyper()}});
  document.querySelectorAll('.hy-row[data-row]').forEach(function(el){el.onclick=function(){HY.nav=['row',HY.nav[1],+el.getAttribute('data-row')];vHyper()}});
- document.querySelectorAll('.hy-rack[data-rack]').forEach(function(el){el.onclick=function(){if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(e){};location.hash='netdesign'}}});
+ document.querySelectorAll('.hy-rack[data-rack]').forEach(function(el){el.onclick=function(){window.__vahanAutoEnter=1;if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(e){};location.hash='netdesign'}}});
  document.querySelectorAll('.hy-bread [data-nav]').forEach(function(el){el.onclick=function(){var v=el.getAttribute('data-nav');if(v==='campus')HY.nav=['campus'];else if(v.indexOf('hall:')===0)HY.nav=['hall',+v.split(':')[1]];vHyper()}});
 }
 function vHyper(){var el=(typeof document!=='undefined')?document.getElementById('view'):null;if(!el)return rHyper();el.innerHTML=rHyper();wireHyper();}
