@@ -2510,7 +2510,7 @@ function vNetDesign(){
   return {css:css,body:body,scr:SCR};
  }
  function serverWorkbenchDoc(d){var p=swParts(d);return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n||'Server')+' · ՎԱՀԱՆ workbench</title><style>'+p.css+'</style></head><body>'+p.body+'<script>'+p.scr+'<\/script></body></html>'}
- function serverWorkbench(d){var doc=serverWorkbenchDoc(d);var small=((window.innerWidth||999)<900||/Mobi|Android|iPhone|iPad|iPod|Touch/i.test((navigator&&navigator.userAgent)||''));var w=null;if(!small){try{w=window.open('','_blank','width=1240,height=860')}catch(e){}}
+ function serverWorkbench(d){var doc=serverWorkbenchDoc(d);var w=null;/* always in-app overlay (consistent on desktop + mobile) */
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=swParts(d);var old=document.querySelector('.sv-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='sv-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#07090d;overflow:auto');
@@ -2644,7 +2644,7 @@ function vNetDesign(){
   return {css:css,body:body,scr:SCR};
  }
  function networkWorkbenchDoc(d){var p=nwParts(d);return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n||'Device')+' · ՎԱՀԱՆ</title><style>'+p.css+'</style></head><body>'+p.body+'<script>'+p.scr+'<\/script></body></html>'}
- function networkWorkbench(d){var doc=networkWorkbenchDoc(d);var small=((window.innerWidth||999)<900||/Mobi|Android|iPhone|iPad|iPod|Touch/i.test((navigator&&navigator.userAgent)||''));var w=null;if(!small){try{w=window.open('','_blank','width=1120,height=800')}catch(e){}}
+ function networkWorkbench(d){var doc=networkWorkbenchDoc(d);var w=null;/* always in-app overlay (consistent on desktop + mobile) */
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=nwParts(d);var old=document.querySelector('.nw-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='nw-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#07090d;overflow:auto');
@@ -3061,7 +3061,7 @@ function vNetDesign(){
   try{window.__vahan3DSave=function(S){var items={};for(var k in S.devs){var id=S.devs[k].id;if(id)items[id]=(items[id]||0)+1}
     proj.items=items;save();try{localStorage.setItem('vahan_scene3d',JSON.stringify({sig:sceneSig(items),scene:S}))}catch(e){}
     try{if(typeof kpis==='function')kpis()}catch(e){};try{if(typeof toast==='function')toast('3D փոփոխությունները պահված են նախագծին ✓')}catch(e){}}}catch(e){}
-  var doc=building3DDoc(scene);var small=(typeof window!=='undefined'&&((window.innerWidth||999)<900||/Mobi|Android|iPhone|iPad|iPod|Touch/i.test((navigator&&navigator.userAgent)||'')));var w=null;if(!small){try{w=window.open('','_blank','width=1280,height=880')}catch(e){}}
+  var doc=building3DDoc(scene);var w=null;/* always in-app overlay (consistent on desktop + mobile) */
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=b3Parts(scene);var old=document.querySelector('.b3-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='b3-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000');
