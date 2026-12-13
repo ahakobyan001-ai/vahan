@@ -1640,7 +1640,7 @@ function vNetDesign(){
  let proj=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{items:{}}}catch(e){return{items:{}}}})();
  const save=()=>localStorage.setItem(PK,JSON.stringify(proj));
  let tab='ai';let twinNav=['bldg'],twinZoom=1,twinRender='schematic',twin3d=false;
- let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null};
+ let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null,iso3d:{az:0.0,A:Math.PI/6,scale:1}};
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
  const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config']];
@@ -2507,7 +2507,7 @@ function vNetDesign(){
   return {css:css,body:body,scr:SCR};
  }
  function serverWorkbenchDoc(d){var p=swParts(d);return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n||'Server')+' · ՎԱՀԱՆ workbench</title><style>'+p.css+'</style></head><body>'+p.body+'<script>'+p.scr+'<\/script></body></html>'}
- function serverWorkbench(d){var doc=serverWorkbenchDoc(d);var w=null;try{w=window.open('','_blank','width=1240,height=860')}catch(e){}
+ function serverWorkbench(d){var doc=serverWorkbenchDoc(d);var small=((window.innerWidth||999)<900||/Mobi|Android|iPhone|iPad|iPod|Touch/i.test((navigator&&navigator.userAgent)||''));var w=null;if(!small){try{w=window.open('','_blank','width=1240,height=860')}catch(e){}}
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=swParts(d);var old=document.querySelector('.sv-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='sv-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#07090d;overflow:auto');
@@ -2641,7 +2641,7 @@ function vNetDesign(){
   return {css:css,body:body,scr:SCR};
  }
  function networkWorkbenchDoc(d){var p=nwParts(d);return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n||'Device')+' · ՎԱՀԱՆ</title><style>'+p.css+'</style></head><body>'+p.body+'<script>'+p.scr+'<\/script></body></html>'}
- function networkWorkbench(d){var doc=networkWorkbenchDoc(d);var w=null;try{w=window.open('','_blank','width=1120,height=800')}catch(e){}
+ function networkWorkbench(d){var doc=networkWorkbenchDoc(d);var small=((window.innerWidth||999)<900||/Mobi|Android|iPhone|iPad|iPod|Touch/i.test((navigator&&navigator.userAgent)||''));var w=null;if(!small){try{w=window.open('','_blank','width=1120,height=800')}catch(e){}}
   if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return}
   var p=nwParts(d);var old=document.querySelector('.nw-overlay');if(old)old.remove();
   var ov=document.createElement('div');ov.className='nw-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4000;background:#07090d;overflow:auto');
@@ -3285,9 +3285,10 @@ function vNetDesign(){
  function wireGuide(){document.querySelectorAll('.gd-go').forEach(function(b){b.onclick=function(){tab=b.getAttribute('data-go');render()}});}
 
  /* ===================== FLOORPLAN CAD ===================== */
-  var FP_PAL=[{k:'rack',n:'Rack 42U',w:0.6,h:1.07,c:'#f4a73b'},{k:'crac',n:'CRAC',w:0.9,h:1.8,c:'#49c08a'},{k:'ups',n:'UPS',w:0.6,h:0.85,c:'#ef4e58'},{k:'pdu',n:'PDU',w:0.3,h:0.3,c:'#f2c14e'},{k:'cab',n:'Պահարան',w:0.8,h:0.5,c:'#78a2c8'},{k:'rail',n:'Cold aisle',w:1.2,h:0.3,c:'#5fd0ff'},{k:'desk',n:'Սեղան',w:1.4,h:0.7,c:'#9fb3cc'},{k:'noc',n:'NOC post',w:1.6,h:0.8,c:'#a78bfa'}];
+  var FP_PAL=[{k:'rack',n:'Rack 42U',w:0.6,h:1.07,c:'#f4a73b'},{k:'crac',n:'CRAC',w:0.9,h:1.8,c:'#49c08a'},{k:'crah',n:'CRAH',w:0.9,h:1.0,c:'#49c0b0'},{k:'ups',n:'UPS',w:0.6,h:0.85,c:'#ef4e58'},{k:'batt',n:'Battery',w:0.8,h:0.6,c:'#d46a6a'},{k:'gen',n:'Generator',w:2.5,h:1.2,c:'#f0743c'},{k:'pdu',n:'PDU',w:0.3,h:0.3,c:'#f2c14e'},{k:'cab',n:'Պահարան',w:0.8,h:0.5,c:'#78a2c8'},{k:'rail',n:'Cold aisle',w:1.2,h:0.3,c:'#5fd0ff'},{k:'cage',n:'Cage/ցանց',w:3.0,h:3.0,c:'#8fb0da'},{k:'fire',n:'Հրդ.մարում',w:0.5,h:0.5,c:'#ff7a7a'},{k:'desk',n:'Սեղան',w:1.4,h:0.7,c:'#9fb3cc'},{k:'chair',n:'Աթոռ',w:0.5,h:0.5,c:'#b0b9c6'},{k:'noc',n:'NOC post',w:1.6,h:0.8,c:'#a78bfa'},{k:'door2',n:'Մուտք',w:1.0,h:0.2,c:'#c9d2de'}];
   function fpGet(){if(!proj.floorplan)proj.floorplan={};var f=proj.floorplan;f.walls=f.walls||[];f.doors=f.doors||[];f.equip=f.equip||[];f.dims=f.dims||[];f.view=f.view||{z:46,px:70,py:60};f.grid=f.grid||0.5;f.layers=f.layers||{grid:1,walls:1,dims:1,equip:1};return f}
   function fpSave(){save()}
+ function fpCatId(cat){try{var d=CAT.filter(function(x){return x.c===cat})[0];return d?d.id:null}catch(e){return null}}
   function fpW2S(f,x,y){return [f.view.px+x*f.view.z,f.view.py+y*f.view.z]}
   function fpS2W(f,sx,sy){return [(sx-f.view.px)/f.view.z,(sy-f.view.py)/f.view.z]}
   function fpSnap(f,v){var g=f.grid;return Math.round(v/g)*g}
@@ -3307,12 +3308,13 @@ function vNetDesign(){
    var lay=function(k,lbl){return '<label class="fp-lay"><input type="checkbox" data-lay="'+k+'"'+(f.layers[k]?' checked':'')+'> '+lbl+'</label>'};
    var h='<div class="fp-wrap">';
    h+='<div class="fp-tb"><div class="fp-tbg"><span class="fp-tbl">Գծագրում</span>'
-     +tool('select','Ընտրել/Տեղափ.','🖱')+tool('wall','Պատ (polyline)','📏')+tool('rect','Սենյակ □','▭')+tool('door','Դուռ','🚪')+tool('window','Պատուհան','🪟')+tool('dim','Չափ (dimension)','📐')+tool('erase','Ջնջել','🧽')+tool('pan','Շարժել','✋')+'</div>';
+     +tool('select','Ընտրել/Տեղափ.','🖱')+tool('wall','Պատ (polyline)','📏')+tool('rect','Սենյակ □','▭')+tool('door','Դուռ','🚪')+tool('window','Պատուհան','🪟')+tool('dim','Չափ (dimension)','📐')+tool('dup','Կրկնապատկել','⧉')+tool('erase','Ջնջել','🧽')+tool('pan','Շարժել','✋')+'</div>';
    h+='<div class="fp-tbg"><span class="fp-tbl">Սարք/Կահույք</span>'+pal+'</div>';
    h+='<div class="fp-tbg"><span class="fp-tbl">Շերտ</span>'+lay('grid','Ցանց')+lay('walls','Պատեր')+lay('dims','Չափեր')+lay('equip','Սարքեր')
      +'<span class="fp-tbl">Քայլ</span><select id="fpGrid" class="fp-sel"><option value="0.25">0.25մ</option><option value="0.5">0.5մ</option><option value="1">1մ</option></select>'
      +'<button class="fp-tool" id="fpIso">'+(fpUI.iso?'🧊 3D ✓':'🧊 2D/3D')+'</button>'
      +'<button class="fp-tool" id="fpZin">＋</button><button class="fp-tool" id="fpZout">－</button><button class="fp-tool" id="fpFit">⌂ Fit</button>'
+     +'<span class="fp-tbl">Նախագիծ</span><button class="fp-tool" id="fp3D" style="border-color:#5a86c8;color:#bcd4f5">🏗 3D շենք</button><button class="fp-tool" id="fpSync" style="border-color:#49c08a;color:#9fe8c0">➕ Rack→նախագիծ</button>'
      +'<button class="fp-tool danger" id="fpClr">🗑 Մաքրել</button><button class="fp-tool" id="fpExp">⤓ Export</button></div>';
    h+='</div>';
    h+='<div class="fp-stagewrap"><svg id="fpSvg" class="fp-svg"></svg><div class="fp-hud" id="fpHud"></div></div>';
@@ -3369,21 +3371,21 @@ function vNetDesign(){
    var stat=document.getElementById('fpStat');if(stat)stat.innerHTML='<span>📐 '+fpTotArea(f).toFixed(1)+' մ²</span><span>🧱 '+fpWallLen(f).toFixed(1)+' մ պատ</span><span>🧩 '+f.equip.length+' սարք</span><span>🚪 '+f.doors.length+'</span><span>Քայլ '+f.grid+'մ</span><span>Zoom '+Math.round(f.view.z)+'px/մ</span>';
   }
 
-  function fpIsoSvg(f,W,H){var A=Math.PI/6;var cosA=Math.cos(A),sinA=Math.sin(A);var wh=2.7;
+  function fpIsoSvg(f,W,H){var i3=fpUI.iso3d||{az:0,A:Math.PI/6,scale:1};var A=i3.A,az=i3.az,cosA=Math.cos(A),sinA=Math.sin(A),caz=Math.cos(az),saz=Math.sin(az);var wh=2.7;
    var all=[];f.walls.forEach(function(w){w.forEach(function(p){all.push(p)})});f.equip.forEach(function(e){all.push([e.x,e.y])});
-   if(!all.length)return '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" fill="#6e7a8c" font-size="13">Գծիր պատեր 2D-ում, ապա դիտիր 3D-ում</text>';
+   if(!all.length)return '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" fill="#6e7a8c" font-size="13">Գծիր պատեր 2D-ում, ապա դիտիր 3D-ում · քաշիր՝ պտտելու</text>';
    var xs=all.map(function(p){return p[0]}),ys=all.map(function(p){return p[1]});var minx=Math.min.apply(0,xs),maxx=Math.max.apply(0,xs),miny=Math.min.apply(0,ys),maxy=Math.max.apply(0,ys);
-   var mx=(minx+maxx)/2,my=(miny+maxy)/2;var spanD=Math.max(1,(maxx-minx)+(maxy-miny));
-   var z=Math.min((W*0.8)/Math.max(1,(maxx-minx+maxy-miny)*cosA),(H*0.62)/Math.max(1,(maxx-minx+maxy-miny)*sinA+wh));z=Math.max(10,Math.min(90,z));
-   var cx=W/2,cy=H*0.60;
-   function iso(x,y,zz){return [cx+((x-mx)-(y-my))*cosA*z,cy+((x-mx)+(y-my))*sinA*z-(zz||0)*z]}
+   var mx=(minx+maxx)/2,my=(miny+maxy)/2;
+   var z=Math.min((W*0.78)/Math.max(1,(maxx-minx+maxy-miny)*cosA),(H*0.6)/Math.max(1,(maxx-minx+maxy-miny)*sinA+wh))*(i3.scale||1);z=Math.max(8,Math.min(140,z));
+   var cx=W/2,cy=H*0.58;
+   function iso(x,y,zz){var dx=x-mx,dy=y-my;var rx=dx*caz-dy*saz,ry=dx*saz+dy*caz;return [cx+(rx-ry)*cosA*z,cy+(rx+ry)*sinA*z-(zz||0)*z]}
    var s='';
    /* floors */
    f.walls.forEach(function(w){if(!fpClosed(w))return;var pp=w.map(function(p){var q=iso(p[0],p[1],0);return q[0].toFixed(1)+','+q[1].toFixed(1)});s+='<polygon points="'+pp.join(' ')+'" fill="rgba(90,150,230,.12)" stroke="#3a567a" stroke-width="1"/>'});
    /* walls extruded */
    f.walls.forEach(function(w){for(var i=0;i<w.length-1;i++){var a=w[i],b=w[i+1];var p1=iso(a[0],a[1],0),p2=iso(b[0],b[1],0),p3=iso(b[0],b[1],wh),p4=iso(a[0],a[1],wh);s+='<polygon points="'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+' '+p4[0].toFixed(1)+','+p4[1].toFixed(1)+'" fill="rgba(150,175,205,.22)" stroke="#6980a0" stroke-width="1" stroke-linejoin="round"/>'}});
    /* equipment boxes */
-   f.equip.forEach(function(e){var pal=FP_PAL.filter(function(p){return p.k===e.kind})[0]||{c:'#888'};var hh=e.kind==='rack'?2.0:e.kind==='crac'?1.8:0.9;var hw=e.w/2,hd=e.h/2;var cxw=e.x,cyw=e.y;
+   f.equip.forEach(function(e){var pal=FP_PAL.filter(function(p){return p.k===e.kind})[0]||{c:'#888'};var HH={rack:2.0,crac:1.9,crah:1.0,ups:1.4,batt:0.9,gen:1.4,cage:2.4,cab:0.6,noc:0.75,desk:0.75,chair:0.9,pdu:1.2,rail:0.2,fire:0.9,door2:2.05};var hh=HH[e.kind]||0.8;var hw=e.w/2,hd=e.h/2;var cxw=e.x,cyw=e.y;
     var top=[[cxw-hw,cyw-hd],[cxw+hw,cyw-hd],[cxw+hw,cyw+hd],[cxw-hw,cyw+hd]].map(function(p){var q=iso(p[0],p[1],hh);return q[0].toFixed(1)+','+q[1].toFixed(1)});
     var b1=iso(cxw-hw,cyw+hd,0),b2=iso(cxw+hw,cyw+hd,0),t2=iso(cxw+hw,cyw+hd,hh),t1=iso(cxw-hw,cyw+hd,hh);
     var r1=iso(cxw+hw,cyw-hd,0),rb=iso(cxw+hw,cyw+hd,0),rt=iso(cxw+hw,cyw+hd,hh),r0=iso(cxw+hw,cyw-hd,hh);
@@ -3405,19 +3407,25 @@ function vNetDesign(){
    if(g('fpFit'))g('fpFit').onclick=function(){fpFit(f);fpSave();fpDraw()};
    if(g('fpClr'))g('fpClr').onclick=function(){if(confirm('Մաքրե՞լ ամբողջ հատակագիծը')){f.walls=[];f.doors=[];f.equip=[];f.dims=[];fpUI.draft=[];fpSave();fpDraw()}};
    if(g('fpExp'))g('fpExp').onclick=function(){fpExport(f)};
+   if(g('fp3D'))g('fp3D').onclick=function(){try{building3D()}catch(e){try{if(window.vahanOpen3D)window.vahanOpen3D()}catch(_){}}};
+   if(g('fpSync'))g('fpSync').onclick=function(){var nr=f.equip.filter(function(e){return e.kind==='rack'}).length;if(!nr){alert('Հատակագծում Rack չկա։ Ավելացրու «Rack 42U» սարքը։');return}
+     var accId=fpCatId('Access'),cmpId=fpCatId('Compute'),pduId=fpCatId('Power')||fpCatId('PDU');
+     if(cmpId)proj.items[cmpId]=(proj.items[cmpId]||0)+nr*4;if(accId)proj.items[accId]=(proj.items[accId]||0)+nr;if(pduId)proj.items[pduId]=(proj.items[pduId]||0)+nr;
+     save();if(typeof toast==='function'){try{toast(nr+' rack → նախագիծ ('+(nr*4)+' server, '+nr+' switch)')}catch(e){}}alert(nr+' rack ավելացվեց նախագծին՝ '+(nr*4)+' server + '+nr+' switch + '+nr+' PDU։ Բաց 3D շենքը՝ տեսնելու։')};
    var pt=function(ev){var r=svg.getBoundingClientRect();var e=ev.touches?ev.touches[0]:ev;return [e.clientX-r.left,e.clientY-r.top]};
    var wrld=function(ev,snap){var p=pt(ev);var w=fpS2W(f,p[0],p[1]);if(snap!==false){w=[fpSnap(f,w[0]),fpSnap(f,w[1])]}return w};
-   svg.onpointermove=function(ev){if(fpUI.iso)return;var w=wrld(ev,fpUI.tool!=='select'&&fpUI.tool!=='pan');
+   svg.onpointermove=function(ev){if(fpUI.iso){if(fpUI.drag&&fpUI.drag.mode==='iso'){var p0=pt(ev);fpUI.iso3d.az=fpUI.drag.az+(p0[0]-fpUI.drag.sx)*0.012;fpUI.iso3d.A=Math.max(0.08,Math.min(1.3,fpUI.drag.A-(p0[1]-fpUI.drag.sy)*0.006));fpDraw()}return}var w=wrld(ev,fpUI.tool!=='select'&&fpUI.tool!=='pan');
     if(fpUI.drag&&fpUI.drag.mode==='pan'){var p=pt(ev);f.view.px=fpUI.drag.px+(p[0]-fpUI.drag.sx);f.view.py=fpUI.drag.py+(p[1]-fpUI.drag.sy);fpDraw();return}
     if(fpUI.drag&&fpUI.drag.mode==='move'){f.equip[fpUI.drag.i].x=fpSnap(f,w[0]);f.equip[fpUI.drag.i].y=fpSnap(f,w[1]);fpDraw();return}
     fpUI.hover=w;if(fpUI.tool!=='select'&&fpUI.tool!=='pan')fpDraw()};
-   svg.onpointerdown=function(ev){if(fpUI.iso)return;ev.preventDefault();var raw=wrld(ev,false);var w=wrld(ev,true);var t=fpUI.tool;
+   svg.onpointerdown=function(ev){if(fpUI.iso){ev.preventDefault();var p0=pt(ev);fpUI.drag={mode:'iso',sx:p0[0],sy:p0[1],az:fpUI.iso3d.az,A:fpUI.iso3d.A};try{svg.setPointerCapture(ev.pointerId)}catch(e){}return}ev.preventDefault();var raw=wrld(ev,false);var w=wrld(ev,true);var t=fpUI.tool;
     try{svg.setPointerCapture(ev.pointerId)}catch(e){}
     if(t==='pan'){var p=pt(ev);fpUI.drag={mode:'pan',sx:p[0],sy:p[1],px:f.view.px,py:f.view.py};return}
     if(t==='select'){var hi=fpHitEquip(f,raw[0],raw[1]);fpUI.sel=hi;if(hi>=0)fpUI.drag={mode:'move',i:hi};fpDraw();return}
     if(t==='erase'){var he=fpHitEquip(f,raw[0],raw[1]);if(he>=0){f.equip.splice(he,1);fpSave();fpDraw();return}var nw=fpNearWall(f,raw[0],raw[1]);
       var hd=-1;f.doors.forEach(function(d,di){if(Math.hypot(d.x-raw[0],d.y-raw[1])<0.5)hd=di});if(hd>=0){f.doors.splice(hd,1);fpSave();fpDraw();return}
       /* delete nearest wall if click near a vertex */var bw=-1,bd=0.4;f.walls.forEach(function(wl,wi){wl.forEach(function(p){var dd=Math.hypot(p[0]-raw[0],p[1]-raw[1]);if(dd<bd){bd=dd;bw=wi}})});if(bw>=0){f.walls.splice(bw,1);fpSave();fpDraw()}return}
+    if(t==='dup'){var hd2=fpHitEquip(f,raw[0],raw[1]);if(hd2>=0){var src=f.equip[hd2];f.equip.push({x:src.x+f.grid*2,y:src.y+f.grid*2,w:src.w,h:src.h,kind:src.kind,rot:src.rot||0});fpUI.sel=f.equip.length-1;fpSave();fpDraw()}return}
     if(t.indexOf('eq:')===0){var kind=t.slice(3);var pal=FP_PAL.filter(function(p){return p.k===kind})[0];f.equip.push({x:w[0],y:w[1],w:pal.w,h:pal.h,kind:kind,rot:0});fpUI.sel=f.equip.length-1;fpSave();fpDraw();return}
     if(t==='door'||t==='window'){var n=fpNearWall(f,raw[0],raw[1]);if(n){f.doors.push({x:n.x,y:n.y,ang:n.ang,w:t==='door'?0.9:1.2,type:t});fpSave();fpDraw()}return}
     if(t==='dim'){fpUI.draft.push(w);if(fpUI.draft.length===2){f.dims.push([fpUI.draft[0][0],fpUI.draft[0][1],fpUI.draft[1][0],fpUI.draft[1][1]]);fpUI.draft=[];fpSave()}fpDraw();return}
@@ -3426,7 +3434,7 @@ function vNetDesign(){
    };
    svg.onpointerup=function(ev){if(fpUI.drag&&(fpUI.drag.mode==='move'||fpUI.drag.mode==='pan'))fpSave();fpUI.drag=null};
    svg.ondblclick=function(ev){if(fpUI.tool==='wall'&&fpUI.draft.length>=2){f.walls.push(fpUI.draft.slice());fpUI.draft=[];fpSave();fpDraw()}};
-   svg.onwheel=function(ev){if(fpUI.iso)return;ev.preventDefault();var p=pt(ev);var before=fpS2W(f,p[0],p[1]);f.view.z=Math.max(12,Math.min(160,f.view.z*(ev.deltaY<0?1.1:0.9)));var after=fpW2S(f,before[0],before[1]);f.view.px+=p[0]-after[0];f.view.py+=p[1]-after[1];fpDraw()};
+   svg.onwheel=function(ev){ev.preventDefault();if(fpUI.iso){fpUI.iso3d.scale=Math.max(0.3,Math.min(4,(fpUI.iso3d.scale||1)*(ev.deltaY<0?1.12:0.9)));fpDraw();return}var p=pt(ev);var before=fpS2W(f,p[0],p[1]);f.view.z=Math.max(12,Math.min(160,f.view.z*(ev.deltaY<0?1.1:0.9)));var after=fpW2S(f,before[0],before[1]);f.view.px+=p[0]-after[0];f.view.py+=p[1]-after[1];fpDraw()};
    document.onkeydown=function(ev){if(tab!=='floorplan')return;if(ev.key==='Escape'){fpUI.draft=[];fpDraw()}else if(ev.key==='Enter'&&fpUI.tool==='wall'&&fpUI.draft.length>=2){f.walls.push(fpUI.draft.slice());fpUI.draft=[];fpSave();fpDraw()}else if((ev.key==='Delete'||ev.key==='Backspace')&&fpUI.sel>=0){f.equip.splice(fpUI.sel,1);fpUI.sel=-1;fpSave();fpDraw()}else if((ev.key==='r'||ev.key==='R')&&fpUI.sel>=0){f.equip[fpUI.sel].rot=((f.equip[fpUI.sel].rot||0)+90)%360;fpSave();fpDraw()}};
    setTimeout(function(){fpDraw()},30);
   }
