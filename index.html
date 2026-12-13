@@ -765,6 +765,18 @@ body{font-family:var(--font-ui)}
 .fp-svg{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .fp-status{display:flex;gap:7px;flex-wrap:wrap;padding:8px 11px;border-top:1px solid var(--line2);font-size:11px;color:#9fb0c6;background:#0d121b}
 .fp-status span{background:#0b0f16;border:1px solid #1c2736;border-radius:5px;padding:3px 8px}
+.hdc-overlay{position:fixed;inset:0;z-index:4000;background:#05080d;display:flex;flex-direction:column}
+.hdc-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1c2430;background:linear-gradient(180deg,#0e141f,#0a0e16);flex-wrap:wrap}
+.hdc-bar b{font-size:14px;color:#eaf1fb}.hdc-sub{font-size:11px;color:#8b97a9}
+.hdc-ctrls{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hdc-hc{font-size:12px;color:#cdd6e2;min-width:74px;text-align:center}
+.hdc-mini{background:#141c29;border:1px solid #2a3647;color:#cdd6e2;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}.hdc-mini:hover{border-color:#5a86c8}
+.hdc-x{width:30px;height:30px;border-radius:8px;border:1px solid #2a3647;background:#141c29;color:#cdd6e2;cursor:pointer;font-size:14px}.hdc-x:hover{border-color:#ef8089;color:#ef8089}
+.hdc-stage{flex:1;min-height:0;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 10%,#0f1a2a,#05080d)}
+.hdc-foot{padding:7px 14px;border-top:1px solid #1c2430;background:#0a0e16;font-size:11px;color:#8b97a9}
+.hdc-enter{position:absolute;left:0;right:0;bottom:7%;display:flex;justify-content:center;pointer-events:none}
+.hdc-btn{pointer-events:auto;border:1px solid #2f5a3a;background:rgba(19,37,27,.92);color:#9fe8c0;border-radius:10px;padding:12px 26px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 34px rgba(0,0,0,.5)}.hdc-btn:hover{border-color:#49e08a;background:rgba(27,51,37,.95)}
+.hdc-rack{transition:opacity .1s}.hdc-rack:hover{opacity:1;stroke:#fff;stroke-width:1.2}
 @media(max-width:780px){.fp-stagewrap{height:380px}.fp-tool span:not(.fp-sw){display:none}.fp-tool{padding:7px 9px}}
 </style>
 </head>
@@ -3226,8 +3238,8 @@ function vNetDesign(){
     '<div class="hd-topo">Form-factorս <b>'+esc(ty.form)+'</b> ('+ty.floors+' հարկ) · Coolingս <b>'+esc(ty.cool)+'</b> · PUE '+ty.pue+' · Tier '+ty.tier+'<br>'+
     'Topologyս spine-leaf (non-blocking) · '+pod.core+'× spine · '+pod.acc48+'× leaf/ToR · '+pod.srv+'× compute'+(ty.gpuPct>0.3?' (GPU-dense)':'')+' · '+pod.san+'× NVMe · '+pod.ngfw+'× NGFW · '+pod.ups+'× UPS<br>'+
     'Campus = ~'+pods.toLocaleString()+' POD · '+t.gpuRacks.toLocaleString()+' GPU-rack · '+t.ups+'× UPS · '+t.crac+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAC')+' · '+t.facilityMW+' MW facility</div>'+
-    '<div class="hd-btns"><button class="btn primary" id="hdGen">🏗 Գեներ. POD նախագիծ</button>'+
-     '<button class="btn" id="hdd3d">🧊 3D շենք</button><button class="btn" id="hddArch">🗺 Արխ. դիագրամ</button><button class="btn" id="hddExp">🔍 Explorer (շենք)</button></div></div>';
+    '<div class="hd-btns"><button class="btn primary" id="hdcFull" style="background:#16243a;border-color:#5a86c8;color:#bcd4f5">🏙 3D դատակենտրոն (ամբողջ՝ շենք + ռաքեր)</button>'+
+     '<button class="btn" id="hdGen">🏗 Գեներ. POD նախագիծ</button><button class="btn" id="hdd3d">🧊 POD 3D (մեկ rack)</button><button class="btn" id="hddArch">🗺 Արխ. դիագրամ</button><button class="btn" id="hddExp">🔍 Explorer</button></div></div>';
  }
  function wireHyperDC(){var g=function(id){return document.getElementById(id)};
   document.querySelectorAll('[data-hyt]').forEach(function(b){b.onclick=function(){hySetType(b.getAttribute('data-hyt'));tab='hyperdc';render()}});
@@ -3236,6 +3248,7 @@ function vNetDesign(){
   var dfl=g('hdDflt');if(dfl)dfl.onclick=function(){var ty=hyType();HY.halls=ty.dflt.halls;HY.rowsPerHall=ty.dflt.rowsPerHall;HY.racksPerRow=ty.dflt.racksPerRow;hySave();tab='hyperdc';render()};
   var p=g('hd100k');if(p)p.onclick=function(){HY.halls=20;HY.rowsPerHall=100;HY.racksPerRow=50;hySave();tab='hyperdc';render()};
   function gen(){proj.items=hyPod();save();if(typeof kpis==='function')kpis();if(typeof toast==='function')toast('⚡ '+hyType().n+' POD գեներացված է որպես նախագիծ ✓')}
+  var hf=g('hdcFull');if(hf)hf.onclick=function(){hyperDC3D()};
   var gn=g('hdGen');if(gn)gn.onclick=function(){gen();tab='hyperdc';render()};
   var b3=g('hdd3d');if(b3)b3.onclick=function(){gen();building3D()};
   var ba=g('hddArch');if(ba)ba.onclick=function(){gen();tab='archdiag';render()};
@@ -6283,6 +6296,132 @@ function hyRow(h,rw){var n=HY.racksPerRow;var show=Math.min(n,80);var html='';
  if(n>show)html+='<div class="hy-rack hy-more2">+'+(n-show)+'</div>';
  return '<div class="hy-rackrow">'+html+'</div><div class="hy-hint">🖱 Սեղմիր ռաքի վրա՝ 3D-ով ներսը տեսնելու</div>';
 }
+/* ===================== HYPERSCALE DC 3D ===================== */
+function hyExteriorSvg(ty,t){var W=1000,H=560;var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">';
+ s+='<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2d4a"/><stop offset="0.55" stop-color="#3a4a64"/><stop offset="0.8" stop-color="#8a7a66"/><stop offset="1" stop-color="#b89a74"/></linearGradient>'
+ +'<linearGradient id="hcorten" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b5663a"/><stop offset="0.5" stop-color="#8f4a28"/><stop offset="1" stop-color="#6e3a20"/></linearGradient>'
+ +'<linearGradient id="hglass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4866"/><stop offset="1" stop-color="#0e1b2c"/></linearGradient></defs>';
+ s+='<rect width="'+W+'" height="'+H+'" fill="url(#hsky)"/>';
+ /* distant mountains */
+ s+='<path d="M0,250 L160,205 L320,245 L520,195 L720,240 L880,210 L1000,245 L1000,300 L0,300 Z" fill="#4a4258" opacity="0.5"/>';
+ /* ground */
+ s+='<rect y="360" width="'+W+'" height="200" fill="#b7a383"/>';
+ s+='<rect y="360" width="'+W+'" height="200" fill="url(#g1)"/>';
+ /* building main mass: left stone fins + center corten + right louvers */
+ var by=150,bh=215;
+ /* right louver wing */
+ s+='<rect x="640" y="'+(by+30)+'" width="300" height="'+(bh-30)+'" fill="#3a2a20"/>';
+ for(var i=0;i<34;i++){s+='<rect x="'+(646+i*8.5)+'" y="'+(by+34)+'" width="4" height="'+(bh-38)+'" fill="#9a5a34" opacity="'+(0.6+hyRand(i)*0.4)+'"/>'}
+ /* center corten with glass entrance */
+ s+='<rect x="330" y="'+by+'" width="320" height="'+bh+'" fill="url(#hcorten)"/>';
+ for(var p=0;p<9;p++)s+='<line x1="'+(330+p*35.5)+'" y1="'+by+'" x2="'+(330+p*35.5)+'" y2="'+(by+bh)+'" stroke="#000" stroke-width="0.6" opacity="0.25"/>';
+ for(var q=0;q<6;q++)s+='<line x1="330" y1="'+(by+q*36)+'" x2="650" y2="'+(by+q*36)+'" stroke="#000" stroke-width="0.6" opacity="0.2"/>';
+ /* tall glass entrance recessed */
+ s+='<rect x="360" y="'+(by+60)+'" width="130" height="'+(bh-60)+'" fill="url(#hglass)"/>';
+ for(var gm=0;gm<7;gm++)s+='<line x1="'+(360+gm*18.5)+'" y1="'+(by+60)+'" x2="'+(360+gm*18.5)+'" y2="'+(by+bh)+'" stroke="#4a6a8a" stroke-width="1" opacity="0.6"/>';
+ for(var gh=0;gh<6;gh++)s+='<line x1="360" y1="'+(by+60+gh*25)+'" x2="490" y2="'+(by+60+gh*25)+'" stroke="#4a6a8a" stroke-width="1" opacity="0.5"/>';
+ /* left stone fin wing */
+ s+='<rect x="60" y="'+(by-8)+'" width="275" height="'+(bh+8)+'" fill="#c2b092"/>';
+ for(var f=0;f<40;f++){var sh=hyRand(f*3);s+='<rect x="'+(62+f*6.8)+'" y="'+(by-8)+'" width="4.4" height="'+(bh+8)+'" fill="'+(sh>0.5?'#cbbc9e':'#b3a082')+'"/>'}
+ /* roof line slight slope (sawtooth hint) */
+ s+='<path d="M60,'+(by-8)+' L335,'+(by-18)+' L650,'+by+' L940,'+(by+20)+' L940,'+(by+6)+' L650,'+(by-14)+' L335,'+(by-30)+' L60,'+(by-20)+' Z" fill="#8a7256"/>';
+ /* building shadow on ground */
+ s+='<ellipse cx="500" cy="372" rx="470" ry="18" fill="#000" opacity="0.22"/>';
+ /* desert foreground: gravel speckles, cacti, agave, boulders */
+ for(var sp=0;sp<120;sp++)s+='<circle cx="'+(hyRand(sp)*W)+'" cy="'+(380+hyRand(sp+9)*170)+'" r="'+(0.8+hyRand(sp+3)*1.6)+'" fill="#8a7658" opacity="0.5"/>';
+ /* saguaro cacti */
+ function cactus(x,y,sc){return '<g transform="translate('+x+','+y+') scale('+sc+')"><rect x="-6" y="-70" width="12" height="70" rx="6" fill="#3d6b3a"/><rect x="-26" y="-50" width="10" height="34" rx="5" fill="#3d6b3a"/><rect x="-26" y="-52" width="10" height="12" rx="5" fill="#3d6b3a"/><rect x="16" y="-44" width="10" height="28" rx="5" fill="#417540"/><rect x="16" y="-46" width="10" height="12" rx="5" fill="#417540"/></g>'}
+ s+=cactus(120,430,1.1)+cactus(880,450,1.3)+cactus(70,500,1.5)+cactus(960,420,0.9);
+ /* agave (star) */
+ function agave(x,y,sc){var g='<g transform="translate('+x+','+y+') scale('+sc+')">';for(var a=0;a<9;a++){var an=a/9*Math.PI*2;g+='<path d="M0,0 L'+(Math.cos(an)*22).toFixed(1)+','+(Math.sin(an)*10-4).toFixed(1)+' L'+(Math.cos(an+0.2)*6).toFixed(1)+','+(Math.sin(an+0.2)*4).toFixed(1)+' Z" fill="#5a8a5a" opacity="0.9"/>'}return g+'</g>'}
+ s+=agave(250,500,1.2)+agave(760,510,1.0)+agave(620,480,0.8);
+ /* boulders */
+ s+='<ellipse cx="420" cy="500" rx="30" ry="16" fill="#7a6a54"/><ellipse cx="560" cy="520" rx="24" ry="13" fill="#6e5f4a"/>';
+ /* cars for scale */
+ function car(x,y,c){return '<g transform="translate('+x+','+y+')"><rect x="-22" y="-8" width="44" height="12" rx="4" fill="'+c+'"/><rect x="-13" y="-15" width="26" height="9" rx="4" fill="'+c+'" opacity="0.85"/><circle cx="-13" cy="5" r="4" fill="#111"/><circle cx="13" cy="5" r="4" fill="#111"/></g>'}
+ s+=car(720,350,'#2a3a4a')+car(790,356,'#8a8a90')+car(860,352,'#3a3a3a');
+ /* people silhouettes */
+ function ppl(x,y,c){return '<g transform="translate('+x+','+y+')"><circle cx="0" cy="-16" r="4" fill="'+c+'"/><rect x="-3.5" y="-12" width="7" height="16" rx="3" fill="'+c+'"/></g>'}
+ s+=ppl(300,350,'#d8d0c4')+ppl(330,352,'#b04030')+ppl(360,350,'#2a4a6a')+ppl(540,356,'#e0e0e0');
+ return s+'</svg>';
+}
+function hyInterior3D(scene){/* returns svg string from scene {az,scale,rows,cols,W,H,hot} */
+ var W=scene.W,H=scene.H,az=scene.az,A=Math.PI/6.2,z=scene.z,cosA=Math.cos(A),sinA=Math.sin(A),caz=Math.cos(az),saz=Math.sin(az);
+ var rows=scene.rows,cols=scene.cols,cx=W/2,cy=H*0.42,mx=cols/2,my=rows*1.5/2;
+ function iso(x,y,zz){var dx=x-mx,dy=y-my,rx=dx*caz-dy*saz,ry=dx*saz+dy*caz;return [cx+(rx-ry)*cosA*z,cy+(rx+ry)*sinA*z-(zz||0)*z]}
+ var s='';
+ /* floor slab */
+ var fl=[iso(-1,-1,0),iso(cols+1,-1,0),iso(cols+1,rows*1.5+1,0),iso(-1,rows*1.5+1,0)].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)});
+ s+='<polygon points="'+fl.join(' ')+'" fill="#0c1420" stroke="#1c2838" stroke-width="1"/>';
+ /* floor grid */
+ for(var gx=0;gx<=cols;gx+=2){var a=iso(gx,-1,0),b=iso(gx,rows*1.5+1,0);s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#16222f" stroke-width="0.5"/>'}
+ /* racks: rows separated by aisles (each "row" occupies y=r*1.5) */
+ var cells=[];
+ for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var util=0.3+hyRand(scene.hall*9900+r*cols+c)*0.68;cells.push({r:r,c:c,u:util})}
+ /* sort back-to-front for painter order */
+ cells.sort(function(A2,B2){return (A2.r+A2.c)-(B2.r+B2.c)});
+ cells.forEach(function(cl){var x=cl.c,y=cl.r*1.5,hcol=hyHeat(cl.u),h=1.1;
+  var t0=iso(x,y,0),t1=iso(x+0.85,y,0),t2=iso(x+0.85,y+0.9,0),t3=iso(x,y+0.9,0);
+  var p0=iso(x,y,h),p1=iso(x+0.85,y,h),p2=iso(x+0.85,y+0.9,h),p3=iso(x,y+0.9,h);
+  /* left face */
+  s+='<polygon points="'+t0[0].toFixed(1)+','+t0[1].toFixed(1)+' '+t3[0].toFixed(1)+','+t3[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+' '+p0[0].toFixed(1)+','+p0[1].toFixed(1)+'" fill="#10161f" stroke="#05080d" stroke-width="0.4"/>';
+  /* right face */
+  s+='<polygon points="'+t3[0].toFixed(1)+','+t3[1].toFixed(1)+' '+t2[0].toFixed(1)+','+t2[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+'" fill="#1a2430" stroke="#05080d" stroke-width="0.4"/>';
+  /* top (lit by util) */
+  s+='<polygon class="hdc-rack" data-r="'+cl.r+'" data-c="'+cl.c+'" points="'+p0[0].toFixed(1)+','+p0[1].toFixed(1)+' '+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+'" fill="'+hcol+'" opacity="0.92" stroke="#05080d" stroke-width="0.4"/>';
+ });
+ return s;
+}
+/* exported for test */
+function hyperDC3D(){
+ if(document.getElementById('hdcOverlay'))return;
+ var t=hyTotals(),ty=t.ty;var small=((window.innerWidth||999)<900);
+ var S={level:0,hall:0,az:0.55,scale:1,drag:null,raf:null};
+ var ov=document.createElement('div');ov.className='hdc-overlay';ov.id='hdcOverlay';
+ ov.innerHTML='<div class="hdc-bar"><b>🏙 '+esc(ty.n)+' · 3D դատակենտրոն</b><span class="hdc-sub">'+t.racks.toLocaleString()+' rack · '+t.facilityMW+' MW · '+HY.halls+' hall</span><span class="hdc-ctrls" id="hdcCtrls"></span><button class="hdc-x" id="hdcX">✕</button></div>'
+  +'<div class="hdc-stage" id="hdcStage"></div><div class="hdc-foot" id="hdcFoot"></div>';
+ document.body.appendChild(ov);
+ var stage=ov.querySelector('#hdcStage');
+ function scn(){var r=stage.getBoundingClientRect();var W=Math.max(360,r.width),H=Math.max(300,r.height);
+  var rows=Math.min(HY.rowsPerHall,small?10:16),cols=Math.min(HY.racksPerRow,small?16:26);
+  var fitZ=Math.min((W*0.84)/Math.max(1,(cols+rows*1.5)*0.72),(H*0.62)/Math.max(1,(cols+rows*1.5)*0.42));
+  var z=Math.max(5,Math.min(70,fitZ*S.scale));
+  return {W:W,H:H,az:S.az,z:z,rows:rows,cols:cols,hall:S.hall};}
+ function drawInterior(){var sv=document.getElementById('hdcSvg');if(!sv)return;var sc=scn();sv.setAttribute('viewBox','0 0 '+sc.W+' '+sc.H);sv.innerHTML=hyInterior3D(sc);sv._rows=sc.rows;sv._cols=sc.cols;}
+ function render(){
+  if(S.level===0){
+   stage.innerHTML=hyExteriorSvg(ty,t)+'<div class="hdc-enter"><button class="hdc-btn primary" id="hdcEnter">▶ Ներս մտնել դատակենտրոն</button></div>';
+   ov.querySelector('#hdcCtrls').innerHTML='';
+   ov.querySelector('#hdcFoot').innerHTML='🏢 '+esc(ty.form||'datacenter')+' · '+ty.tier+' Tier · '+HY.halls+' hall · սեղմիր՝ ներս մտնելու';
+   var eb=document.getElementById('hdcEnter');if(eb)eb.onclick=function(){S.level=1;render()};
+   return;
+  }
+  stage.innerHTML='<svg id="hdcSvg" style="width:100%;height:100%;display:block;touch-action:none;cursor:grab"></svg>';
+  ov.querySelector('#hdcCtrls').innerHTML='<button class="hdc-mini" id="hdcPrev">◀</button><span class="hdc-hc">Hall '+(S.hall+1)+'/'+HY.halls+'</span><button class="hdc-mini" id="hdcNext">▶</button><button class="hdc-mini" id="hdcZin">＋</button><button class="hdc-mini" id="hdcZout">－</button><button class="hdc-mini" id="hdcRst">↺</button><button class="hdc-mini" id="hdcExt">🏢 Դուրս</button>';
+  var sc0=scn();
+  ov.querySelector('#hdcFoot').innerHTML='🖱 Քաշիր՝ պտտելու · անիվ/＋－՝ զում · ցուցադ. '+(sc0.rows*sc0.cols).toLocaleString()+' / '+(HY.rowsPerHall*HY.racksPerRow).toLocaleString()+' rack այս hall-ում · սեղմիր ռաքին՝ ներսը 3D';
+  var sv=document.getElementById('hdcSvg');
+  sv.addEventListener('pointerdown',function(e){if(e.target.classList&&e.target.classList.contains('hdc-rack'))return;S.drag={x:e.clientX,az:S.az};try{sv.setPointerCapture(e.pointerId)}catch(_){}});
+  sv.addEventListener('pointermove',function(e){if(!S.drag)return;S.az=S.drag.az+(e.clientX-S.drag.x)*0.01;if(S.raf)return;S.raf=requestAnimationFrame(function(){S.raf=null;drawInterior()})});
+  sv.addEventListener('pointerup',function(){S.drag=null});
+  sv.addEventListener('wheel',function(e){e.preventDefault();S.scale=Math.max(0.35,Math.min(5,S.scale*(e.deltaY<0?1.14:0.88)));drawInterior()},{passive:false});
+  sv.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('hdc-rack')){openRack(S.hall,e.target.getAttribute('data-r'),e.target.getAttribute('data-c'))}});
+  var g=function(id){return document.getElementById(id)};
+  if(g('hdcPrev'))g('hdcPrev').onclick=function(){S.hall=(S.hall-1+HY.halls)%HY.halls;ov.querySelector('.hdc-hc').textContent='Hall '+(S.hall+1)+'/'+HY.halls;drawInterior()};
+  if(g('hdcNext'))g('hdcNext').onclick=function(){S.hall=(S.hall+1)%HY.halls;ov.querySelector('.hdc-hc').textContent='Hall '+(S.hall+1)+'/'+HY.halls;drawInterior()};
+  if(g('hdcZin'))g('hdcZin').onclick=function(){S.scale=Math.min(5,S.scale*1.2);drawInterior()};
+  if(g('hdcZout'))g('hdcZout').onclick=function(){S.scale=Math.max(0.35,S.scale/1.2);drawInterior()};
+  if(g('hdcRst'))g('hdcRst').onclick=function(){S.az=0.55;S.scale=1;drawInterior()};
+  if(g('hdcExt'))g('hdcExt').onclick=function(){S.level=0;render()};
+  drawInterior();
+ }
+ function openRack(hall,r,c){ov.remove();try{if(window.vahanOpen3D){window.vahanOpen3D()}else{try{localStorage.setItem('vahan_open3d','1')}catch(_){};location.hash='netdesign'}}catch(e){}}
+ ov.querySelector('#hdcX').onclick=function(){ov.remove()};
+ var onR=function(){if(document.getElementById('hdcOverlay')){if(S.level===1)drawInterior()}};window.addEventListener('resize',onR);
+ render();
+}
+
+
 function rHyper(){hyLoad();
  var body;if(HY.nav[0]==='campus')body=hyCampus();else if(HY.nav[0]==='hall')body=hyHall(HY.nav[1]);else body=hyRow(HY.nav[1],HY.nav[2]);
  return '<style>'+
