@@ -6345,30 +6345,53 @@ function hyExteriorSvg(ty,t){var W=1000,H=560;var s='<svg viewBox="0 0 '+W+' '+H
  s+=ppl(300,350,'#d8d0c4')+ppl(330,352,'#b04030')+ppl(360,350,'#2a4a6a')+ppl(540,356,'#e0e0e0');
  return s+'</svg>';
 }
-function hyInterior3D(scene){/* returns svg string from scene {az,scale,rows,cols,W,H,hot} */
- var W=scene.W,H=scene.H,az=scene.az,A=Math.PI/6.2,z=scene.z,cosA=Math.cos(A),sinA=Math.sin(A),caz=Math.cos(az),saz=Math.sin(az);
- var rows=scene.rows,cols=scene.cols,cx=W/2,cy=H*0.42,mx=cols/2,my=rows*1.5/2;
+function hyInterior3D(scene){
+ var W=scene.W,H=scene.H,az=scene.az,A=Math.PI/6.4,z=scene.z,cosA=Math.cos(A),sinA=Math.sin(A),caz=Math.cos(az),saz=Math.sin(az);
+ var rows=scene.rows,cols=scene.cols;
+ /* world extents for centering */
+ var rowY=function(r){return Math.floor(r/2)*2.25+(r%2)*0.98};
+ var maxY=rowY(rows-1)+0.9, maxX=cols*1.0;
+ var cx=W/2,cy=H*0.40,mx=maxX/2,my=maxY/2;
  function iso(x,y,zz){var dx=x-mx,dy=y-my,rx=dx*caz-dy*saz,ry=dx*saz+dy*caz;return [cx+(rx-ry)*cosA*z,cy+(rx+ry)*sinA*z-(zz||0)*z]}
+ function P(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}
+ function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
  var s='';
- /* floor slab */
- var fl=[iso(-1,-1,0),iso(cols+1,-1,0),iso(cols+1,rows*1.5+1,0),iso(-1,rows*1.5+1,0)].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)});
- s+='<polygon points="'+fl.join(' ')+'" fill="#0c1420" stroke="#1c2838" stroke-width="1"/>';
- /* floor grid */
- for(var gx=0;gx<=cols;gx+=2){var a=iso(gx,-1,0),b=iso(gx,rows*1.5+1,0);s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#16222f" stroke-width="0.5"/>'}
- /* racks: rows separated by aisles (each "row" occupies y=r*1.5) */
+ /* ambient blue glow + ceiling light strips */
+ s+='<defs><radialGradient id="hamb" cx="50%" cy="25%" r="75%"><stop offset="0" stop-color="#1c3a5c"/><stop offset="1" stop-color="#05080d"/></radialGradient>'
+  +'<linearGradient id="hrk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232c3a"/><stop offset="0.5" stop-color="#141b26"/><stop offset="1" stop-color="#0b0f16"/></linearGradient>'
+  +'<linearGradient id="hflr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121c2b"/><stop offset="1" stop-color="#0a1019"/></linearGradient></defs>';
+ s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#hamb)"/>';
+ /* floor slab (raised floor) */
+ var pad=1.4;
+ var f0=iso(-pad,-pad,0),f1=iso(maxX+pad,-pad,0),f2=iso(maxX+pad,maxY+pad,0),f3=iso(-pad,maxY+pad,0);
+ s+='<polygon points="'+P(f0)+' '+P(f1)+' '+P(f2)+' '+P(f3)+'" fill="url(#hflr)" stroke="#223247" stroke-width="1"/>';
+ /* floor tile grid */
+ for(var gx=0;gx<=maxX;gx+=1){var a=iso(gx-0.5,-pad,0),b=iso(gx-0.5,maxY+pad,0);s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#182532" stroke-width="0.5"/>'}
+ for(var gy=0;gy<=maxY;gy+=1.1){var a2=iso(-pad,gy,0),b2=iso(maxX+pad,gy,0);s+='<line x1="'+a2[0].toFixed(1)+'" y1="'+a2[1].toFixed(1)+'" x2="'+b2[0].toFixed(1)+'" y2="'+b2[1].toFixed(1)+'" stroke="#182532" stroke-width="0.5"/>'}
+ /* ceiling light strips (above, bright blue-white bars) */
+ var ch=4.2;
+ for(var li=0;li<Math.max(2,Math.floor(maxY/2.2));li++){var ly=li*2.25+0.5;var c0=iso(-pad+0.5,ly,ch),c1=iso(maxX+pad-0.5,ly,ch);s+='<line x1="'+c0[0].toFixed(1)+'" y1="'+c0[1].toFixed(1)+'" x2="'+c1[0].toFixed(1)+'" y2="'+c1[1].toFixed(1)+'" stroke="#bcd8ff" stroke-width="3" opacity="0.5" stroke-linecap="round"/><line x1="'+c0[0].toFixed(1)+'" y1="'+c0[1].toFixed(1)+'" x2="'+c1[0].toFixed(1)+'" y2="'+c1[1].toFixed(1)+'" stroke="#8fb8e8" stroke-width="8" opacity="0.12" stroke-linecap="round"/>'}
+ /* build racks list */
  var cells=[];
- for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var util=0.3+hyRand(scene.hall*9900+r*cols+c)*0.68;cells.push({r:r,c:c,u:util})}
- /* sort back-to-front for painter order */
- cells.sort(function(A2,B2){return (A2.r+A2.c)-(B2.r+B2.c)});
- cells.forEach(function(cl){var x=cl.c,y=cl.r*1.5,hcol=hyHeat(cl.u),h=1.1;
-  var t0=iso(x,y,0),t1=iso(x+0.85,y,0),t2=iso(x+0.85,y+0.9,0),t3=iso(x,y+0.9,0);
-  var p0=iso(x,y,h),p1=iso(x+0.85,y,h),p2=iso(x+0.85,y+0.9,h),p3=iso(x,y+0.9,h);
-  /* left face */
-  s+='<polygon points="'+t0[0].toFixed(1)+','+t0[1].toFixed(1)+' '+t3[0].toFixed(1)+','+t3[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+' '+p0[0].toFixed(1)+','+p0[1].toFixed(1)+'" fill="#10161f" stroke="#05080d" stroke-width="0.4"/>';
-  /* right face */
-  s+='<polygon points="'+t3[0].toFixed(1)+','+t3[1].toFixed(1)+' '+t2[0].toFixed(1)+','+t2[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+'" fill="#1a2430" stroke="#05080d" stroke-width="0.4"/>';
-  /* top (lit by util) */
-  s+='<polygon class="hdc-rack" data-r="'+cl.r+'" data-c="'+cl.c+'" points="'+p0[0].toFixed(1)+','+p0[1].toFixed(1)+' '+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+' '+p3[0].toFixed(1)+','+p3[1].toFixed(1)+'" fill="'+hcol+'" opacity="0.92" stroke="#05080d" stroke-width="0.4"/>';
+ for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var util=0.28+hyRand(scene.hall*9900+r*cols+c)*0.70;cells.push({r:r,c:c,u:util,y:rowY(r)})}
+ cells.sort(function(A2,B2){return (A2.y+A2.c)-(B2.y+B2.c)});
+ var w=0.82,d=0.86,h=2.15;
+ cells.forEach(function(cl){var x=cl.c*1.0,y=cl.y,hot=cl.u>0.82;
+  /* corners */
+  var A0=iso(x,y,0),B0=iso(x+w,y,0),C0=iso(x+w,y+d,0),D0=iso(x,y+d,0);
+  var A1=iso(x,y,h),B1=iso(x+w,y,h),C1=iso(x+w,y+d,h),D1=iso(x,y+d,h);
+  /* left face (x side) dark */
+  s+='<polygon points="'+P(A0)+' '+P(D0)+' '+P(D1)+' '+P(A1)+'" fill="#0d131d" stroke="#05080d" stroke-width="0.4"/>';
+  /* front/right face (the detailed one, facing +x) */
+  s+='<polygon class="hdc-rack" data-r="'+cl.r+'" data-c="'+cl.c+'" points="'+P(B0)+' '+P(C0)+' '+P(C1)+' '+P(B1)+'" fill="url(#hrk)" stroke="#05080d" stroke-width="0.5"/>';
+  /* server slot separators on the front/right face: interpolate between B(front) and C(back) edges at heights */
+  var slots=9;for(var k=1;k<slots;k++){var fy=k/slots;var e0=lerp(B0,B1,fy),e1=lerp(C0,C1,fy);s+='<line x1="'+e0[0].toFixed(1)+'" y1="'+e0[1].toFixed(1)+'" x2="'+e1[0].toFixed(1)+'" y2="'+e1[1].toFixed(1)+'" stroke="#05080d" stroke-width="0.4" opacity="0.8"/>'}
+  /* LED column near the front edge (between B0 and B1), a few lit dots */
+  for(var kk=0;kk<5;kk++){var fy2=0.12+kk*0.17;var pb=lerp(B0,B1,fy2);var led=hot?(hyRand(x*7+y*3+kk)>0.5?'#ef5a6a':'#ffb648'):(hyRand(x*7+y*3+kk)>0.3?'#49e08a':'#5fd0ff');var px=lerp(pb,lerp(C0,C1,fy2),0.12);s+='<circle cx="'+px[0].toFixed(1)+'" cy="'+px[1].toFixed(1)+'" r="'+(Math.max(0.8,z*0.035)).toFixed(1)+'" fill="'+led+'"/>'}
+  /* top */
+  s+='<polygon points="'+P(A1)+' '+P(B1)+' '+P(C1)+' '+P(D1)+'" fill="#2a3444" stroke="#05080d" stroke-width="0.4"/>';
+  /* hot-rack subtle glow on top */
+  if(hot){s+='<polygon points="'+P(A1)+' '+P(B1)+' '+P(C1)+' '+P(D1)+'" fill="#ef5a6a" opacity="0.14"/>'}
  });
  return s;
 }
@@ -6383,7 +6406,7 @@ function hyperDC3D(){
  document.body.appendChild(ov);
  var stage=ov.querySelector('#hdcStage');
  function scn(){var r=stage.getBoundingClientRect();var W=Math.max(360,r.width),H=Math.max(300,r.height);
-  var rows=Math.min(HY.rowsPerHall,small?10:16),cols=Math.min(HY.racksPerRow,small?16:26);
+  var rows=Math.min(HY.rowsPerHall,small?8:12),cols=Math.min(HY.racksPerRow,small?12:18);
   var fitZ=Math.min((W*0.84)/Math.max(1,(cols+rows*1.5)*0.72),(H*0.62)/Math.max(1,(cols+rows*1.5)*0.42));
   var z=Math.max(5,Math.min(70,fitZ*S.scale));
   return {W:W,H:H,az:S.az,z:z,rows:rows,cols:cols,hall:S.hall};}
