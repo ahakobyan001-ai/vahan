@@ -3182,41 +3182,60 @@ function vNetDesign(){
  }
 
  /* ===================== HYPERSCALE DC — STUDIO ===================== */
- function hyPod(){return {ngfw:2,router:1,core:2,acc48:8,lb:2,srv:40,san:8,ups:4};}
- function rHyperDC(){var t=hyTotals();var total=HY.halls*HY.rowsPerHall*HY.racksPerRow;
-  var pod=hyPod();var podDev=0;for(var k in pod)podDev+=pod[k];var pods=Math.max(1,Math.round(total/50));
-  var stats=[['Ռաքեր',total.toLocaleString(),'#f4a73b'],['Սերվերներ',hyFmt(t.servers),'#c9d2de'],['Cores',hyFmt(t.cores),'#78a2c8'],['GPU',hyFmt(t.gpu),'#a78bfa'],['Հզ.',t.powerMW.toFixed(0)+' MW','#ef5a6a'],['Fiber',t.fiberKm.toLocaleString()+' km','#f0743c'],['Storage',t.storagePB+' PB','#9fb3cc'],['Արժեք','$'+t.costB+'B','#49c08a']];
-  return '<style>.hd-wrap{}'+
-   '.hd-hero{position:relative;border:1px solid #1e2a3c;border-radius:14px;padding:16px 18px;margin-bottom:14px;background:linear-gradient(120deg,#13233a,#0a0f18 60%);overflow:hidden}'+
-   '.hd-hero::after{content:"";position:absolute;top:-30px;right:-10px;width:260px;height:160px;background:radial-gradient(circle,rgba(61,139,212,.2),transparent 65%);pointer-events:none}'+
+ function hyPod(){var ty=hyType();
+  if(ty.k==='ai')return {ngfw:2,router:1,core:4,acc48:6,lb:1,srv:64,san:12,ups:8};
+  if(ty.k==='edge')return {ngfw:1,router:1,core:1,acc48:2,lb:1,srv:12,san:2,ups:2};
+  if(ty.k==='ent')return {ngfw:2,router:1,core:2,acc48:4,lb:1,srv:16,san:4,ups:2};
+  if(ty.k==='modular')return {ngfw:1,router:1,core:2,acc48:4,lb:1,srv:30,san:4,ups:3};
+  if(ty.k==='colo')return {ngfw:2,router:2,core:2,acc48:10,lb:2,srv:24,san:6,ups:4};
+  if(ty.k==='multi')return {ngfw:2,router:1,core:3,acc48:8,lb:2,srv:36,san:8,ups:4};
+  return {ngfw:2,router:1,core:2,acc48:8,lb:2,srv:40,san:8,ups:4};
+ }
+ function rHyperDC(){var t=hyTotals();var ty=t.ty;var total=t.racks;
+  var pod=hyPod();var podDev=0;for(var k in pod)podDev+=pod[k];var pods=Math.max(1,Math.round(total/HY.racksPerRow));
+  var stats=[['Րաքեր',total.toLocaleString(),'#f4a73b'],['Սերվերներ',hyFmt(t.servers),'#c9d2de'],['Cores',hyFmt(t.cores),'#78a2c8'],['GPU',hyFmt(t.gpu),'#a78bfa'],['IT հզ.',t.powerMW.toFixed(1)+' MW','#ef5a6a'],['Facility',t.facilityMW+' MW','#f0743c'],['Storage',t.storagePB+' PB','#9fb3cc'],['CAPEX','$'+t.costB+'B','#49c08a']];
+  var cards=HY_TYPES.map(function(x){var on=x.k===ty.k;return '<button class="hd-type'+(on?' on':'')+'" data-hyt="'+x.k+'"><div class="hd-ty-ic">'+x.ic+'</div><div class="hd-ty-n">'+esc(x.n)+'</div><div class="hd-ty-d">'+esc(x.desc)+'</div><div class="hd-ty-m">'+x.kwRack+' kW/rack · PUE '+x.pue+' · Tier '+x.tier+'</div></button>'}).join('');
+  return '<style>'+
+   '.hd-hero{position:relative;border:1px solid #1e2a3c;border-radius:14px;padding:16px 18px;margin-bottom:12px;background:linear-gradient(120deg,#13233a,#0a0f18 60%);overflow:hidden}'+
+   '.hd-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}'+
+   '.hd-type{text-align:left;background:#0d1119;border:1px solid #1e2a3c;border-radius:11px;padding:11px 12px;cursor:pointer;transition:all .15s;color:#cdd6e2}'+
+   '.hd-type:hover{border-color:#3a567a;background:#111a28}.hd-type.on{border-color:#5a86c8;background:linear-gradient(160deg,#16243a,#0d1422);box-shadow:0 0 0 1px rgba(90,134,200,.3)}'+
+   '.hd-ty-ic{font-size:22px}.hd-ty-n{font-weight:700;font-size:13px;margin-top:2px}.hd-ty-d{font-size:10.5px;color:#8b97a9;margin-top:3px;line-height:1.4}.hd-ty-m{font-size:10px;color:#5fa0d8;margin-top:5px;font-family:monospace}'+
    '.hd-cfg{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#0d1119;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:12px}'+
    '.hd-cfg label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.hd-cfg input{width:88px;background:#141a26;border:1px solid var(--line2);border-radius:7px;color:#eef1f6;padding:6px 8px;font-size:12px}'+
-   '.hd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-bottom:14px}'+
+   '.hd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-bottom:12px}'+
    '.hd-st{position:relative;background:linear-gradient(160deg,#121a28,#0a0e16);border:1px solid #1e2a3c;border-radius:11px;padding:11px 10px;overflow:hidden}.hd-st::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#3d8bd4,#a78bfa)}'+
-   '.hd-st span{font-size:9px;color:#7f8ca0;display:block;text-transform:uppercase;letter-spacing:.5px}.hd-st b{font-size:17px;font-family:monospace;text-shadow:0 0 12px currentColor}'+
+   '.hd-st span{font-size:9px;color:#7f8ca0;display:block;text-transform:uppercase;letter-spacing:.5px}.hd-st b{font-size:16px;font-family:monospace;text-shadow:0 0 12px currentColor}'+
    '.hd-pod{background:#0d1119;border:1px solid var(--line2);border-radius:11px;padding:14px;margin-bottom:12px}'+
    '.hd-pt{font-weight:700;margin-bottom:6px}.hd-topo{font-size:12px;color:var(--muted);line-height:1.8}'+
    '.hd-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'+
    '</style>'+
-   '<div class="hd-hero"><div style="font-size:20px;font-weight:800">⚡ Hyperscale Datacenter · նախագծման մոդուլ</div>'+
-    '<div style="font-size:12px;color:#8b97a9;margin-top:3px">Սահմանիր մասштаб → գեներացրu իրական POD նախագիծ → տes 3D շենքում, тopology-ում, Explorer-ում՝ իրական միացումներով</div></div>'+
-   '<div class="hd-cfg"><label>Hall-եր<input id="hdH" type="number" min="1" max="200" value="'+HY.halls+'"></label>'+
-    '<label>Row/hall<input id="hdR" type="number" min="1" max="500" value="'+HY.rowsPerHall+'"></label>'+
+   '<div class="hd-hero"><div style="font-size:19px;font-weight:800">⚡ Hyperscale Datacenter · նախագծման մոդուլ</div>'+
+    '<div style="font-size:12px;color:#8b97a9;margin-top:3px">1) Ընտրիր շինության տիպ → 2) սահմանիր մասշտաբ → 3) գեներացրու իրական POD → 4) տեs 3D շենք/topology/Explorer</div></div>'+
+   '<div style="font-size:11px;font-weight:700;color:#7f8ca0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">🏗 Շինության / կամպուսի տիպ</div>'+
+   '<div class="hd-types">'+cards+'</div>'+
+   '<div style="margin-bottom:12px">'+hyStructSvg(ty)+'</div>'+
+   '<div class="hd-cfg"><label>'+(ty.k==='multi'?'Հարկ':ty.k==='modular'?'Site':'Hall')+'<input id="hdH" type="number" min="1" max="500" value="'+HY.halls+'"></label>'+
+    '<label>Row/'+(ty.k==='multi'?'հարկ':'hall')+'<input id="hdR" type="number" min="1" max="1000" value="'+HY.rowsPerHall+'"></label>'+
     '<label>Rack/row<input id="hdK" type="number" min="1" max="200" value="'+HY.racksPerRow+'"></label>'+
-    '<button class="btn" id="hd100k">⚡ 100,000 rack</button>'+
+    '<button class="btn" id="hdDflt">↺ Տիպի default</button>'+
+    (ty.k==='hyper'?'<button class="btn" id="hd100k">⚡ 100,000 rack</button>':'')+
     '<span style="font-size:13px;font-weight:700;color:var(--acc)" id="hdTot">= '+total.toLocaleString()+' rack</span></div>'+
    '<div class="hd-stats">'+stats.map(function(c){return '<div class="hd-st"><span>'+c[0]+'</span><b style="color:'+c[2]+'">'+esc(c[1])+'</b></div>'}).join('')+'</div>'+
-   '<div class="hd-pod"><div class="hd-pt">🧩 Spine-Leaf POD (կրկնվող մոդուլ) · '+podDev+' սարք × ~'+pods.toLocaleString()+' POD</div>'+
-    '<div class="hd-topo">Topology՝ <b>spine-leaf</b> (non-blocking) · 2× spine core (100/400G) · 8× leaf/ToR (25G uplink) · 40× compute · 8× NVMe storage · 2× NGFW (HA) · 2× ADC · 4× UPS (2N)<br>'+
-    'Ամբողջ campus = ~'+pods.toLocaleString()+' նույնական POD · N+1/2N ռեզерv · PUE 1.12 · liquid+air hybrid cooling</div>'+
+   '<div class="hd-pod"><div class="hd-pt">🧩 '+ty.ic+' '+esc(ty.n)+' · POD (կրկնվող մոդուլ) · '+podDev+' սարք × ~'+pods.toLocaleString()+' POD</div>'+
+    '<div class="hd-topo">Form-factorս <b>'+esc(ty.form)+'</b> ('+ty.floors+' հարկ) · Coolingս <b>'+esc(ty.cool)+'</b> · PUE '+ty.pue+' · Tier '+ty.tier+'<br>'+
+    'Topologyս spine-leaf (non-blocking) · '+pod.core+'× spine · '+pod.acc48+'× leaf/ToR · '+pod.srv+'× compute'+(ty.gpuPct>0.3?' (GPU-dense)':'')+' · '+pod.san+'× NVMe · '+pod.ngfw+'× NGFW · '+pod.ups+'× UPS<br>'+
+    'Campus = ~'+pods.toLocaleString()+' POD · '+t.gpuRacks.toLocaleString()+' GPU-rack · '+t.ups+'× UPS · '+t.crac+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAC')+' · '+t.facilityMW+' MW facility</div>'+
     '<div class="hd-btns"><button class="btn primary" id="hdGen">🏗 Գեներ. POD նախագիծ</button>'+
-     '<button class="btn" id="hdd3d">🧊 3D շենք</button><button class="btn" id="hddArch">🗺 Արխ. դիագрам</button><button class="btn" id="hddExp">🔍 Explorer (շենք)</button></div></div>';
+     '<button class="btn" id="hdd3d">🧊 3D շենք</button><button class="btn" id="hddArch">🗺 Արխ. դիագրամ</button><button class="btn" id="hddExp">🔍 Explorer (շենք)</button></div></div>';
  }
  function wireHyperDC(){var g=function(id){return document.getElementById(id)};
+  document.querySelectorAll('[data-hyt]').forEach(function(b){b.onclick=function(){hySetType(b.getAttribute('data-hyt'));tab='hyperdc';render()}});
   function reTot(){var t=(+g('hdH').value||1)*(+g('hdR').value||1)*(+g('hdK').value||1);g('hdTot').textContent='= '+t.toLocaleString()+' rack';HY.halls=+g('hdH').value||1;HY.rowsPerHall=+g('hdR').value||1;HY.racksPerRow=+g('hdK').value||1;hySave()}
-  ['hdH','hdR','hdK'].forEach(function(id){var e=g(id);if(e)e.oninput=reTot});
+  ['hdH','hdR','hdK'].forEach(function(id){var e=g(id);if(e){e.oninput=reTot;e.onchange=function(){tab='hyperdc';render()}}});
+  var dfl=g('hdDflt');if(dfl)dfl.onclick=function(){var ty=hyType();HY.halls=ty.dflt.halls;HY.rowsPerHall=ty.dflt.rowsPerHall;HY.racksPerRow=ty.dflt.racksPerRow;hySave();tab='hyperdc';render()};
   var p=g('hd100k');if(p)p.onclick=function(){HY.halls=20;HY.rowsPerHall=100;HY.racksPerRow=50;hySave();tab='hyperdc';render()};
-  function gen(){proj.items=hyPod();save();if(typeof kpis==='function')kpis();if(typeof toast==='function')toast('Hyperscale POD գեներացված է որպես նախագիծ ✓')}
+  function gen(){proj.items=hyPod();save();if(typeof kpis==='function')kpis();if(typeof toast==='function')toast('⚡ '+hyType().n+' POD գեներացված է որպես նախագիծ ✓')}
   var gn=g('hdGen');if(gn)gn.onclick=function(){gen();tab='hyperdc';render()};
   var b3=g('hdd3d');if(b3)b3.onclick=function(){gen();building3D()};
   var ba=g('hddArch');if(ba)ba.onclick=function(){gen();tab='archdiag';render()};
@@ -6189,19 +6208,44 @@ function vDeck(){var el=(typeof document!=='undefined')?document.getElementById(
 }
 
 /* ===================== HYPERSCALE DC ===================== */
-var HY={halls:20,rowsPerHall:100,racksPerRow:50,nav:['campus']};
-function hyLoad(){try{var o=JSON.parse(localStorage.getItem('vahan_hyper'));if(o&&o.halls){HY.halls=o.halls;HY.rowsPerHall=o.rowsPerHall;HY.racksPerRow=o.racksPerRow}}catch(e){}}
-function hySave(){try{localStorage.setItem('vahan_hyper',JSON.stringify({halls:HY.halls,rowsPerHall:HY.rowsPerHall,racksPerRow:HY.racksPerRow}))}catch(e){}}
-function hyTotals(){var racks=HY.halls*HY.rowsPerHall*HY.racksPerRow;
- var srvPerRack=40,coresPerSrv=64;
- var servers=racks*srvPerRack;var cores=servers*coresPerSrv;
- var kwPerRack=12;var powerMW=racks*kwPerRack/1000;var coolingMW=powerMW*1.08;
- var netPorts=servers*2+racks*48;var fiberKm=Math.round(racks*0.42);
- var storagePB=Math.round(servers*0.03/1000*10)/10; // ~30TB/srv avg
- var gpu=Math.round(servers*0.12);
- var costB=Math.round(racks*0.32/1000*10)/10; // ~$320k/rack all-in
- var pue=1.12;var ups=Math.ceil(powerMW/2.5);var crac=Math.ceil(coolingMW/0.35);
- return {racks:racks,servers:servers,cores:cores,powerMW:powerMW,coolingMW:coolingMW,netPorts:netPorts,fiberKm:fiberKm,storagePB:storagePB,gpu:gpu,costB:costB,pue:pue,ups:ups,crac:crac};
+var HY_TYPES=[
+ {k:'hyper',n:'Hyperscale Hall',ic:'🏭',desc:'Մեկ հարկ, հսկա hall-եր (AWS/Azure/GCP-ոճ)',dflt:{halls:20,rowsPerHall:100,racksPerRow:50},kwRack:8,pue:1.12,cool:'Air + rear-door liquid hybrid',tier:'III',gpuPct:0.10,form:'single-story warehouse',floors:1,costRack:300000},
+ {k:'multi',n:'Multi-story Urban',ic:'🏙',desc:'Քաղաքային, բազմահարկ (land-constrained)',dflt:{halls:6,rowsPerHall:40,racksPerRow:30},kwRack:10,pue:1.3,cool:'Chilled-water CRAH, per-floor',tier:'III',gpuPct:0.06,form:'multi-story tower',floors:6,costRack:330000},
+ {k:'ai',n:'AI / GPU Supercluster',ic:'🤖',desc:'Գերբարձր խտություն, liquid/immersion',dflt:{halls:8,rowsPerHall:25,racksPerRow:20},kwRack:40,pue:1.08,cool:'Direct-to-chip liquid / immersion',tier:'IV',gpuPct:0.85,form:'AI training pods',floors:1,costRack:620000},
+ {k:'modular',n:'Modular / Container',ic:'📦',desc:'Prefab ISO-container POD-եր',dflt:{halls:1,rowsPerHall:40,racksPerRow:50},kwRack:12,pue:1.15,cool:'In-row DX, self-contained',tier:'II',gpuPct:0.10,form:'ISO containers',floors:1,costRack:185000},
+ {k:'edge',n:'Edge Micro-DC',ic:'📡',desc:'Փոքր, բաշխված (5G/CDN/IoT)',dflt:{halls:1,rowsPerHall:4,racksPerRow:10},kwRack:6,pue:1.25,cool:'Self-contained micro-cooling',tier:'II',gpuPct:0.15,form:'micro shelter',floors:1,costRack:150000},
+ {k:'colo',n:'Colocation',ic:'🏢',desc:'Բազմավարձակալ, cage/suite',dflt:{halls:4,rowsPerHall:30,racksPerRow:50},kwRack:7,pue:1.4,cool:'Raised-floor CRAC, hot-aisle',tier:'III',gpuPct:0.03,form:'colo halls + cages',floors:2,costRack:220000},
+ {k:'ent',n:'Enterprise On-Prem',ic:'🖥',desc:'Կազմակերպական սերվերային',dflt:{halls:1,rowsPerHall:5,racksPerRow:40},kwRack:5,pue:1.6,cool:'CRAC, comfort-cooling',tier:'II',gpuPct:0.02,form:'server room',floors:1,costRack:120000}
+];
+var HY={type:'hyper',halls:20,rowsPerHall:100,racksPerRow:50,nav:['campus']};
+function hyType(){var t=HY_TYPES.filter(function(x){return x.k===(HY.type||'hyper')})[0];return t||HY_TYPES[0]}
+function hyLoad(){try{var o=JSON.parse(localStorage.getItem('vahan_hyper'));if(o){if(o.type)HY.type=o.type;if(o.halls){HY.halls=o.halls;HY.rowsPerHall=o.rowsPerHall;HY.racksPerRow=o.racksPerRow}}}catch(e){}}
+function hySave(){try{localStorage.setItem('vahan_hyper',JSON.stringify({type:HY.type,halls:HY.halls,rowsPerHall:HY.rowsPerHall,racksPerRow:HY.racksPerRow}))}catch(e){}}
+function hySetType(k){var ty=HY_TYPES.filter(function(x){return x.k===k})[0];if(!ty)return;HY.type=k;HY.halls=ty.dflt.halls;HY.rowsPerHall=ty.dflt.rowsPerHall;HY.racksPerRow=ty.dflt.racksPerRow;hySave()}
+function hyTotals(){var ty=hyType();var racks=HY.halls*HY.rowsPerHall*HY.racksPerRow;
+ var gpuRacks=Math.round(racks*ty.gpuPct),cpuRacks=racks-gpuRacks;
+ var srvCpu=(ty.k==='ent'||ty.k==='edge')?20:(ty.k==='colo'?16:18),srvGpu=8;
+ var servers=cpuRacks*srvCpu+gpuRacks*srvGpu;
+ var coresPerSrv=ty.k==='ai'?112:64;var cores=servers*coresPerSrv;
+ var gpu=gpuRacks*srvGpu*8;
+ var powerMW=racks*ty.kwRack/1000;var facilityMW=powerMW*ty.pue;var coolingMW=facilityMW-powerMW;
+ var netPorts=servers*2+racks*48;var fiberKm=Math.round(racks*(ty.k==='ai'?0.9:0.42));
+ var storagePB=Math.round(servers*0.03/1000*10)/10;
+ var costB=Math.round(racks*ty.costRack/1e9*100)/100;
+ var ups=Math.ceil(facilityMW/2.5);var crac=Math.ceil(coolingMW/(ty.cool.indexOf('liquid')>=0||ty.cool.indexOf('immersion')>=0?0.8:0.35));
+ return {racks:racks,servers:servers,cores:cores,powerMW:powerMW,facilityMW:Math.round(facilityMW),coolingMW:coolingMW,netPorts:netPorts,fiberKm:fiberKm,storagePB:storagePB,gpu:gpu,costB:costB,pue:ty.pue,ups:ups,crac:crac,gpuRacks:gpuRacks,ty:ty};
+}
+function hyStructSvg(ty){var W=700,H=190;var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:radial-gradient(circle at 50% 0,#10192a,#070a10);border-radius:10px">';
+ var g='#3a567a',f='rgba(90,150,230,.14)',a='#5fd0ff';
+ function box(x,y,w,h,fill,st){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+(fill||f)+'" stroke="'+(st||g)+'" stroke-width="1.3"/>'}
+ function tx(x,y,t,c,sz){return '<text x="'+x+'" y="'+y+'" fill="'+(c||'#8fb0da')+'" font-size="'+(sz||10)+'" text-anchor="middle">'+t+'</text>'}
+ if(ty.k==='hyper'||ty.k==='colo'){for(var i=0;i<5;i++){s+=box(40+i*128,60,110,90,f,g);s+=tx(95+i*128,110,'Hall '+(i+1),'#9fb0c6');for(var r=0;r<4;r++)s+='<line x1="'+(52+i*128)+'" y1="'+(72+r*18)+'" x2="'+(138+i*128)+'" y2="'+(72+r*18)+'" stroke="'+a+'" stroke-width="1" opacity="0.4"/>'}s+=box(40,150,622,14,'#141c2b',g)+tx(351,161,'Raised floor · chilled plant · '+ty.cool,'#7f8ca0',9);s+=tx(351,40,ty.ic+' '+ty.form+' — '+ty.tier+' Tier','#cdd6e2',12);}
+ else if(ty.k==='multi'){for(var fl=0;fl<Math.min(6,ty.floors);fl++){var y=30+fl*24;s+=box(230,y,240,20,f,g)+tx(351,y+14,'Floor '+(ty.floors-fl)+' · data hall','#9fb0c6',9)}s+=box(200,30,28,24*Math.min(6,ty.floors),'#141c2b',g)+tx(214,100,'⬆','#8fb0da',11);s+=tx(351,18,ty.ic+' '+ty.floors+'-story tower — '+ty.tier+' Tier','#cdd6e2',12);}
+ else if(ty.k==='ai'){for(var p=0;p<4;p++){s+=box(50+p*160,55,140,95,'rgba(167,139,250,.14)','#a78bfa');s+=tx(120+p*160,48,'GPU Pod '+(p+1),'#c4b5fd',10);for(var rr=0;rr<5;rr++)s+='<rect x="'+(62+p*160+rr*25)+'" y="70" width="18" height="62" rx="2" fill="rgba(239,90,106,.3)" stroke="#ef5a6a"/>'}s+=box(50,150,620,14,'#102030','#1c5a46')+tx(360,161,'💧 '+ty.cool+' · CDU loops · '+ty.kwRack+' kW/rack','#8fe6c0',9);s+=tx(360,30,ty.ic+' AI training cluster — '+ty.tier+' Tier · immersion-ready','#cdd6e2',12);}
+ else if(ty.k==='modular'){for(var c=0;c<6;c++){s+=box(30+c*108,65,92,70,f,g);s+=tx(76+c*108,105,'POD '+(c+1),'#9fb0c6',9);s+='<rect x="'+(38+c*108)+'" y="58" width="76" height="8" fill="#141c2b" stroke="'+g+'"/>'}s+=tx(351,40,ty.ic+' ISO-container modules — plug-and-play, '+ty.tier+' Tier','#cdd6e2',12);s+=tx(351,160,'Each container ≈ '+HY.racksPerRow+' racks · factory-built','#7f8ca0',9);}
+ else if(ty.k==='edge'){s+=box(270,70,160,70,f,g)+tx(350,100,'📡 Micro-DC','#9fb0c6',11)+tx(350,118,HY.rowsPerHall*HY.racksPerRow+' racks','#7f8ca0',9);s+='<circle cx="350" cy="45" r="7" fill="none" stroke="'+a+'"/><circle cx="350" cy="45" r="13" fill="none" stroke="'+a+'" opacity="0.5"/>';s+=tx(350,30,ty.ic+' Edge shelter — distributed, '+ty.tier+' Tier','#cdd6e2',12);}
+ else{s+=box(250,60,200,90,f,g)+tx(350,100,'🖥 Server room','#9fb0c6',11);for(var rw=0;rw<4;rw++)s+='<line x1="262" y1="'+(72+rw*18)+'" x2="438" y2="'+(72+rw*18)+'" stroke="'+a+'" stroke-width="1" opacity="0.4"/>';s+=tx(350,40,ty.ic+' Enterprise server room — '+ty.tier+' Tier','#cdd6e2',12);}
+ return s+'</svg>';
 }
 function hyFmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(2)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return ''+Math.round(n)}
 function hyHeat(v){return v>0.85?'#ef5a6a':v>0.7?'#f4a73b':v>0.5?'#49c08a':'#3d8bd4'}
