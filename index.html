@@ -1658,13 +1658,14 @@ function vNetDesign(){
  let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null,ortho:true,iso3d:{az:0.0,A:Math.PI/6,scale:1}};
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config']];
+ const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config'],['intercept','📡 Գաղտնալսման սիմ.'],['sniffer','🦈 Սնիֆեր']];
  const GROUPS=[
   {name:'Նախագծում',ids:['guide','ai','canvas','floorplan','proto','hyperdc','blueprints','templates']},
   {name:'Սարքեր',ids:['real','catalog','rack']},
   {name:'Վիզ./Տopology',ids:['topology','archdiag','dc','twin','cabling']},
   {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag','validate','standards']},
-  {name:'Արդյունք',ids:['bom','config']}
+  {name:'Արդյունք',ids:['bom','config']},
+  {name:'🛡 Անվտ. լաբ (սիմ.)',ids:['intercept','sniffer']}
  ];
  function tabs(){var lbl={};TABS.forEach(function(t){lbl[t[0]]=t[1]});
   var html=GROUPS.map(function(g){var btns=g.ids.filter(function(id){return lbl[id]}).map(function(id){return '<button class="nd-tab'+(tab===id?' on':'')+'" data-t="'+id+'">'+lbl[id]+'</button>'}).join('');return '<div class="nd-tgroup"><span class="nd-glabel">'+g.name+'</span><div class="nd-gbtns">'+btns+'</div></div>'}).join('');
@@ -1682,6 +1683,8 @@ function vNetDesign(){
   else if(tab==='cabling')b.innerHTML=rCabling();
   else if(tab==='bom')b.innerHTML=rBom();
   else if(tab==='config')b.innerHTML=rConfig();
+  else if(tab==='intercept')b.innerHTML=rIntercept();
+  else if(tab==='sniffer')b.innerHTML=rSniffer();
   wire();
  }
  function rTemplates(){return '<div class="nd-grid">'+Object.entries(TPL).map(([n,items])=>{const cnt=Object.values(items).reduce((a,b)=>a+b,0);return '<div class="nd-card"><div class="nd-ct">'+esc(n)+'</div><div class="nd-cs">'+cnt+' սարք · '+Object.keys(items).length+' տեսակ</div><div class="nd-cl">'+Object.keys(items).slice(0,6).map(id=>'<span class="pill" style="background:'+((BY[id]||{}).clr||'#555')+'22;color:'+((BY[id]||{}).clr||'#999')+';border-color:'+((BY[id]||{}).clr||'#555')+'55">'+esc((BY[id]||{}).n||id).split(' ')[0]+'×'+items[id]+'</span>').join('')+'</div><button class="btn primary nd-load" data-tpl="'+esc(n)+'" style="width:100%;justify-content:center;margin-top:8px">⚡ Բեռնել պրոեկտը</button></div>'}).join('')+'</div>'}
@@ -3505,7 +3508,139 @@ function vNetDesign(){
   }
  /* ===================== /FLOORPLAN ===================== */
 
+ /* ===== 🛡 Security simulation lab (SYNTHETIC/EDUCATIONAL ONLY) ===== */
+ function secClearIv(){try{clearInterval(window.__secIv)}catch(e){}window.__secIv=null;try{clearInterval(window.__snifIv)}catch(e){}window.__snifIv=null;}
+ function secRnd(n){return Math.floor(Math.random()*n);}
+ function secHex(n){var s='';for(var i=0;i<n;i++)s+='0123456789abcdef'[secRnd(16)];return s;}
+ function secBanner(txt){return '<div style="border:1px solid #5a2b2b;background:linear-gradient(120deg,#1b1012,#0c0a0e);border-radius:11px;padding:11px 13px;margin-bottom:12px">'
+  +'<div style="font-size:13px;font-weight:800;color:#f4a73b">⚠ ՍԻՄՈՒԼՅԱՑԻՈՆ ԼԱԲ · միայն կրթական/ուսուցողական նպատակով</div>'
+  +'<div style="font-size:11.5px;color:#cbb9a3;margin-top:4px;line-height:1.5">'+txt+'</div></div>';}
+
+ /* --- 📡 Interception simulator (metadata-level, fake) --- */
+ function secMask(m){return m.slice(0,5)+' •• •• ••'+m.slice(-2);}
+ function secGenTarget(){
+  var m='+374 '+(secRnd(90)+10)+' '+(''+(secRnd(900000)+100000));
+  return {id:'T'+secHex(4),msisdn:m,imsi:'28401'+(''+(secRnd(1e10)+1e9)).slice(0,10),
+   imei:(''+(secRnd(9e14)+1e14)),model:['Android (կեղծ)','iOS (կեղծ)','KaiOS (կեղծ)'][secRnd(3)],
+   lac:secRnd(65535),cid:secRnd(65535),sig:-(secRnd(60)+45),st:['ակտիվ','պասիվ','անջատ'][secRnd(3)]};
+ }
+ function secTargetCard(t){
+  var dot={'ակտիվ':'#49c08a','պասիվ':'#f4a73b','անջատ':'#6b7686'}[t.st];
+  return '<div style="background:#0d1119;border:1px solid #1e2a3c;border-radius:9px;padding:9px 10px;margin-bottom:7px">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12.5px">'+secMask(t.msisdn)+'</b><span style="font-size:10px;color:'+dot+'">⬤ '+t.st+'</span></div>'
+   +'<div style="font-size:10px;color:#8b97a9;margin-top:3px;font-family:monospace">IMSI '+t.imsi.slice(0,6)+'••••• · '+t.model+'</div>'
+   +'<div style="font-size:10px;color:#7f8ca0;margin-top:2px">📶 '+t.sig+' dBm · LAC '+t.lac+' / CID '+t.cid+'</div></div>';
+ }
+ function secGenEvent(SEC){
+  if(!SEC.tg.length)return null; var t=SEC.tg[secRnd(SEC.tg.length)];
+  var kind=['CALL','SMS','DATA','LOCATION'][secRnd(4)];var det;
+  if(kind==='CALL')det='տև. '+secRnd(600)+'վ · '+['ելքային','մուտքային'][secRnd(2)]+' (միայն CDR մետատվյալ)';
+  else if(kind==='SMS')det='SMS ծրար · [կեղծ նմուշ տեքստ]';
+  else if(kind==='DATA')det=(secRnd(5000)+10)+' KB · TLS 🔒 գաղտնագրված (բովանդ. ընթեռնելի չէ)';
+  else det='դիրք ~ գրիդ ('+(secRnd(1000)/10).toFixed(1)+', '+(secRnd(1000)/10).toFixed(1)+')';
+  return {ts:new Date().toLocaleTimeString(),tg:t,kind:kind,det:det};
+ }
+ function rIntercept(){
+  return secBanner('Բոլոր համարները, IMSI/IMEI-ները, իրադարձություններն ու տեքստերը <b>կեղծ են և ավտոմատ գեներացված</b>։ Այս մոդուլը չի միանում որևէ իրական ցանցի, բազային կայանի կամ սարքի — SOC/red-team <b>ուսուցման վարժանք</b> է (CTF-ի պես), ցույց է տալիս, թե ինչ տեսք ունի lawful-intercept monitoring-ի վահանակը։ Իրական գաղտնալսումը օրենքով խստորեն կարգավորվում է և պահանջում դատական որոշում։')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'
+   +'<button class="btn primary" id="secStart">▶ Մեկնարկ</button><button class="btn" id="secStop">⏸ Կանգ</button>'
+   +'<label style="font-size:11px;color:#8b97a9">Թիրախներ <input id="secN" type="number" min="1" max="50" value="6" style="width:60px;background:#141a26;border:1px solid #273449;border-radius:6px;color:#eef1f6;padding:4px 6px"></label>'
+   +'<button class="btn" id="secGen">🎲 Գեներացնել</button><button class="btn" id="secClr">🧹 Մաքրել log</button>'
+   +'<button class="btn" id="secExpJ">⬇ JSON</button><button class="btn" id="secExpC">⬇ CSV</button></div>'
+   +'<div style="display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:start">'
+   +'<div><div style="font-size:11px;color:#7f8ca0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Մոնիթ. թիրախներ (կեղծ)</div><div id="secTg"></div>'
+   +'<div style="font-size:10.5px;color:#6b7686;margin-top:8px;line-height:1.5"><b>Բառարան.</b> IMSI — բաժանորդի ID; IMEI — սարքի ID; LAC/CID — բջջի գտնվելու կոդ; CDR — զանգի մետատվյալ (առանց ձայնի)։</div></div>'
+   +'<div><div style="font-size:11px;color:#7f8ca0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Live log (սինթետիկ)</div>'
+   +'<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left"><th style="padding:6px 8px">Ժամ</th><th>Թիրախ</th><th>Տեսակ</th><th>Մանրամասն</th><th>Բջիջ</th></tr></thead><tbody id="secFeed"></tbody></table></div></div></div>';
+ }
+ function wireIntercept(){
+  var SEC=window.__sec=window.__sec||{tg:[],feed:[],run:false};
+  if(!SEC.tg.length){for(var i=0;i<6;i++)SEC.tg.push(secGenTarget());}
+  var g=function(id){return document.getElementById(id)};
+  function rt(){var el=g('secTg');if(el)el.innerHTML=SEC.tg.map(secTargetCard).join('');}
+  rt();
+  if(g('secStart'))g('secStart').onclick=function(){SEC.run=true};
+  if(g('secStop'))g('secStop').onclick=function(){SEC.run=false};
+  if(g('secGen'))g('secGen').onclick=function(){var n=Math.max(1,Math.min(50,+(g('secN').value||6)));SEC.tg=[];for(var i=0;i<n;i++)SEC.tg.push(secGenTarget());rt()};
+  if(g('secClr'))g('secClr').onclick=function(){SEC.feed=[];var tb=g('secFeed');if(tb)tb.innerHTML=''};
+  if(g('secExpJ'))g('secExpJ').onclick=function(){vahanDL('vahan_sim_intercept.json',JSON.stringify({simulation:true,synthetic:true,note:'educational — fake data only',events:SEC.feed.map(function(e){return{ts:e.ts,target:secMask(e.tg.msisdn),kind:e.kind,detail:e.det}})},null,2),'application/json')};
+  if(g('secExpC'))g('secExpC').onclick=function(){var rows=[['time','target_masked','kind','detail']].concat(SEC.feed.map(function(e){return[e.ts,secMask(e.tg.msisdn),e.kind,e.det.replace(/,/g,';')]}));vahanDL('vahan_sim_intercept.csv',rows.map(function(r){return r.join(',')}).join('\n'),'text/csv')};
+  SEC.run=true;
+  window.__secIv=setInterval(function(){
+   if(!SEC.run)return;var ev=secGenEvent(SEC);if(!ev)return;
+   SEC.feed.unshift(ev);if(SEC.feed.length>300)SEC.feed.pop();
+   var tb=g('secFeed');if(!tb)return;
+   var col={CALL:'#49c08a',SMS:'#78a2c8',DATA:'#a78bfa',LOCATION:'#f4a73b'}[ev.kind];
+   var tr=document.createElement('tr');tr.style.borderTop='1px solid #141b26';
+   tr.innerHTML='<td style="padding:5px 8px;color:#7f8ca0">'+ev.ts+'</td><td>'+secMask(ev.tg.msisdn)+'</td><td><span style="color:'+col+';font-weight:700">'+ev.kind+'</span></td><td style="color:#c8d2de">'+ev.det+'</td><td style="color:#7f8ca0">LAC '+ev.tg.lac+'/'+ev.tg.cid+'</td>';
+   tb.insertBefore(tr,tb.firstChild);while(tb.children.length>150)tb.removeChild(tb.lastChild);
+  },900);
+ }
+
+ /* --- 🦈 Packet sniffer simulator (synthetic packets) --- */
+ function snifHost(){return '10.10.'+secRnd(6)+'.'+(secRnd(250)+2);}
+ function snifExt(){return ['93.184.'+secRnd(255)+'.'+secRnd(255),'142.250.'+secRnd(255)+'.'+secRnd(255),'13.107.'+secRnd(255)+'.'+secRnd(255)][secRnd(3)];}
+ function snifPkt(){
+  var protos=['TCP','TLS','HTTP','DNS','UDP','ARP','ICMP','QUIC'];var p=protos[secRnd(protos.length)];
+  var src=snifHost(),dst=Math.random()<0.5?snifHost():snifExt();var len=secRnd(1400)+54;var info;
+  if(p==='DNS')info='Standard query 0x'+secHex(4)+' A host'+secRnd(99)+'.lan';
+  else if(p==='HTTP')info=['GET /index','GET /api/v1/status','POST /login','GET /assets/app.js'][secRnd(4)]+' HTTP/1.1';
+  else if(p==='TLS')info='Application Data · TLSv1.3';
+  else if(p==='ARP'){info='Who has '+snifHost()+'? Tell '+src;dst='Broadcast';}
+  else if(p==='ICMP')info='Echo (ping) request id=0x'+secHex(2);
+  else if(p==='QUIC')info='Initial, DCID='+secHex(8);
+  else info=(secRnd(60000)+1024)+' → '+(secRnd(1000)+1)+' [ACK] Seq='+secRnd(99999);
+  var dp=({HTTP:80,TLS:443,DNS:53,QUIC:443})[p]||(secRnd(60000)+1);
+  return {t:(performance.now()/1000).toFixed(3),src:src,dst:dst,proto:p,len:len,info:info,sp:secRnd(60000)+1024,dp:dp};
+ }
+ function snifDetail(pk){
+  return '<div style="font-size:11.5px;font-family:monospace;color:#c8d2de;line-height:1.7">'
+   +'<div>▸ Frame: '+pk.len+' bytes on wire</div>'
+   +'<div>▸ Ethernet II · src 02:'+secHex(2)+':'+secHex(2)+':.. · dst 02:'+secHex(2)+':'+secHex(2)+':..</div>'
+   +'<div>▸ IPv4 · '+pk.src+' → '+pk.dst+' · TTL '+(secRnd(64)+1)+'</div>'
+   +'<div>▸ '+(['TCP','TLS','HTTP','QUIC'].indexOf(pk.proto)>=0?'TCP':'UDP')+' · '+pk.sp+' → '+pk.dp+'</div>'
+   +'<div>▸ '+pk.proto+' · '+esc(pk.info)+'</div>'
+   +((pk.proto==='TLS'||pk.proto==='QUIC')?'<div style="color:#49c08a;margin-top:4px">🔒 Payload-ը գաղտնագրված է — բովանդակությունն ընթեռնելի չէ (միայն մետատվյալ)։</div>':'')
+   +'</div>';
+ }
+ function rSniffer(){
+  return secBanner('Փաթեթները <b>սինթետիկ են</b> (գեներացված կեղծ IP-ներ ու պրոտոկոլներ) — իրական ցանցի թրաֆիկ չի գրավվում։ Սա Wireshark-ի ոճի <b>ուսուցողական սիմուլյատոր</b> է՝ ցույց տալու, թե ինչպես է երևում փաթեթների վերլուծությունը և ինչու է գաղտնագրված (TLS) թրաֆիկի բովանդակությունը անընթեռնելի։')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'
+   +'<button class="btn primary" id="snStart">▶ Capture</button><button class="btn" id="snStop">⏸ Կանգ</button><button class="btn" id="snClr">🧹 Մաքրել</button>'
+   +'<input id="snFilter" placeholder="filter: proto կամ IP (օր. TLS, 10.10.)" style="flex:1;min-width:160px;background:#141a26;border:1px solid #273449;border-radius:6px;color:#eef1f6;padding:5px 9px;font-size:12px">'
+   +'<button class="btn" id="snExp">⬇ JSON</button></div>'
+   +'<div id="snStats" style="font-size:11px;color:#8b97a9;margin-bottom:8px"></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start">'
+   +'<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden;max-height:420px;overflow-y:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left;position:sticky;top:0"><th style="padding:5px 7px">t</th><th>Src</th><th>Dst</th><th>Proto</th><th>Len</th><th>Info</th></tr></thead><tbody id="snBody"></tbody></table></div>'
+   +'<div><div style="font-size:11px;color:#7f8ca0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Փաթեթի մանրամասն</div><div id="snDetail" style="background:#0d1119;border:1px solid #1e2a3c;border-radius:9px;padding:10px;min-height:120px;color:#6b7686;font-size:11.5px">Սեղմիր փաթեթին՝ շերտերը տեսնելու։</div></div></div>';
+ }
+ function wireSniffer(){
+  var SN=window.__snif=window.__snif||{pk:[],run:false,cnt:{}};
+  var g=function(id){return document.getElementById(id)};
+  function stats(){var el=g('snStats');if(!el)return;var tot=0,parts=[];for(var k in SN.cnt)tot+=SN.cnt[k];for(var k2 in SN.cnt)parts.push(k2+' '+SN.cnt[k2]);el.innerHTML='📦 '+tot+' փաթեթ · '+parts.join(' · ');}
+  if(g('snStart'))g('snStart').onclick=function(){SN.run=true};
+  if(g('snStop'))g('snStop').onclick=function(){SN.run=false};
+  if(g('snClr'))g('snClr').onclick=function(){SN.pk=[];SN.cnt={};var tb=g('snBody');if(tb)tb.innerHTML='';stats();var d=g('snDetail');if(d)d.innerHTML='Սեղմիր փաթեթին՝ շերտերը տեսնելու։'};
+  if(g('snExp'))g('snExp').onclick=function(){vahanDL('vahan_sim_capture.json',JSON.stringify({simulation:true,synthetic:true,packets:SN.pk.slice(0,500)},null,2),'application/json')};
+  SN.run=true;stats();
+  window.__snifIv=setInterval(function(){
+   if(!SN.run)return;var pk=snifPkt();SN.pk.unshift(pk);if(SN.pk.length>600)SN.pk.pop();
+   SN.cnt[pk.proto]=(SN.cnt[pk.proto]||0)+1;stats();
+   var f=((g('snFilter')||{}).value||'').trim().toLowerCase();
+   if(f && (pk.proto+' '+pk.src+' '+pk.dst+' '+pk.info).toLowerCase().indexOf(f)<0)return;
+   var tb=g('snBody');if(!tb)return;
+   var pc={TCP:'#78a2c8',TLS:'#49c08a',HTTP:'#f4a73b',DNS:'#a78bfa',UDP:'#8b97a9',ARP:'#ef6b73',ICMP:'#e0c15a',QUIC:'#6fd3c6'}[pk.proto]||'#8b97a9';
+   var tr=document.createElement('tr');tr.style.borderTop='1px solid #121a26';tr.style.cursor='pointer';
+   tr.innerHTML='<td style="padding:4px 7px;color:#6b7686">'+pk.t+'</td><td style="font-family:monospace">'+pk.src+'</td><td style="font-family:monospace">'+pk.dst+'</td><td><span style="color:'+pc+';font-weight:700">'+pk.proto+'</span></td><td style="color:#8b97a9">'+pk.len+'</td><td style="color:#c8d2de">'+esc(pk.info)+'</td>';
+   tr.onclick=function(){var d=g('snDetail');if(d)d.innerHTML=snifDetail(pk);tb.querySelectorAll('tr').forEach(function(x){x.style.background=''});tr.style.background='#13233a'};
+   tb.insertBefore(tr,tb.firstChild);while(tb.children.length>200)tb.removeChild(tb.lastChild);
+  },650);
+ }
+
  function wire(){
+  secClearIv();
+  if(tab==='intercept'){try{wireIntercept()}catch(e){}}
+  if(tab==='sniffer'){try{wireSniffer()}catch(e){}}
   if(tab==='floorplan'){try{fpWire()}catch(e){}}
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
