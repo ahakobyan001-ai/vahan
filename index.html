@@ -7426,8 +7426,15 @@ function vWiretap(){
  function cp(){var p=PREFIXES[R(PREFIXES.length)];return {num:'0'+p+' ••'+(''+(1000+R(8999))),op:OPMAP[p]}}
  function now(){return new Date().toLocaleTimeString()}
  function genCall(){var c=cp();return {ts:now(),dir:R(2)?'↘ մուտք':'↗ ելք',who:c.num,op:c.op,dur:(R(880)+5)+'վ'}}
- var SMSB=['Բարև, ե՞րբ ես','OK, պայմանավորվեցինք','Կոդ՝ '+(1000+R(9000)),'Վաղը կզանգեմ','Հաստատում՝ #'+(10000+R(90000)),'Շնորհակալ եմ 🙏','Ճանապարհին եմ','🔔 ծանուցում','Ուղարկիր հասցեն'];
- function genSms(){var c=cp();return {ts:now(),dir:R(2)?'↘ մուտք':'↗ ելք',who:c.num,op:c.op,body:SMSB[R(SMSB.length)]}}
+ var SMS_OPEN=['Բարև','Ողջույն','Ասա','Լսիր','Ախպեր','Քույրիկ','Привет','Hey','Ալո'];
+ var SMS_BODY=['ե՞րբ ես գալիս','ուղարկիր հասցեն','զանգիր ինձ','պայմանավորվեցինք','ճանապարհին եմ','գործը ստացվեց','հանդիպենք կենտրոնում','փաստաթղթերը պատրաստ են','վաղը ժամը քանիսի՞ն','տեսնվենք սրճարանում','գումարը փոխանցեցի','ստացա շնորհակալ եմ','մեքենան դրսում է','չեմ հասցնում','ամեն ինչ կարգին է'];
+ function genSms(){var c=cp();var k=R(5);var body;
+   if(k===0)body='Կոդ՝ '+(1000+R(9000));
+   else if(k===1)body='Հաստատում #'+(10000+R(90000));
+   else if(k===2)body=SMS_OPEN[R(SMS_OPEN.length)]+', '+SMS_BODY[R(SMS_BODY.length)];
+   else if(k===3)body=SMS_BODY[R(SMS_BODY.length)]+(R(2)?' 🙏':(R(2)?' 👍':''));
+   else body=SMS_OPEN[R(SMS_OPEN.length)]+'! '+SMS_BODY[R(SMS_BODY.length)];
+   return {ts:now(),dir:R(2)?'↘ մուտք':'↗ ելք',who:c.num,op:c.op,body:body}}
  function gen(num){var r=mul(hashStr(digits(num)));var pk=function(a){return a[Math.floor(r()*a.length)]};var ri=function(n){return Math.floor(r()*n)};
    var fn=pk(FN),ln=pk(LN);var op=opOf(num);var yr=1972+ri(36),mo=1+ri(12),da=1+ri(28);
    return {num:num,fn:fn,ln:ln,init:(fn[0]+ln[0]),op:op,opc:OPCOLOR[op]||'#8b97a9',dob:('0'+da).slice(-2)+'.'+('0'+mo).slice(-2)+'.'+yr,
@@ -7439,43 +7446,56 @@ function vWiretap(){
     locTl:[['08:10',pk(CITY)+' · '+pk(ST)],['11:40',pk(CITY)+' · '+pk(ST)],['14:05',pk(CITY)+' · '+pk(ST)],['19:30',pk(CITY)+' · '+pk(ST)]],
     devHist:[pk(DEV),pk(DEV)]};}
  function fld(l,v,c){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #141b26"><span style="color:#7f8ca0;font-size:11px">'+l+'</span><span style="font-family:monospace;font-size:11.5px;color:'+(c||'#cfd6e2')+';text-align:right">'+v+'</span></div>'}
+ function ein(l,k,v){return '<label style="display:block;margin-bottom:7px"><span style="font-size:10px;color:#7f8ca0">'+l+'</span><input data-k="'+k+'" value="'+esc(String(v)).replace(/"/g,'&quot;')+'" style="width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:5px 8px;font-size:12px;font-family:monospace;margin-top:2px"></label>'}
+ function edov(d){return '<div style="font-size:10px;color:#f4a73b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">✏ Խմբագրման ռեժիմ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+ein('Անուն','fn',d.fn)+ein('Ազգանուն','ln',d.ln)+ein('Ծն. ամս.','dob',d.dob)+ein('ID','id',d.id)+ein('Հասցե','addr',d.addr)+ein('Սարք','dev',d.dev)+ein('Օպերատոր','op',d.op)+ein('Հիմն. գոտի','hub0',(d.hubs&&d.hubs[0])||'')+'</div><div style="font-size:10.5px;color:#6b7686;margin-top:6px">Փոփոխություններն ուժի մեջ են անմիջապես (այս սեսիայում)։</div>'}
  function tbl(head,rows){return '<div style="background:#0a0e15;border:1px solid var(--line2);border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:var(--panel2);color:#8b97a9;text-align:left">'+head.map(function(h){return '<th style="padding:6px 8px">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
  function content(tab,d,st){
-  if(tab==='ov')return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+  if(tab==='ov'){if(st.edit)return edov(d);return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
     +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ինքնություն</div>'+fld('Անուն',d.fn+' '+d.ln)+fld('Ծն. ամս.',d.dob)+fld('ID',d.id.slice(0,4)+'••••')+fld('Հասցե',esc(d.addr))+'</div>'
     +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ցանց / SIM</div>'+fld('Օպերատոր',d.op,d.opc)+fld('IMSI',d.imsi.slice(0,6)+'•••••')+fld('LAC / CID',d.lac+' / '+d.cid)+fld('Ազդանշան',d.sig+' dBm')+'</div>'
     +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ակտիվություն (ամիս)</div>'+fld('Զանգեր',''+d.calls)+fld('SMS',''+d.sms)+fld('Տվյալ',d.data+' GB')+fld('Ակտ. ժամ',d.hour)+'</div>'
-    +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Սոց. / գոտի</div>'+fld('Soc.',d.social.join(' '))+fld('Հիմն. գոտի',esc(d.hubs[0]))+fld('2-րդ գոտի',esc(d.hubs[1]))+'</div></div>';
+    +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Սոց. / գոտի</div>'+fld('Soc.',d.social.join(' '))+fld('Հիմն. գոտի',esc(d.hubs[0]))+fld('2-րդ գոտի',esc(d.hubs[1]))+'</div></div>';}
   if(tab==='calls')return tbl(['Ժամ','Ուղղ.','Համար','Օպ.','Տևող.'],st.calls.map(function(c){return '<tr style="border-top:1px solid #141b26"><td style="padding:5px 8px;color:#7f8ca0">'+c.ts+'</td><td style="color:'+(c.dir[0]==='↘'?'#49c08a':'#78a2c8')+'">'+c.dir+'</td><td style="font-family:monospace">'+c.who+'</td><td style="color:'+(OPCOLOR[c.op]||'#8b97a9')+'">'+c.op+'</td><td style="color:#8b97a9">'+c.dur+'</td></tr>'}).join(''));
   if(tab==='sms')return tbl(['Ժամ','Ուղղ.','Համար','Տեքստ (կեղծ)'],st.sms.map(function(s){return '<tr style="border-top:1px solid #141b26"><td style="padding:5px 8px;color:#7f8ca0">'+s.ts+'</td><td style="color:'+(s.dir[0]==='↘'?'#49c08a':'#78a2c8')+'">'+s.dir+'</td><td style="font-family:monospace">'+s.who+'</td><td style="color:#c8d2de">'+esc(s.body)+'</td></tr>'}).join(''));
-  if(tab==='loc')return '<div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:6px">Օրվա երթուղի (բջիջ-գոտի)</div>'+d.locTl.map(function(p){return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #141b26"><span style="font-family:monospace;color:#f4a73b">'+p[0]+'</span><span style="color:#cfd6e2">📍 '+esc(p[1])+'</span></div>'}).join('')+'<div style="font-size:10.5px;color:#6b7686;margin-top:8px">Հիմնական գոտիներ՝ '+esc(d.hubs.join(' · '))+'</div>';
+  if(tab==='loc'){var W=560,H=280;var pts=d.locTl.map(function(p,i){var hh=hashStr(p[1]+'|'+i);return {x:44+(hh%1000)/1000*(W-88),y:44+((Math.floor(hh/1000))%1000)/1000*(H-88),t:p[0],z:p[1]}});
+    var path='';pts.forEach(function(p,i){path+=(i?'L':'M')+p.x.toFixed(0)+' '+p.y.toFixed(0)+' '});
+    var grid='';for(var gx=0;gx<=W;gx+=40)grid+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke="#13202f" stroke-width="1"/>';for(var gy=0;gy<=H;gy+=40)grid+='<line x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'" stroke="#13202f" stroke-width="1"/>';
+    var dots=pts.map(function(p,i){var last=i===pts.length-1;return '<g><circle cx="'+p.x.toFixed(0)+'" cy="'+p.y.toFixed(0)+'" r="13" fill="'+(last?'#ef4e58':'#f4a73b')+'22"/><circle cx="'+p.x.toFixed(0)+'" cy="'+p.y.toFixed(0)+'" r="7" fill="'+(last?'#ef4e58':'#f4a73b')+'" stroke="#0a0e15" stroke-width="2"/><text x="'+p.x.toFixed(0)+'" y="'+(p.y+3).toFixed(0)+'" text-anchor="middle" font-size="8" fill="#0a0e15" font-weight="800">'+(i+1)+'</text><text x="'+(p.x+11).toFixed(0)+'" y="'+(p.y-8).toFixed(0)+'" font-size="9" fill="#cfe3d8" font-family="monospace">'+p.t+' '+esc(p.z.split(' · ')[0])+'</text></g>'}).join('');
+    return '<div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:6px">📍 Տեղորոշման քարտեզ · օրվա երթուղի</div><div style="background:radial-gradient(circle at 50% 30%,#0b1726,#060b12);border:1px solid var(--line2);border-radius:10px;overflow:hidden"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+grid+'<path d="'+path+'" fill="none" stroke="#49c08a" stroke-width="2" stroke-dasharray="5 4"/>'+dots+'</svg></div><div style="font-size:10.5px;color:#6b7686;margin-top:8px">🟠 սկիզբ · 🔴 վերջին հայտնի դիրք · Հիմնական գոտիներ՝ '+esc(d.hubs.join(' · '))+'</div>';}
   return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:4px">Ընթացիկ սարք</div>'+fld('Մոդել',d.dev)+fld('IMEI',d.imei.slice(0,8)+'•••••••')+fld('IMSI',d.imsi.slice(0,6)+'•••••')+fld('Օպերատոր',d.op,d.opc)+'</div><div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:4px">Նախկին սարքեր</div>'+d.devHist.map(function(x){return fld('—',x)}).join('')+'</div></div>';
  }
  function tabBtn(id,lbl){return '<button class="dtab" data-tab="'+id+'" style="background:none;border:none;border-bottom:2px solid transparent;color:#8b97a9;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer">'+lbl+'</button>'}
- function openDos(num){var d=gen(num);var st={tab:'ov',run:false,calls:[],sms:[],iv:null};for(var i=0;i<8;i++){st.calls.push(genCall());st.sms.push(genSms())}
+ function openDos(num){var d=gen(num);var st={tab:'ov',run:false,edit:false,calls:[],sms:[],iv:null};for(var i=0;i<8;i++){st.calls.push(genCall());st.sms.push(genSms())}
    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,8,14,.82);display:grid;place-items:center;padding:16px';
    function close(){if(st.iv)clearInterval(st.iv);ov.remove()}ov.onclick=function(e){if(e.target===ov)close()};
    ov.innerHTML='<div style="width:min(830px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#121a28,#0a0e16);border:1px solid #2a3647;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
     +'<div style="padding:16px 18px 0"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;gap:13px;align-items:center">'
     +'<div style="width:62px;height:62px;border-radius:12px;background:'+d.color+';display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;flex:0 0 auto">'+d.init+'</div>'
-    +'<div><div style="font-size:18px;font-weight:800">'+d.fn+' '+d.ln+'</div><div style="font-size:11.5px;font-family:monospace;margin-top:2px"><span style="color:#8b97a9">'+d.num+'</span> · <span style="color:'+d.opc+';font-weight:700">'+d.op+'</span></div>'
+    +'<div><div id="dName" style="font-size:18px;font-weight:800">'+d.fn+' '+d.ln+'</div><div style="font-size:11.5px;font-family:monospace;margin-top:2px"><span style="color:#8b97a9">'+d.num+'</span> · <span style="color:'+d.opc+';font-weight:700">'+d.op+'</span></div>'
     +'<div style="margin-top:5px"><span style="font-size:9px;background:#2a2114;color:#f4a73b;border:1px solid #6a4e1e;border-radius:10px;padding:2px 7px">ՈՒՍ. ՍԻՄ</span> <span id="dRec" style="font-size:9px;color:#6b7686"></span></div></div></div>'
     +'<button class="btn" id="dosX" style="flex:0 0 auto">✕</button></div>'
-    +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 10px"><button class="btn" id="dLive">▶ Live մոնիթ.</button><button class="btn" id="dExp">⬇ Export</button></div>'
+    +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 10px"><button class="btn" id="dLive">▶ Live մոնիթ.</button><button class="btn" id="dEdit">✏ Խմբագրել</button><button class="btn" id="dExp">⬇ Export</button></div>'
     +'<div id="dTabs" style="display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid #1e2a3c">'+tabBtn('ov','Ակնարկ')+tabBtn('calls','Զանգեր')+tabBtn('sms','SMS')+tabBtn('loc','Տեղորոշում')+tabBtn('dev','Սարք')+'</div></div>'
     +'<div id="dosBody" style="padding:12px 18px 18px"></div></div>';
    document.body.appendChild(ov);
    var q=function(s){return ov.querySelector(s)};
-   function paint(){ov.querySelectorAll('.dtab').forEach(function(b){var on=b.getAttribute('data-tab')===st.tab;b.style.color=on?'#f4a73b':'#8b97a9';b.style.borderBottomColor=on?'#f4a73b':'transparent'});q('#dosBody').innerHTML=content(st.tab,d,st)}
+   function paint(){ov.querySelectorAll('.dtab').forEach(function(b){var on=b.getAttribute('data-tab')===st.tab;b.style.color=on?'#f4a73b':'#8b97a9';b.style.borderBottomColor=on?'#f4a73b':'transparent'});q('#dosBody').innerHTML=content(st.tab,d,st);
+     var nm=q('#dName');if(nm)nm.textContent=d.fn+' '+d.ln;
+     if(st.edit&&st.tab==='ov'){q('#dosBody').querySelectorAll('[data-k]').forEach(function(inp){inp.oninput=function(){var k=inp.getAttribute('data-k');if(k==='hub0'){d.hubs[0]=inp.value}else if(k==='op'){d.op=inp.value;d.opc=OPCOLOR[inp.value]||'#8b97a9'}else{d[k]=inp.value}}})}}
    ov.querySelectorAll('.dtab').forEach(function(b){b.onclick=function(){st.tab=b.getAttribute('data-tab');paint()}});
    q('#dosX').onclick=close;
+   q('#dEdit').onclick=function(){st.edit=!st.edit;this.textContent=st.edit?'✓ Պահել':'✏ Խմբագրել';st.tab='ov';paint()};
    q('#dLive').onclick=function(){st.run=!st.run;this.textContent=st.run?'⏸ Կանգ':'▶ Live մոնիթ.';q('#dRec').textContent=st.run?'● REC':'';
      if(st.run&&!st.iv){st.iv=setInterval(function(){if(Math.random()<0.5)st.calls.unshift(genCall());else st.sms.unshift(genSms());if(st.calls.length>60)st.calls.pop();if(st.sms.length>60)st.sms.pop();if(st.tab==='calls'||st.tab==='sms')paint()},1300)}};
    q('#dExp').onclick=function(){vahanDL('vahan_sim_dossier.json',JSON.stringify({simulation:true,number:num,operator:d.op,identity:{name:d.fn+' '+d.ln,dob:d.dob},calls:st.calls,sms:st.sms},null,2),'application/json')};
    paint();
  }
  var samples=[];PREFIXES.forEach(function(p){var r=mul(hashStr('s'+p));samples.push('0'+p+' '+(''+(100000+Math.floor(r()*899999))))});
- el.innerHTML='<div class="page-head"><h1>📡 Գաղտնալսում · դոսյե</h1><span class="sub">· ընտրիր համար → առանձին պատուհան՝ զանգ/SMS live-հետևում</span></div>'
+ var caseNo='AM-'+(new Date().getFullYear())+'-'+(1000+Math.floor(Math.random()*8999));
+ el.innerHTML='<div style="position:relative;overflow:hidden;border:1px solid #3a1d24;border-radius:12px;background:linear-gradient(120deg,#1a1016,#0b0e15);padding:13px 16px;margin-bottom:12px">'
+  +'<div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);pointer-events:none"></div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:relative"><div><div style="font-size:16px;font-weight:800;letter-spacing:.5px;color:#ef6b73">⬡ ԹԻՐԱԽԱՅԻՆ ԴՈՍՅԵ · ԳԱՂՏՆԱԼՍՈՒՄ</div><div style="font-size:10.5px;color:#9a8c82;margin-top:3px;font-family:monospace">CASE #'+caseNo+' · CLEARANCE: L5 · <span style="color:#49c08a">● ACTIVE LINK</span> · SIGINT/COMINT</div></div>'
+  +'<div style="text-align:right;font-family:monospace;font-size:11px;color:#7f8ca0"><div id="wClock" style="font-size:15px;color:#cfe3d8">'+new Date().toLocaleTimeString()+'</div><div style="margin-top:3px"><span style="font-size:9px;background:#2a2114;color:#f4a73b;border:1px solid #6a4e1e;border-radius:10px;padding:1px 7px">ՈՒՍ. ՍԻՄՈՒԼՅԱՑԻԱ</span></div></div></div></div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="wNum" placeholder="0XX XXXXXX (091/096/099/043 Team · 093/094/077 Viva · 055/044/095 Ucom)" style="flex:1;min-width:260px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);padding:8px 12px;font-size:13px;font-family:monospace"><button class="btn primary" id="wOpen">📂 Բացել դոսյե</button></div>'
   +'<div style="font-size:11px;color:#7f8ca0;margin-bottom:7px">Բոլոր պրեֆիքսները (ընտրիր)՝</div><div id="wSamples" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px"></div>';
  var g=function(id){return document.getElementById(id)};
@@ -7483,6 +7503,7 @@ function vWiretap(){
  g('wOpen').onclick=openIn;g('wNum').addEventListener('keydown',function(e){if(e.key==='Enter')openIn()});
  g('wSamples').innerHTML=samples.map(function(n){var d=gen(n);return '<div class="dcard" data-n="'+n+'" style="cursor:pointer;background:#0d1119;border:1px solid #1e2a3c;border-radius:10px;padding:10px 11px;display:flex;gap:10px;align-items:center"><div style="width:40px;height:40px;border-radius:9px;background:'+d.color+';display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 auto">'+d.init+'</div><div style="min-width:0"><div style="font-weight:700;font-size:12.5px">'+d.fn+' '+d.ln+'</div><div style="font-size:10.5px;color:#8b97a9;font-family:monospace">'+n+'</div><div style="font-size:10px;color:'+d.opc+';font-weight:700">'+d.op+'</div></div></div>'}).join('');
  g('wSamples').querySelectorAll('.dcard').forEach(function(c){c.onclick=function(){openDos(c.getAttribute('data-n'))}});
+ viewTimers.push(setInterval(function(){var c=document.getElementById('wClock');if(c)c.textContent=new Date().toLocaleTimeString()},1000));
 }
 /* ===================== ԿԱՊԵՐԻ ԳՐԱՖ (influence/connection) ===================== */
 function vGraph(){
