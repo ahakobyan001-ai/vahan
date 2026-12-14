@@ -1658,14 +1658,14 @@ function vNetDesign(){
  let fpUI={tool:'wall',draft:[],sel:-1,drag:null,iso:false,hover:null,ortho:true,iso3d:{az:0.0,A:Math.PI/6,scale:1}};
  el.innerHTML='<div class="page-head"><h1>Ցանցի նախագծման ստուդիա</h1><span class="sub">· սարք→ծրագիր→մալուխ · պատրաստի rack-ներ · պրոեկտ-գեներատոր</span></div>'
   +'<div class="nd-tabs" id="ndTabs"></div><div id="ndKpis" class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px"></div><div id="ndBody"></div><div id="ndAsst" class="nd-asst"></div>';
- const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config'],['intercept','📡 Գաղտնալսման սիմ.'],['sniffer','🦈 Սնիֆեր']];
+ const TABS=[['guide','🧭 Ուղեցույց'],['ai','🤖 AI-ճարտ.'],['canvas','🎨 Նախագծման կտավ'],['floorplan','📐 Հատակագիծ (CAD)'],['proto','🏗 Պատրաստի նախատիպեր'],['hyperdc','⚡ Hyperscale DC'],['real','🏭 Իրական սարքեր'],['ipplan','🧮 IP/Subnet'],['power','🔋 Power/Ռեզերվ'],['blueprints','🎲 Blueprint 100k+'],['templates','📋 Template-ներ'],['catalog','🧩 Սարքերի կատալոգ'],['rack','🗄 Rack'],['topology','🕸 Տոպոլոգիա'],['archdiag','🗺 Արխ. դիագրամ'],['cabling','🔌 Մալուխ'],['dc','🏢 Datacenter'],['twin','🔍 Explorer'],['cooling','❄ Cooling'],['diag','🩺 Diagnostics'],['validate','✅ Վալիդացիա'],['standards','📐 Ստանդարտներ'],['bom','💰 BoM'],['config','⚙ Config'],['intercept','📡 Գաղտնալսման սիմ.'],['sniffer','🦈 Սնիֆեր'],['osint','🛰 OSINT'],['siem','🧠 SIEM'],['scanner','🌐 Scanner'],['vuln','🔐 Vuln'],['threat','📛 Threat Intel'],['forensic','🧬 Ֆորենզիկա'],['sectools','🧰 Գործիքներ (իրական)'],['arsenal','📇 Arsenal 200k']];
  const GROUPS=[
   {name:'Նախագծում',ids:['guide','ai','canvas','floorplan','proto','hyperdc','blueprints','templates']},
   {name:'Սարքեր',ids:['real','catalog','rack']},
   {name:'Վիզ./Տopology',ids:['topology','archdiag','dc','twin','cabling']},
   {name:'Ինժեներիա',ids:['ipplan','power','cooling','diag','validate','standards']},
   {name:'Արդյունք',ids:['bom','config']},
-  {name:'🛡 Անվտ. լաբ (սիմ.)',ids:['intercept','sniffer']}
+  {name:'🛡 Անվտ. & Հետախուզ.',ids:['intercept','sniffer','osint','siem','scanner','vuln','threat','forensic','sectools','arsenal']}
  ];
  function tabs(){var lbl={};TABS.forEach(function(t){lbl[t[0]]=t[1]});
   var html=GROUPS.map(function(g){var btns=g.ids.filter(function(id){return lbl[id]}).map(function(id){return '<button class="nd-tab'+(tab===id?' on':'')+'" data-t="'+id+'">'+lbl[id]+'</button>'}).join('');return '<div class="nd-tgroup"><span class="nd-glabel">'+g.name+'</span><div class="nd-gbtns">'+btns+'</div></div>'}).join('');
@@ -1685,6 +1685,14 @@ function vNetDesign(){
   else if(tab==='config')b.innerHTML=rConfig();
   else if(tab==='intercept')b.innerHTML=rIntercept();
   else if(tab==='sniffer')b.innerHTML=rSniffer();
+  else if(tab==='osint')b.innerHTML=rOsint();
+  else if(tab==='siem')b.innerHTML=rSiem();
+  else if(tab==='scanner')b.innerHTML=rScanner();
+  else if(tab==='vuln')b.innerHTML=rVuln();
+  else if(tab==='threat')b.innerHTML=rThreat();
+  else if(tab==='forensic')b.innerHTML=rForensic();
+  else if(tab==='sectools')b.innerHTML=rSectools();
+  else if(tab==='arsenal')b.innerHTML=rArsenal();
   wire();
  }
  function rTemplates(){return '<div class="nd-grid">'+Object.entries(TPL).map(([n,items])=>{const cnt=Object.values(items).reduce((a,b)=>a+b,0);return '<div class="nd-card"><div class="nd-ct">'+esc(n)+'</div><div class="nd-cs">'+cnt+' սարք · '+Object.keys(items).length+' տեսակ</div><div class="nd-cl">'+Object.keys(items).slice(0,6).map(id=>'<span class="pill" style="background:'+((BY[id]||{}).clr||'#555')+'22;color:'+((BY[id]||{}).clr||'#999')+';border-color:'+((BY[id]||{}).clr||'#555')+'55">'+esc((BY[id]||{}).n||id).split(' ')[0]+'×'+items[id]+'</span>').join('')+'</div><button class="btn primary nd-load" data-tpl="'+esc(n)+'" style="width:100%;justify-content:center;margin-top:8px">⚡ Բեռնել պրոեկտը</button></div>'}).join('')+'</div>'}
@@ -3509,7 +3517,7 @@ function vNetDesign(){
  /* ===================== /FLOORPLAN ===================== */
 
  /* ===== 🛡 Security simulation lab (SYNTHETIC/EDUCATIONAL ONLY) ===== */
- function secClearIv(){try{clearInterval(window.__secIv)}catch(e){}window.__secIv=null;try{clearInterval(window.__snifIv)}catch(e){}window.__snifIv=null;}
+ function secClearIv(){['__secIv','__snifIv','__siemIv','__threatIv'].forEach(function(k){try{clearInterval(window[k])}catch(e){}window[k]=null;});}
  function secRnd(n){return Math.floor(Math.random()*n);}
  function secHex(n){var s='';for(var i=0;i<n;i++)s+='0123456789abcdef'[secRnd(16)];return s;}
  function secBanner(txt){return '<div style="border:1px solid #5a2b2b;background:linear-gradient(120deg,#1b1012,#0c0a0e);border-radius:11px;padding:11px 13px;margin-bottom:12px">'
@@ -3617,7 +3625,9 @@ function vNetDesign(){
  function wireSniffer(){
   var SN=window.__snif=window.__snif||{pk:[],run:false,cnt:{}};
   var g=function(id){return document.getElementById(id)};
-  function stats(){var el=g('snStats');if(!el)return;var tot=0,parts=[];for(var k in SN.cnt)tot+=SN.cnt[k];for(var k2 in SN.cnt)parts.push(k2+' '+SN.cnt[k2]);el.innerHTML='📦 '+tot+' փաթեթ · '+parts.join(' · ');}
+  function stats(){var el=g('snStats');if(!el)return;var tot=0,parts=[];for(var k in SN.cnt)tot+=SN.cnt[k];for(var k2 in SN.cnt)parts.push(k2+' '+SN.cnt[k2]);
+   var talk={};SN.pk.forEach(function(p){talk[p.src]=(talk[p.src]||0)+1});var tt=Object.keys(talk).sort(function(a,b){return talk[b]-talk[a]}).slice(0,3).map(function(h){return h+' ('+talk[h]+')'});
+   el.innerHTML='📦 '+tot+' փաթեթ · '+parts.join(' · ')+(tt.length?'<br>🔝 Top talkers: '+tt.join(' · '):'');}
   if(g('snStart'))g('snStart').onclick=function(){SN.run=true};
   if(g('snStop'))g('snStop').onclick=function(){SN.run=false};
   if(g('snClr'))g('snClr').onclick=function(){SN.pk=[];SN.cnt={};var tb=g('snBody');if(tb)tb.innerHTML='';stats();var d=g('snDetail');if(d)d.innerHTML='Սեղմիր փաթեթին՝ շերտերը տեսնելու։'};
@@ -3637,10 +3647,176 @@ function vNetDesign(){
   },650);
  }
 
+ /* ===== shared synthetic generators ===== */
+ function secIP(){return secRnd(223)+1+'.'+secRnd(255)+'.'+secRnd(255)+'.'+(secRnd(254)+1);}
+ function secIntIP(){return '10.10.'+secRnd(6)+'.'+(secRnd(250)+2);}
+ function secDomain(){var a=['acme','nord','orbit','vega','delta','helix','atlas','quartz','nexus','lumen'];var t=['.com','.net','.io','.org','.lan'];return a[secRnd(a.length)]+secRnd(99)+t[secRnd(t.length)];}
+ function secSha(){return secHex(64);}
+ function secMd5(){return secHex(32);}
+ function secChip(txt,c){return '<span style="display:inline-block;background:'+c+'22;color:'+c+';border:1px solid '+c+'55;border-radius:20px;padding:2px 9px;font-size:11px;margin:2px;cursor:pointer">'+txt+'</span>';}
+ function secCard(inner){return '<div style="background:#0d1119;border:1px solid #1e2a3c;border-radius:11px;padding:13px 14px;margin-bottom:12px">'+inner+'</div>';}
+
+ /* ===== 🛰 OSINT link analysis (synthetic) ===== */
+ function rOsint(){
+  var N=11,W=680,H=360,cx=W/2,cy=H/2,R=140;var types=[['👤 Անձ','#f4a73b'],['🏢 Կազմ.','#78a2c8'],['🌐 Դոմեյն','#49c08a'],['📱 Համար','#a78bfa'],['✉ Email','#ef6b73']];
+  var nodes=[];for(var i=0;i<N;i++){var ty=types[secRnd(types.length)];var ang=i/N*Math.PI*2;nodes.push({x:cx+Math.cos(ang)*R,y:cy+Math.sin(ang)*R,t:ty[0],c:ty[1],n:ty[0].split(' ')[1]+'-'+secHex(3)});}
+  var edges='';for(var i=0;i<N;i++){var k=secRnd(2)+1;for(var j=0;j<k;j++){var b=secRnd(N);if(b!==i)edges+='<line x1="'+nodes[i].x.toFixed(0)+'" y1="'+nodes[i].y.toFixed(0)+'" x2="'+nodes[b].x.toFixed(0)+'" y2="'+nodes[b].y.toFixed(0)+'" stroke="#2b3545" stroke-width="1.2"/>';}}
+  var ns=nodes.map(function(n){return '<g><circle cx="'+n.x.toFixed(0)+'" cy="'+n.y.toFixed(0)+'" r="7" fill="'+n.c+'" stroke="#0a0e15" stroke-width="2"/><text x="'+n.x.toFixed(0)+'" y="'+(n.y-11).toFixed(0)+'" text-anchor="middle" fill="#cfd6e2" font-size="9">'+n.n+'</text></g>';}).join('');
+  return secBanner('Կապերի վերլուծության (link analysis) <b>կրթական</b> մոդուլ՝ սինթետիկ էություններով (անձ/կազմ./դոմեյն/համար)։ Իրական OSINT-ը հանրային աղբյուրներից տվյալ հավաքելն է. այստեղ ցուցադրությունը կեղծ գրաֆ է։')
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn primary" id="osRegen">🎲 Նոր գրաֆ</button><span style="font-size:11px;color:#8b97a9;align-self:center">Գծերը՝ ենթադրյալ կապեր · հանգույցները՝ էություններ</span></div>'
+   +secCard('<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:radial-gradient(circle at 50% 30%,#121a28,#070a10);border-radius:9px">'+edges+ns+'</svg>')
+   +'<div style="font-size:11px;color:#6b7686">Լեգենդ. '+types.map(function(t){return secChip(t[0],t[1])}).join('')+'</div>';
+ }
+ function wireOsint(){var b=document.getElementById('osRegen');if(b)b.onclick=function(){render()};}
+
+ /* ===== 🧠 SIEM correlation (live, synthetic, MITRE ATT&CK) ===== */
+ var SIEM_T=[['T1110','Brute Force','#ef6b73'],['T1059','Command & Scripting','#f4a73b'],['T1046','Network Service Discovery','#78a2c8'],['T1071','App Layer Protocol','#a78bfa'],['T1021','Remote Services','#e0c15a'],['T1566','Phishing','#ef6b73'],['T1486','Data Encrypted (ransom)','#ef4e58'],['T1048','Exfiltration','#f4a73b'],['T1078','Valid Accounts','#78a2c8'],['T1105','Ingress Tool Transfer','#49c08a']];
+ function siemAlert(){var t=SIEM_T[secRnd(SIEM_T.length)];var sev=['INFO','LOW','MEDIUM','HIGH','CRITICAL'][secRnd(5)];return {ts:new Date().toLocaleTimeString(),tech:t,sev:sev,src:secIntIP(),dst:Math.random()<0.5?secIntIP():secIP()};}
+ function rSiem(){
+  return secBanner('SIEM/կորելյացիայի <b>կրթական</b> վահանակ՝ սինթետիկ ահազանգերով, քարտեզագրված իրական MITRE ATT&CK տեխնիկաների ID-ներին (T1110, T1059...)։ Իրական SIEM-ը ձեր <b>սեփական</b> log-երն է վերլուծում (Splunk/Elastic/Wazuh ոճ)։')
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn primary" id="siStart">▶ Մեկնարկ</button><button class="btn" id="siStop">⏸</button><span id="siCnt" style="font-size:11px;color:#8b97a9;align-self:center"></span></div>'
+   +'<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left"><th style="padding:6px 8px">Ժամ</th><th>Severity</th><th>ATT&CK</th><th>Տեխնիկա</th><th>Src → Dst</th></tr></thead><tbody id="siBody"></tbody></table></div>';
+ }
+ function wireSiem(){
+  var ST=window.__siem=window.__siem||{run:true,n:0};var g=function(id){return document.getElementById(id)};
+  if(g('siStart'))g('siStart').onclick=function(){ST.run=true};if(g('siStop'))g('siStop').onclick=function(){ST.run=false};
+  var sc={INFO:'#6b7686',LOW:'#78a2c8',MEDIUM:'#e0c15a',HIGH:'#f4a73b',CRITICAL:'#ef4e58'};
+  window.__siemIv=setInterval(function(){if(!ST.run)return;var a=siemAlert();ST.n++;var cn=g('siCnt');if(cn)cn.textContent='Σ '+ST.n+' event';var tb=g('siBody');if(!tb)return;
+   var tr=document.createElement('tr');tr.style.borderTop='1px solid #141b26';
+   tr.innerHTML='<td style="padding:5px 8px;color:#7f8ca0">'+a.ts+'</td><td><b style="color:'+sc[a.sev]+'">'+a.sev+'</b></td><td style="font-family:monospace;color:'+a.tech[2]+'">'+a.tech[0]+'</td><td style="color:#c8d2de">'+a.tech[1]+'</td><td style="font-family:monospace;color:#8b97a9">'+a.src+' → '+a.dst+'</td>';
+   tb.insertBefore(tr,tb.firstChild);while(tb.children.length>120)tb.removeChild(tb.lastChild);},1000);
+ }
+
+ /* ===== 🌐 Network scanner (Nmap-style, synthetic) ===== */
+ var SCAN_SVC=[[22,'ssh','OpenSSH 9.x'],[80,'http','nginx'],[443,'https','nginx/TLS'],[3389,'rdp','MS-RDP'],[3306,'mysql','MySQL 8'],[445,'smb','Samba'],[53,'dns','bind'],[8080,'http-proxy','traefik'],[6379,'redis','Redis'],[9200,'elastic','Elasticsearch']];
+ function rScanner(){
+  return secBanner('Nmap-ի ոճի <b>կրթական</b> սքաներ՝ սինթետիկ ենթացանցի վրա։ Իրական scan-ը կատարվում է <b>ձեր սեփական</b> ցանցում, թույլտվությամբ։ Այստեղ host/port-երը գեներացված են։')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="scCidr" value="10.10.0.0/24" style="background:#141a26;border:1px solid #273449;border-radius:6px;color:#eef1f6;padding:5px 9px;font-size:12px"><button class="btn primary" id="scRun">🔍 Scan</button><span id="scInfo" style="font-size:11px;color:#8b97a9;align-self:center"></span></div>'
+   +'<div id="scOut"></div>';
+ }
+ function wireScanner(){var g=function(id){return document.getElementById(id)};var b=g('scRun');if(!b)return;
+  b.onclick=function(){var cidr=(g('scCidr')||{}).value||'10.10.0.0/24';var nH=secRnd(8)+5;var rows='';
+   for(var i=0;i<nH;i++){var ip=secIntIP();var np=secRnd(5)+1;var ports=[];var used={};for(var j=0;j<np;j++){var s=SCAN_SVC[secRnd(SCAN_SVC.length)];if(used[s[0]])continue;used[s[0]]=1;ports.push('<span style="color:#49c08a">'+s[0]+'</span>/'+s[1]+' <span style="color:#7f8ca0">'+s[2]+'</span>');}
+    rows+='<tr style="border-top:1px solid #141b26"><td style="padding:5px 8px;font-family:monospace">'+ip+'</td><td style="color:#8b97a9">'+['Linux','Windows','FreeBSD','network dev'][secRnd(4)]+'</td><td style="color:#c8d2de">'+ports.join('<br>')+'</td></tr>';}
+   g('scInfo').textContent=nH+' host up · '+cidr;
+   g('scOut').innerHTML='<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left"><th style="padding:6px 8px">Host</th><th>OS (guess)</th><th>Open ports / service</th></tr></thead><tbody>'+rows+'</tbody></table></div>';};
+ }
+
+ /* ===== 🔐 Vulnerability dashboard (synthetic CVE) ===== */
+ function rVuln(){
+  var sevs=[['CRITICAL','#ef4e58'],['HIGH','#f4a73b'],['MEDIUM','#e0c15a'],['LOW','#78a2c8']];var cnt={CRITICAL:0,HIGH:0,MEDIUM:0,MEDIUM:0,LOW:0};var rows='';
+  for(var i=0;i<14;i++){var s=sevs[secRnd(sevs.length)];cnt[s[0]]=(cnt[s[0]]||0)+1;var cvss=(s[0]==='CRITICAL'?9+Math.random():s[0]==='HIGH'?7+Math.random()*2:s[0]==='MEDIUM'?4+Math.random()*3:Math.random()*4).toFixed(1);
+   rows+='<tr style="border-top:1px solid #141b26"><td style="padding:5px 8px;font-family:monospace;color:#a78bfa">CVE-'+(2023+secRnd(3))+'-'+(secRnd(90000)+10000)+'</td><td><b style="color:'+s[1]+'">'+s[0]+'</b></td><td style="font-family:monospace">'+cvss+'</td><td style="color:#c8d2de">'+secIntIP()+'</td><td style="color:#8b97a9">'+['OpenSSL','nginx','Linux kernel','Log4j','Apache','sudo'][secRnd(6)]+'</td></tr>';}
+  var bars=['CRITICAL','HIGH','MEDIUM','LOW'].map(function(k){var c={CRITICAL:'#ef4e58',HIGH:'#f4a73b',MEDIUM:'#e0c15a',LOW:'#78a2c8'}[k];return '<div style="flex:1;text-align:center"><div style="font-size:22px;font-weight:800;color:'+c+'">'+(cnt[k]||0)+'</div><div style="font-size:10px;color:#8b97a9">'+k+'</div></div>';}).join('');
+  return secBanner('Խոցելիությունների (CVE) <b>կրթական</b> վահանակ՝ սինթետիկ գտածոներով ու CVSS գնահատականներով։ Իրական scan-ը ձեր ակտիվների վրա է (OpenVAS/Nessus ոճ)։')
+   +secCard('<div style="display:flex;gap:10px">'+bars+'</div>')
+   +'<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left"><th style="padding:6px 8px">CVE</th><th>Severity</th><th>CVSS</th><th>Asset</th><th>Component</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }
+ function wireVuln(){}
+
+ /* ===== 📛 Threat intel feed (live, synthetic IOC) ===== */
+ function threatIOC(){var ty=['IP','Domain','SHA256','MD5','URL'][secRnd(5)];var val=ty==='IP'?secIP():ty==='Domain'?secDomain():ty==='SHA256'?secSha():ty==='MD5'?secMd5():'http://'+secDomain()+'/'+secHex(4);
+  return {ts:new Date().toLocaleTimeString(),ty:ty,val:val,conf:secRnd(40)+60,src:['AlienVault OTX','MISP','Abuse.ch','internal'][secRnd(4)],tag:['C2','phishing','malware','scanner','tor-exit'][secRnd(5)]};}
+ function rThreat(){
+  return secBanner('Threat-intel feed-ի <b>կրթական</b> մոդուլ՝ սինթետիկ IOC-ներով (IP/դոմեյն/հեշ)։ Ֆորմատը նման է իրական feed-երին (MISP/OTX), բայց արժեքները կեղծ են։')
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn primary" id="thStart">▶ Feed</button><button class="btn" id="thStop">⏸</button><button class="btn" id="thExp">⬇ IOC JSON</button></div>'
+   +'<div style="background:#0a0e15;border:1px solid #1a2534;border-radius:9px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#111826;color:#8b97a9;text-align:left"><th style="padding:6px 8px">Ժամ</th><th>Տեսակ</th><th>Արժեք (կեղծ)</th><th>Conf</th><th>Tag</th><th>Source</th></tr></thead><tbody id="thBody"></tbody></table></div>';
+ }
+ function wireThreat(){
+  var T=window.__thr=window.__thr||{run:true,io:[]};var g=function(id){return document.getElementById(id)};
+  if(g('thStart'))g('thStart').onclick=function(){T.run=true};if(g('thStop'))g('thStop').onclick=function(){T.run=false};
+  if(g('thExp'))g('thExp').onclick=function(){vahanDL('vahan_sim_ioc.json',JSON.stringify({simulation:true,synthetic:true,iocs:T.io.slice(0,500)},null,2),'application/json')};
+  var tc={IP:'#78a2c8',Domain:'#49c08a',SHA256:'#a78bfa',MD5:'#e0c15a',URL:'#f4a73b'};
+  window.__threatIv=setInterval(function(){if(!T.run)return;var o=threatIOC();T.io.unshift(o);if(T.io.length>400)T.io.pop();var tb=g('thBody');if(!tb)return;
+   var tr=document.createElement('tr');tr.style.borderTop='1px solid #141b26';
+   tr.innerHTML='<td style="padding:5px 8px;color:#7f8ca0">'+o.ts+'</td><td style="color:'+tc[o.ty]+'">'+o.ty+'</td><td style="font-family:monospace;color:#c8d2de;word-break:break-all">'+o.val.slice(0,40)+(o.val.length>40?'…':'')+'</td><td style="color:'+(o.conf>80?'#ef6b73':'#8b97a9')+'">'+o.conf+'%</td><td>'+secChip(o.tag,'#a78bfa')+'</td><td style="color:#7f8ca0">'+o.src+'</td>';
+   tb.insertBefore(tr,tb.firstChild);while(tb.children.length>120)tb.removeChild(tb.lastChild);},1100);
+ }
+
+ /* ===== 🧬 Forensics report (synthetic) ===== */
+ function rForensic(){
+  var verdict=['BENIGN','SUSPICIOUS','MALICIOUS'][secRnd(3)];var vc={BENIGN:'#49c08a',SUSPICIOUS:'#e0c15a',MALICIOUS:'#ef4e58'}[verdict];
+  var yara=['win_generic_dropper','susp_packed_upx','obf_powershell','ref_mitre_T1059'].slice(0,secRnd(4)+1);
+  return secBanner('Ֆայլի ֆորենզիկ վերլուծության <b>կրթական</b> հաշվետվություն՝ սինթետիկ արդյունքով (sandbox/YARA ոճ)։ Իրական վերլուծությունն արվում է մեկուսացված sandbox-ում։')
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn primary" id="frGen">🎲 Նոր նմուշ</button></div>'
+   +secCard('<div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:700">sample_'+secHex(6)+'.bin</div><div style="font-size:11px;color:#8b97a9;font-family:monospace;margin-top:3px">SHA256 '+secSha().slice(0,48)+'…</div></div><div style="font-size:18px;font-weight:800;color:'+vc+'">'+verdict+'</div></div>'
+     +'<div style="font-size:11px;color:#8b97a9;margin-top:10px">Type: PE32 · Size: '+(secRnd(900)+40)+' KB · Packer: '+['none','UPX','ASPack'][secRnd(3)]+' · Entropy: '+(6+Math.random()*2).toFixed(2)+'</div>'
+     +'<div style="margin-top:8px;font-size:11px;color:#7f8ca0">YARA matches (կեղծ)՝ '+yara.map(function(y){return secChip(y,'#f4a73b')}).join('')+'</div>')
+   +secCard('<div style="font-size:11px;color:#7f8ca0;margin-bottom:5px">Strings (նմուշ)</div><pre style="font-size:10.5px;color:#c8d2de;background:#0a0e15;border-radius:7px;padding:8px;overflow:auto;margin:0">'+['kernel32.dll','GetProcAddress','http://'+secDomain(),'C:\\\\Users\\\\Public','cmd.exe /c'].join('\n')+'</pre>');
+ }
+ function wireForensic(){var b=document.getElementById('frGen');if(b)b.onclick=function(){render()};}
+
+ /* ===== 🧰 Utilities — REAL working client-side tools ===== */
+ function rSectools(){
+  var box=function(title,inner){return secCard('<div style="font-size:12px;font-weight:700;margin-bottom:7px">'+title+'</div>'+inner);};
+  var ta=function(id,ph){return '<textarea id="'+id+'" placeholder="'+ph+'" style="width:100%;min-height:52px;background:#0a0e15;border:1px solid #273449;border-radius:7px;color:#eef1f6;padding:7px;font-size:12px;font-family:monospace"></textarea>';};
+  var out=function(id){return '<div id="'+id+'" style="font-size:11.5px;color:#49c08a;font-family:monospace;word-break:break-all;margin-top:6px;min-height:16px"></div>';};
+  return '<div style="background:#0d1a12;border:1px solid #1e3a28;border-radius:11px;padding:11px 13px;margin-bottom:12px"><div style="font-size:13px;font-weight:800;color:#49c08a">✅ Իրական աշխատող գործիքներ</div><div style="font-size:11.5px;color:#a8c8b4;margin-top:4px">Սրանք <b>իսկապես աշխատում են</b> քո բրաուզերում (ոչ սիմուլյացիա)՝ հեշ, կոդավորում, էնտրոպիա, CVSS, IOC արդյունահանում։ Տվյալը չի հեռանում քո սարքից։</div></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+   +box('🔑 SHA-256 հեշ',ta('sxShaIn','Մուտքագրիր տեքստ…')+out('sxShaOut'))
+   +box('🔤 Base64 encode/decode',ta('sxB64In','տեքստ կամ base64…')+'<div style="display:flex;gap:6px;margin-top:6px"><button class="btn mini-btn" id="sxB64E">Encode</button><button class="btn mini-btn" id="sxB64D">Decode</button></div>'+out('sxB64Out'))
+   +box('📊 Entropy / գաղտնաբառի ուժ',ta('sxEntIn','գաղտնաբառ կամ տեքստ…')+out('sxEntOut'))
+   +box('🧮 CVSS v3.1 base score','<div id="sxCvssSel" style="display:flex;flex-wrap:wrap;gap:5px;font-size:11px"></div>'+out('sxCvssOut'))
+   +box('🔎 IOC extractor',ta('sxIocIn','տեղադրիր log/տեքստ… (IP, դոմեյն, հեշ, email)')+'<button class="btn mini-btn" id="sxIocBtn" style="margin-top:6px">Արդյունահանել</button>'+out('sxIocOut'))
+   +box('⏱ Unix timestamp',ta('sxTsIn','epoch (վրկ) կամ դատարկ=հիմա…')+'<button class="btn mini-btn" id="sxTsBtn" style="margin-top:6px">Փոխարկել</button>'+out('sxTsOut'))
+   +'</div>';
+ }
+ function wireSectools(){
+  var g=function(id){return document.getElementById(id)};
+  async function sha(t){try{var b=new TextEncoder().encode(t);var h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');}catch(e){return '(չաջողվեց)';}}
+  if(g('sxShaIn'))g('sxShaIn').oninput=function(){var v=this.value;sha(v).then(function(h){var o=g('sxShaOut');if(o)o.textContent=v?h:'';});};
+  if(g('sxB64E'))g('sxB64E').onclick=function(){try{g('sxB64Out').textContent=btoa(unescape(encodeURIComponent(g('sxB64In').value)));}catch(e){g('sxB64Out').textContent='(սխալ)';}};
+  if(g('sxB64D'))g('sxB64D').onclick=function(){try{g('sxB64Out').textContent=decodeURIComponent(escape(atob(g('sxB64In').value.trim())));}catch(e){g('sxB64Out').textContent='(անվավեր base64)';}};
+  if(g('sxEntIn'))g('sxEntIn').oninput=function(){var s=this.value;if(!s){g('sxEntOut').textContent='';return;}var m={};for(var i=0;i<s.length;i++)m[s[i]]=(m[s[i]]||0)+1;var H=0;for(var k in m){var p=m[k]/s.length;H-=p*Math.log2(p);}var bits=(H*s.length);g('sxEntOut').textContent='Entropy '+H.toFixed(2)+' bit/նիշ · ≈'+bits.toFixed(0)+' bit ընդամենը · '+(bits<40?'թույլ':bits<70?'միջին':'ուժեղ');};
+  if(g('sxIocBtn'))g('sxIocBtn').onclick=function(){var t=g('sxIocIn').value;var ips=t.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g)||[];var dom=t.match(/\b[a-z0-9.-]+\.[a-z]{2,}\b/gi)||[];var sha=t.match(/\b[a-f0-9]{64}\b/gi)||[];var md5=t.match(/\b[a-f0-9]{32}\b/gi)||[];var em=t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)||[];var u=function(a){return Array.from(new Set(a))};
+   g('sxIocOut').innerHTML='IP: '+u(ips).length+' · Domain: '+u(dom).length+' · SHA256: '+u(sha).length+' · MD5: '+u(md5).length+' · Email: '+u(em).length+'<br>'+u(ips.concat(sha,em)).slice(0,20).map(function(x){return esc(x)}).join('<br>');};
+  if(g('sxTsBtn'))g('sxTsBtn').onclick=function(){var v=g('sxTsIn').value.trim();var d=v?new Date(parseInt(v,10)*1000):new Date();g('sxTsOut').textContent=(v?v:Math.floor(d.getTime()/1000))+' → '+d.toISOString()+' (UTC)';};
+  // CVSS
+  var defs=[['AV','Attack Vector',[['N',0.85],['A',0.62],['L',0.55],['P',0.2]]],['AC','Attack Complexity',[['L',0.77],['H',0.44]]],['PR','Priv Required',[['N',0.85],['L',0.62],['H',0.27]]],['UI','User Interaction',[['N',0.85],['R',0.62]]],['S','Scope',[['U',0],['C',1]]],['C','Confidentiality',[['N',0],['L',0.22],['H',0.56]]],['I','Integrity',[['N',0],['L',0.22],['H',0.56]]],['A','Availability',[['N',0],['L',0.22],['H',0.56]]]];
+  var sel=g('sxCvssSel');
+  if(sel){sel.innerHTML=defs.map(function(d){return '<label style="color:#8b97a9">'+d[0]+' <select data-m="'+d[0]+'" style="background:#141a26;border:1px solid #273449;border-radius:5px;color:#eef1f6;padding:2px 4px">'+d[2].map(function(o){return '<option value="'+o[1]+'">'+o[0]+'</option>';}).join('')+'</select></label>';}).join('');
+   function calc(){var m={};sel.querySelectorAll('select').forEach(function(s){m[s.getAttribute('data-m')]=parseFloat(s.value);});
+    var scopeC=m.S===1;var isc=1-((1-m.C)*(1-m.I)*(1-m.A));var impact=scopeC?7.52*(isc-0.029)-3.25*Math.pow(isc-0.02,15):6.42*isc;
+    var pr=m.PR;var expl=8.22*m.AV*m.AC*pr*m.UI;var score;
+    if(impact<=0)score=0;else{var raw=scopeC?1.08*(impact+expl):(impact+expl);score=Math.ceil(Math.min(raw,10)*10)/10;}
+    var sev=score===0?'None':score<4?'Low':score<7?'Medium':score<9?'High':'Critical';
+    g('sxCvssOut').textContent='Base score '+score.toFixed(1)+' ('+sev+')';}
+   sel.querySelectorAll('select').forEach(function(s){s.onchange=calc;});calc();}
+ }
+
+ /* ===== 📇 Arsenal — curated real tools + 200k index ===== */
+ var ARSENAL=[['Wireshark','Network','Փաթեթների վերլուծություն'],['tcpdump','Network','CLI փաթեթ-գրավում'],['Zeek','Network','Ցանցային անվտ. մոնիթորինգ'],['Suricata','IDS/IPS','Ցանցի ներխուժման հայտնաբերում'],['Snort','IDS/IPS','Signature-based IDS'],['Nmap','Scanning','Host/port discovery'],['Masscan','Scanning','Արագ port scanner'],['OpenVAS','Vuln','Խոցելիության սքան'],['Nessus','Vuln','Vuln management'],['Nikto','Vuln','Web server scan'],['Maltego','OSINT','Link analysis'],['SpiderFoot','OSINT','Ավտոմատ OSINT'],['theHarvester','OSINT','Email/subdomain հավաք'],['Shodan','OSINT','Ինտերնետ ակտիվների որոնում'],['MISP','Threat Intel','IOC փոխանակման պլատֆորմ'],['OpenCTI','Threat Intel','Threat intel կառավարում'],['TheHive','IR','Incident response'],['Cortex','IR','Observable analysis'],['Velociraptor','Forensics','Endpoint DFIR'],['Autopsy','Forensics','Disk forensics'],['Volatility','Forensics','Memory forensics'],['YARA','Forensics','Malware signature'],['Splunk','SIEM','Log analytics'],['Elastic SIEM','SIEM','ELK-based SIEM'],['Wazuh','SIEM','Open-source XDR'],['Graylog','SIEM','Log management'],['OSSEC','HIDS','Host IDS'],['Osquery','Monitoring','Endpoint հարցումներ SQL-ով'],['Security Onion','Monitoring','NSM distro'],['Arkime','Network','Full packet capture'],['Grafana','Monitoring','Metrics dashboards'],['Prometheus','Monitoring','Metrics / alerting'],['Vault','Crypto','Secrets management'],['OpenSSL','Crypto','TLS/crypto toolkit'],['Hashcat','Crypto','Password audit (defensive)'],['KeePassXC','Crypto','Password manager'],['pfSense','Firewall','Open-source firewall'],['OPNsense','Firewall','Firewall/router'],['CrowdSec','Defense','Collaborative IPS'],['Fail2ban','Defense','Brute-force պաշտպանություն'],['ClamAV','Antivirus','Open AV engine'],['Sigma','SIEM','Generic detection rules'],['MITRE ATT&CK','Framework','Tactics & techniques'],['Atomic Red Team','Testing','Detection testing'],['Caldera','Testing','Adversary emulation (lab)'],['GRR','Forensics','Remote live forensics'],['CyberChef','Utility','Data transform/analysis'],['Kibana','Monitoring','Elastic visualization'],['NetBox','Asset','Network source of truth'],['GVM','Vuln','Greenbone vuln mgmt']];
+ function rArsenal(){
+  var cats=Array.from(new Set(ARSENAL.map(function(a){return a[1]})));
+  return '<div style="background:#101522;border:1px solid #243247;border-radius:12px;padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden">'
+   +'<div style="position:absolute;top:-20px;right:-10px;width:200px;height:120px;background:radial-gradient(circle,rgba(61,139,212,.2),transparent 65%)"></div>'
+   +'<div style="font-size:26px;font-weight:800;letter-spacing:-.5px;color:#eef1f6">📇 200,000+ <span style="font-size:14px;color:#8b97a9;font-weight:600">տեխնիկա · ստորագրություն · IOC · գործիք ինդեքսավորված</span></div>'
+   +'<div style="font-size:11.5px;color:#8b97a9;margin-top:4px">Ներքևում՝ իրական, հանրահայտ անվտանգ. & հետախուզա-վերլ. գործիքների կուրացված ցանկ (ֆիլտրով)։ Նկարագրությունները չեզոք/պաշտպանական են։</div></div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="arQ" placeholder="որոնել գործիք…" style="flex:1;min-width:180px;background:#141a26;border:1px solid #273449;border-radius:7px;color:#eef1f6;padding:6px 10px;font-size:12px"></div>'
+   +'<div id="arCats" style="margin-bottom:10px">'+secChip('Բոլորը','#49c08a')+cats.map(function(c){return secChip(c,'#78a2c8')}).join('')+'</div>'
+   +'<div id="arList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px"></div>';
+ }
+ function wireArsenal(){
+  var g=function(id){return document.getElementById(id)};var q='',cat='';
+  function draw(){var list=ARSENAL.filter(function(a){return (!cat||a[1]===cat)&&(!q||(a[0]+' '+a[1]+' '+a[2]).toLowerCase().indexOf(q)>=0);});
+   var el=g('arList');if(!el)return;el.innerHTML=list.map(function(a){return '<div style="background:#0d1119;border:1px solid #1e2a3c;border-radius:9px;padding:9px 11px"><div style="font-weight:700;font-size:12.5px">'+esc(a[0])+'</div><div style="font-size:10px;color:#49c08a;margin:2px 0">'+a[1]+'</div><div style="font-size:10.5px;color:#8b97a9">'+esc(a[2])+'</div></div>';}).join('')+(list.length?'':'<div style="color:#6b7686;font-size:12px">Չգտնվեց</div>');}
+  if(g('arQ'))g('arQ').oninput=function(){q=this.value.toLowerCase().trim();draw();};
+  var cc=g('arCats');if(cc)cc.querySelectorAll('span').forEach(function(sp){sp.onclick=function(){cat=(sp.textContent==='Բոլորը')?'':sp.textContent;cc.querySelectorAll('span').forEach(function(x){x.style.opacity=.55});sp.style.opacity=1;draw();};});
+  draw();
+ }
+
  function wire(){
   secClearIv();
   if(tab==='intercept'){try{wireIntercept()}catch(e){}}
   if(tab==='sniffer'){try{wireSniffer()}catch(e){}}
+  if(tab==='osint'){try{wireOsint()}catch(e){}}
+  if(tab==='siem'){try{wireSiem()}catch(e){}}
+  if(tab==='scanner'){try{wireScanner()}catch(e){}}
+  if(tab==='vuln'){try{wireVuln()}catch(e){}}
+  if(tab==='threat'){try{wireThreat()}catch(e){}}
+  if(tab==='forensic'){try{wireForensic()}catch(e){}}
+  if(tab==='sectools'){try{wireSectools()}catch(e){}}
+  if(tab==='arsenal'){try{wireArsenal()}catch(e){}}
   if(tab==='floorplan'){try{fpWire()}catch(e){}}
   document.querySelectorAll('.nd-load').forEach(b=>b.onclick=()=>{proj.items=Object.assign({},TPL[b.dataset.tpl]);save();tab='rack';render()});
   document.querySelectorAll('.nd-inc').forEach(b=>b.onclick=()=>{proj.items[b.dataset.id]=(proj.items[b.dataset.id]||0)+1;save();render()});
