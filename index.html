@@ -7336,6 +7336,76 @@ function vSniffer(){
  stats();
  viewTimers.push(setInterval(function(){if(!run.v)return;var pk=pkt();PK.unshift(pk);if(PK.length>600)PK.pop();CNT[pk.proto]=(CNT[pk.proto]||0)+1;stats();var f=((g('snF')||{}).value||'').trim().toLowerCase();if(f&&(pk.proto+' '+pk.src+' '+pk.dst+' '+pk.info).toLowerCase().indexOf(f)<0)return;var tb=g('snBody');if(!tb)return;var pc={TCP:'#78a2c8',TLS:'#49c08a',HTTP:'#f4a73b',DNS:'#a78bfa',UDP:'#8b97a9',ARP:'#ef6b73',ICMP:'#e0c15a',QUIC:'#6fd3c6'}[pk.proto]||'#8b97a9';var tr=document.createElement('tr');tr.style.borderTop='1px solid var(--line2)';tr.style.cursor='pointer';tr.innerHTML='<td style="padding:4px 7px;color:#6b7686">'+pk.t+'</td><td style="font-family:monospace">'+pk.src+'</td><td style="font-family:monospace">'+pk.dst+'</td><td><span style="color:'+pc+';font-weight:700">'+pk.proto+'</span></td><td style="color:#8b97a9">'+pk.len+'</td><td style="color:#c8d2de">'+esc(pk.info)+'</td>';tr.onclick=function(){g('snDetail').innerHTML=detail(pk);tb.querySelectorAll('tr').forEach(function(x){x.style.background=''});tr.style.background='#13233a'};tb.insertBefore(tr,tb.firstChild);while(tb.children.length>200)tb.removeChild(tb.lastChild)},650));
 }
+/* ===================== 📡 ԳԱՂՏՆԱԼՍՈՒՄ · դոսյե (v2, overrides above) ===================== */
+function vWiretap(){
+ var el=document.getElementById('view');
+ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+ function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+ var FN=['Արամ','Դավիթ','Գոռ','Նարեկ','Տիգրան','Հայկ','Վահե','Սևակ','Արմեն','Լևոն','Անի','Մարիամ','Լիլիթ','Նարե','Սոնա','Գայանե','Մերի','Լուսինե'];
+ var LN=['Հակոբյան','Պետրոսյան','Գրիգորյան','Սարգսյան','Մարտիրոսյան','Հարությունյան','Վարդանյան','Ավագյան','Ղազարյան','Մկրտչյան'];
+ var ST=['Բաղրամյան','Մաշտոցի','Կոմիտասի','Աբովյան','Տերյան','Սարյան','Նալբանդյան','Արշակունյաց'];
+ var CITY=['Երևան','Գյումրի','Վանաձոր','Աբովյան','Էջմիածին'];var OPS=['Team','Ucom','Viva-MTS'];var DEV=['iPhone 14 Pro','Samsung S23','Xiaomi 13','iPhone 12','Pixel 7','Huawei P50'];
+ function gen(num){var r=mul(hashStr(num));var pk=function(a){return a[Math.floor(r()*a.length)]};var ri=function(n){return Math.floor(r()*n)};
+   var fn=pk(FN),ln=pk(LN);var yr=1972+ri(36),mo=1+ri(12),da=1+ri(28);
+   return {num:num,fn:fn,ln:ln,init:(fn[0]+ln[0]),dob:('0'+da).slice(-2)+'.'+('0'+mo).slice(-2)+'.'+yr,
+    id:('AN'+(10000000+ri(89999999))),addr:pk(ST)+' '+(1+ri(90))+', '+pk(CITY),op:pk(OPS),dev:pk(DEV),
+    imei:(''+(100000000000000+Math.floor(r()*899999999999999))),imsi:'28401'+(''+(1000000000+ri(8999999999))).slice(0,10),
+    lac:ri(65535),cid:ri(65535),sig:-(45+ri(55)),calls:50+ri(900),sms:20+ri(700),data:(0.5+r()*40).toFixed(1),
+    contacts:[0,0,0].map(function(){return '+374 '+(10+ri(90))+' ••'+(''+(100000+ri(899999))).slice(-4)}),
+    hubs:[pk(CITY)+' · '+pk(ST),pk(CITY)+' · '+pk(ST)],hour:(7+ri(4))+':00–'+(17+ri(5))+':00',
+    social:['@'+fn.toLowerCase()+'_'+ri(99),'tg:'+fn.toLowerCase()+ri(999)],color:'hsl('+ri(360)+',45%,42%)'};}
+ function fld(l,v,c){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #141b26"><span style="color:#7f8ca0;font-size:11px">'+l+'</span><span style="font-family:monospace;font-size:11.5px;color:'+(c||'#cfd6e2')+';text-align:right">'+v+'</span></div>'}
+ function dossier(num){var d=gen(num);
+  return '<div style="padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;gap:13px;align-items:center">'
+   +'<div style="width:62px;height:62px;border-radius:12px;background:'+d.color+';display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;flex:0 0 auto">'+d.init+'</div>'
+   +'<div><div style="font-size:18px;font-weight:800">'+d.fn+' '+d.ln+'</div><div style="font-size:11.5px;color:#8b97a9;font-family:monospace;margin-top:2px">'+d.num+' · '+d.op+'</div>'
+   +'<div style="margin-top:5px"><span style="font-size:9px;background:#2a2114;color:#f4a73b;border:1px solid #6a4e1e;border-radius:10px;padding:2px 7px">ՈՒՍ. ՍԻՄ</span></div></div></div>'
+   +'<button class="btn" id="dosX" style="flex:0 0 auto">✕</button></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">'
+   +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ինքնություն</div>'+fld('Անուն',d.fn+' '+d.ln)+fld('Ծն. ամս.',d.dob)+fld('ID',d.id.slice(0,4)+'••••')+fld('Հասցե',esc(d.addr))+'</div>'
+   +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Սարք / SIM</div>'+fld('Սարք',d.dev)+fld('IMEI',d.imei.slice(0,8)+'•••••••')+fld('IMSI',d.imsi.slice(0,6)+'•••••')+fld('Օպերատոր',d.op)+'</div>'
+   +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ցանց / բջիջ</div>'+fld('LAC / CID',d.lac+' / '+d.cid)+fld('Ազդանշան',d.sig+' dBm')+fld('Հիմն. գոտի',esc(d.hubs[0]))+fld('Ակտ. ժամ',d.hour)+'</div>'
+   +'<div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ակտիվություն (մետատվյալ)</div>'+fld('Զանգեր',d.calls+' /ամիս')+fld('SMS',d.sms+' /ամիս')+fld('Տվյալ',d.data+' GB')+fld('Soc.',d.social.join(' '))+'</div></div>'
+   +'<div style="margin-top:14px"><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Հաճախակի կոնտակտներ (մասկավորված)</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+d.contacts.map(function(c){return '<span style="font-family:monospace;font-size:11px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:4px 9px">'+c+'</span>'}).join('')+'</div></div>'
+   +'<div style="margin-top:14px;font-size:10px;color:#6b7686;border-top:1px solid #141b26;padding-top:9px">Ուսուցողական սիմուլյացիա՝ տվյալները գեներացված են համարից (նույն համարը → նույն պրոֆիլ), իրական անձի հետ կապ չունեն։</div></div>';}
+ function openDos(num){var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,8,14,.8);display:grid;place-items:center;padding:18px';ov.onclick=function(e){if(e.target===ov)ov.remove()};
+   ov.innerHTML='<div style="width:min(780px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#121a28,#0a0e16);border:1px solid #2a3647;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)">'+dossier(num)+'</div>';
+   document.body.appendChild(ov);var x=ov.querySelector('#dosX');if(x)x.onclick=function(){ov.remove()};}
+ var samples=[];(function(){var base=hashStr('v'+Date.now().toString().slice(0,6));for(var i=0;i<6;i++){var r=mul(base+i*7);samples.push('+374 '+(10+Math.floor(r()*90))+' '+(''+(100000+Math.floor(r()*899999))))}})();
+ el.innerHTML='<div class="page-head"><h1>📡 Գաղտնալսում · դոսյե</h1><span class="sub">· ընտրիր համար → առանձին պատուհանով պրոֆիլ</span></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><input id="wNum" placeholder="+374 XX XXXXXX" style="flex:1;min-width:220px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);padding:8px 12px;font-size:13px;font-family:monospace"><button class="btn primary" id="wOpen">📂 Բացել դոսյե</button></div>'
+  +'<div style="font-size:11px;color:#7f8ca0;margin-bottom:7px">Արագ ընտրություն՝</div><div id="wSamples" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>';
+ var g=function(id){return document.getElementById(id)};
+ function openIn(){var v=(g('wNum').value||'').trim();if(!v){if(window.toast)toast('Մուտքագրիր համար');return}openDos(v)}
+ g('wOpen').onclick=openIn;g('wNum').addEventListener('keydown',function(e){if(e.key==='Enter')openIn()});
+ g('wSamples').innerHTML=samples.map(function(n){var d=gen(n);return '<div class="dcard" data-n="'+n+'" style="cursor:pointer;background:#0d1119;border:1px solid #1e2a3c;border-radius:10px;padding:10px 11px;display:flex;gap:10px;align-items:center"><div style="width:40px;height:40px;border-radius:9px;background:'+d.color+';display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 auto">'+d.init+'</div><div style="min-width:0"><div style="font-weight:700;font-size:12.5px">'+d.fn+' '+d.ln+'</div><div style="font-size:10.5px;color:#8b97a9;font-family:monospace;overflow:hidden;text-overflow:ellipsis">'+n+'</div><div style="font-size:10px;color:#6b7686">'+d.op+' · '+d.dev+'</div></div></div>'}).join('');
+ g('wSamples').querySelectorAll('.dcard').forEach(function(c){c.onclick=function(){openDos(c.getAttribute('data-n'))}});
+}
+/* ===================== 🦈 ՍՆԻՖԵՐ · ԻՐԱԿԱՆ (v2, overrides above) ===================== */
+function vSniffer(){
+ var el=document.getElementById('view');
+ el.innerHTML='<div class="page-head"><h1>🦈 Սնիֆեր · իրական</h1><span class="sub">· այս browser-ի իրական ցանցային հարցումները (Resource Timing API)</span><span class="live"><span class="dot"></span>LIVE</span></div>'
+  +'<div style="border:1px solid #1e3a28;background:linear-gradient(120deg,#0d1a12,#0a0e15);border-radius:11px;padding:11px 13px;margin-bottom:12px"><div style="font-size:12px;color:#a8c8b4">Սա <b>իրական</b> է՝ ցույց է տալիս այս հարթակի/browser-ի իրապես կատարած ցանցային հարցումները (URL, պրոտոկոլ, տևողություն, չափ)։ Browser-ը ուրիշի թրաֆիկ չի տեսնում, բայց սեփական սեսիայի հարցումները՝ այո։ «Probe»-ով իրական fetch ես անում ու չափում։</div></div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="snProbe" placeholder="https://… (իրական fetch)" value="https://dns.google/resolve?name=example.com" style="flex:1;min-width:220px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 10px;font-size:12px"><button class="btn primary" id="snPb">⚡ Probe</button><input id="snF" placeholder="filter host/proto" style="min-width:130px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-size:12px"><button class="btn" id="snClr2">🧹 Reset</button><button class="btn" id="snExp">⬇ JSON</button></div>'
+  +'<div id="snStats" style="font-size:11px;color:#8b97a9;margin-bottom:8px"></div>'
+  +'<div style="background:#0a0e15;border:1px solid var(--line2);border-radius:9px;overflow:auto;max-height:460px"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:var(--panel2);color:#8b97a9;text-align:left;position:sticky;top:0"><th style="padding:6px 8px">#</th><th>Host / path</th><th>Type</th><th>Proto</th><th>Start</th><th>Dur</th><th>Size</th></tr></thead><tbody id="snBody"></tbody></table></div>';
+ var g=function(id){return document.getElementById(id)};
+ function host(u){try{var x=new URL(u,location.href);return x.hostname+(x.pathname&&x.pathname.length>1?x.pathname.slice(0,28):'')}catch(e){return (u||'').slice(0,40)}}
+ function sz(n){if(!n)return '—';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB'}
+ function refresh(){var ents=performance.getEntriesByType('resource');var f=((g('snF')||{}).value||'').trim().toLowerCase();var tb=g('snBody');if(!tb)return;
+   var byHost={},tbytes=0;ents.forEach(function(e){var dom=host(e.name).split('/')[0];byHost[dom]=(byHost[dom]||0)+1;tbytes+=(e.transferSize||e.encodedBodySize||0)});
+   var list=ents.slice(-200).reverse();var rows='';
+   list.forEach(function(e,i){var h=host(e.name);if(f&&(h+' '+(e.nextHopProtocol||'')+' '+(e.initiatorType||'')).toLowerCase().indexOf(f)<0)return;
+     var pc={script:'#f4a73b',fetch:'#49c08a',xmlhttprequest:'#49c08a',css:'#a78bfa',link:'#a78bfa',img:'#78a2c8'}[e.initiatorType]||'#8b97a9';
+     rows+='<tr style="border-top:1px solid var(--line2)"><td style="padding:4px 8px;color:#6b7686">'+(list.length-i)+'</td><td style="font-family:monospace;color:#c8d2de;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(h)+'</td><td><span style="color:'+pc+'">'+(e.initiatorType||'—')+'</span></td><td style="color:#8b97a9">'+(e.nextHopProtocol||'—')+'</td><td style="color:#6b7686">'+e.startTime.toFixed(0)+'ms</td><td style="color:#8b97a9">'+e.duration.toFixed(1)+'ms</td><td style="color:#8b97a9">'+sz(e.transferSize||e.encodedBodySize)+'</td></tr>';});
+   tb.innerHTML=rows||'<tr><td colspan="7" style="padding:10px;color:#6b7686">Դեռ հարցումներ չկան — սեղմիր Probe կամ բացիր այլ բաժիններ</td></tr>';
+   var top=Object.keys(byHost).sort(function(a,b){return byHost[b]-byHost[a]}).slice(0,4).map(function(hh){return hh+' ('+byHost[hh]+')'});
+   var st=g('snStats');if(st)st.innerHTML='📦 '+ents.length+' իրական հարցում · ~'+sz(tbytes)+' · 🔝 '+top.join(' · ');}
+ g('snPb').onclick=function(){var u=(g('snProbe').value||'').trim();if(!u)return;var t0=performance.now();fetch(u,{mode:'no-cors'}).then(function(){if(window.toast)toast('Probe '+(performance.now()-t0).toFixed(1)+'ms');setTimeout(refresh,250)}).catch(function(){setTimeout(refresh,250)})};
+ g('snF').oninput=refresh;g('snClr2').onclick=function(){try{performance.clearResourceTimings()}catch(e){}refresh()};
+ g('snExp').onclick=function(){var ents=performance.getEntriesByType('resource').map(function(e){return{name:e.name,type:e.initiatorType,proto:e.nextHopProtocol,start:Math.round(e.startTime),dur:+e.duration.toFixed(1),size:e.transferSize||e.encodedBodySize||0}});vahanDL('vahan_real_requests.json',JSON.stringify({source:'performance Resource Timing',real:true,entries:ents},null,2),'application/json')};
+ refresh();viewTimers.push(setInterval(refresh,1500));
+}
 /* ===================== ԿԱՊԵՐԻ ԳՐԱՖ (influence/connection) ===================== */
 function vGraph(){
  const el=document.getElementById('view');
