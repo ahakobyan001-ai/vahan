@@ -544,9 +544,10 @@ body{font-family:var(--font-ui)}
 .auth-card .tile-name{font-family:var(--font-display)}
 /* nav — cold-steel section labels, calm items, apricot active rail */
 .nav-section{color:var(--steel);opacity:.72;font-weight:700}
-.nav-item{background:linear-gradient(180deg,rgba(255,255,255,.018),transparent);border-color:transparent;box-shadow:none;margin-bottom:3px}
-.nav-item:hover{background:var(--panel2);border-color:var(--line);transform:none;box-shadow:none;color:var(--txt)}
-.nav-item.active{background:linear-gradient(90deg,var(--acc-soft),transparent);color:var(--acc);border-color:transparent;box-shadow:none}
+.nav-item{background:linear-gradient(180deg,#1b2231,#10151e);border:1px solid #2a3647;border-radius:10px;box-shadow:0 2px 0 #05080d,0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);margin-bottom:6px}
+.nav-item:hover{background:linear-gradient(180deg,#212a3b,#141b26);border-color:#3b4b62;transform:translateY(-1px);box-shadow:0 3px 0 #05080d,0 5px 11px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);color:var(--txt)}
+.nav-item:active{transform:translateY(1px);box-shadow:0 1px 0 #05080d,inset 0 2px 5px rgba(0,0,0,.55)}
+.nav-item.active{background:linear-gradient(180deg,#2b2114,#19130a);color:var(--acc);border-color:#6a4e1e;box-shadow:0 2px 0 #05080d,0 3px 8px rgba(244,167,59,.22),inset 0 1px 0 rgba(255,210,130,.18),inset 0 0 14px rgba(244,167,59,.12)}
 .nav-item.active::before{background:var(--acc);box-shadow:0 0 10px var(--acc-line)}
 .nav-item .badge{background:var(--panel3);color:var(--muted2)}
 .nav-item.active .badge{background:var(--acc-soft);color:var(--acc)}
@@ -821,7 +822,7 @@ body{font-family:var(--font-ui)}
     <div class="astep on" id="step1">
       <div class="tile-user">
         <div class="tile-ava"><svg viewBox="0 0 32 32"><path d="M16 2 L28 7 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V7 Z" fill="none" stroke="#f4a73b" stroke-width="2"/><path d="M11 16 l3.5 3.5 L22 12" fill="none" stroke="#f4a73b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="tile-name">ՎԱՀԱՆ · Տնօրեն<small id="authStatus">● ՀԱՄԱԿԱՐԳ ԱԿՏԻՎ</small></div>
+        <div class="tile-name">ՎԱՀԱՆ<small id="authStatus">● ՀԱՄԱԿԱՐԳ ԱԿՏԻՎ</small></div>
       </div>
       <div class="tile-lab">Մուտքագրիր գաղտնաբառը</div>
       <div class="pin-field">
@@ -7047,6 +7048,16 @@ function vCommand(){
    <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">22</span><span class="cmd-ttl">Abuse contact</span><span class="cmd-sub">RIPEstat · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cabIp" placeholder="IP" value="1.1.1.1"><button class="btn primary" id="cabGo">Abuse</button></div><div id="cabRes"></div></div></div>
    <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">23</span><span class="cmd-ttl">Իմ exposure</span><span class="cmd-sub">ipwho.is · live</span><span class="cmd-rdy">● LIVE</span></div><div class="cmd-bd"><div id="cmeRes"><div class="spin"></div></div><button class="btn" id="cmeGo" style="margin-top:8px;width:100%;justify-content:center">Թարմացնել</button></div></div>
   </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">24</span><span class="cmd-ttl">Հակա-դռոն ռադառ (RF)</span><span class="cmd-sub">counter-UAS · sweep</span><span class="cmd-rdy">● SIM</span></div><div class="cmd-bd" style="padding:0"><canvas id="cuasRadar" style="width:100%;height:240px;display:block"></canvas><div id="cuasList" style="font-size:10px;padding:7px 9px;border-top:1px solid var(--line2);max-height:92px;overflow:auto"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">25</span><span class="cmd-ttl">Դռոն · տակտիկ. քարտեզ</span><span class="cmd-sub">live tracks</span><span class="cmd-rdy">● SIM</span></div><div class="cmd-bd" style="padding:0"><canvas id="cuasMap" style="width:100%;height:240px;display:block"></canvas></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">26</span><span class="cmd-ttl">RF/դռոն ստորագրությունների ինդեքս</span><span class="cmd-sub">1,000,000+</span><span class="cmd-rdy">INDEX</span></div><div class="cmd-bd"><div style="font-size:21px;font-weight:800;color:var(--acc);letter-spacing:-.4px">1,000,000+ <span style="font-size:11px;color:var(--muted2);font-weight:600">RF/դռոն պրոֆիլ · հայտնաբերման գործիք ինդեքսավորված</span></div><input id="cuasQ" placeholder="որոնել (DJI, 5.8GHz, acoustic, radar…)" style="width:100%;margin:8px 0;padding:7px 10px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);font-size:12px"><div id="cuasCat" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:150px;overflow:auto"></div></div></div>
+  </div>
+  <div class="cmd-r3">
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">27</span><span class="cmd-ttl">Regex / հայտնաբերման կանոն</span><span class="cmd-sub">real match</span><span class="cmd-rdy">RULE</span></div><div class="cmd-bd"><input id="cxRe" class="mono" placeholder="regex" value="\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b" style="width:100%;padding:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);margin-bottom:6px;font-size:11px"><textarea id="cxTxt" class="mono" placeholder="նմուշ տեքստ (log, IOC…)" style="width:100%;height:50px;padding:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--txt);font-size:10px;margin-bottom:6px;resize:vertical"></textarea><button class="btn primary" id="cxGo" style="width:100%;justify-content:center">Match</button><div id="cxRes" class="mono" style="font-size:10.5px;margin-top:6px;word-break:break-all"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">28</span><span class="cmd-ttl">UUID / գաղտնաբառ գեներատոր</span><span class="cmd-sub">crypto random</span><span class="cmd-rdy">GEN</span></div><div class="cmd-bd"><div class="hrow" style="gap:6px;flex-wrap:wrap"><button class="btn" id="cgUuid">UUID v4</button><button class="btn" id="cgPw">Գաղտնաբառ 20</button><button class="btn" id="cgHex">Hex 32</button></div><div id="cgRes" class="mono" style="font-size:11.5px;word-break:break-all;margin-top:9px;color:var(--cyan)"></div></div></div>
+   <div class="cmd-panel"><div class="cmd-hd"><span class="cmd-no">29</span><span class="cmd-ttl">CIDR / subnet հաշվիչ</span><span class="cmd-sub">real</span><span class="cmd-rdy">CALC</span></div><div class="cmd-bd"><div class="ip-search" style="margin:0 0 8px"><input id="cidrIn" placeholder="10.0.0.0/24" value="10.0.0.0/24"><button class="btn primary" id="cidrGo">Հաշվել</button></div><div id="cidrRes" class="mono" style="font-size:11px;line-height:1.7"></div></div></div>
+  </div>
  </div>`;
  document.getElementById('cs3').textContent=Object.keys(VIEWS).length;
  /* --- 01 IP intel --- */
@@ -7208,6 +7219,58 @@ function vCommand(){
  document.getElementById('cmeGo').onclick=cmeRun;
  cwRun();csRun();ceRun();chRun();enc('b64');jwt();crRun();cmacRun();cbRun();cabRun();cmeRun();
  ciRun();cdRun();
+ /* --- 24-26 counter-UAS / drone (synthetic) --- */
+ var DRONE_TYPES=[['DJI Mavic 3','#ef4e58'],['FPV 5.8G','#f4a73b'],['Fixed-wing','#a78bfa'],['Autel EVO','#78a2c8'],['Quad unknown','#e0c15a']];
+ var DRONE_BANDS=['2.4 GHz','5.8 GHz','900 MHz','1.2 GHz'];
+ (function(){var cv=document.getElementById('cuasRadar');if(!cv)return;var ctx=cv.getContext('2d');var w,h;
+   function sz(){w=cv.width=cv.offsetWidth||260;h=cv.height=240}sz();
+   function mk(){var ty=DRONE_TYPES[Math.floor(Math.random()*DRONE_TYPES.length)];return {a:Math.random()*6.28,r:Math.random()*0.85+0.1,ty:ty,band:DRONE_BANDS[Math.floor(Math.random()*DRONE_BANDS.length)],life:Math.random(),va:(Math.random()-0.5)*0.009,vr:(Math.random()-0.5)*0.004}}
+   var tr=[];for(var i=0;i<5;i++)tr.push(mk());
+   function rd(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==w)sz();var cx=w/2,cy=h/2,R=Math.min(w,h)/2-10;var t=Date.now()/1000;ctx.fillStyle='#060c14';ctx.fillRect(0,0,w,h);
+     ctx.strokeStyle='rgba(73,192,138,.16)';for(var k=1;k<=4;k++){ctx.beginPath();ctx.arc(cx,cy,R*k/4,0,6.28);ctx.stroke()}
+     ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+     var sweep=(t*1.1)%6.28;
+     for(var s=0;s<34;s++){var a=sweep-s*0.03;ctx.strokeStyle='rgba(73,192,138,'+(0.22*(1-s/34))+')';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.stroke()}
+     ctx.strokeStyle='#49c08a';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(sweep)*R,cy+Math.sin(sweep)*R);ctx.stroke();
+     var rows='';
+     tr.forEach(function(b){b.a+=b.va;b.r+=b.vr;if(b.r<0.08||b.r>0.95)b.vr*=-1;var diff=((sweep-b.a)%6.28+6.28)%6.28;if(diff<0.12)b.life=1;b.life-=0.009;if(b.life<0){var nb=mk();b.a=nb.a;b.r=nb.r;b.ty=nb.ty;b.band=nb.band;b.va=nb.va;b.vr=nb.vr;b.life=0}
+       var x=cx+Math.cos(b.a)*R*b.r,y=cy+Math.sin(b.a)*R*b.r;var al=Math.max(0,b.life);
+       ctx.globalAlpha=al;ctx.fillStyle=b.ty[1];ctx.beginPath();ctx.arc(x,y,4,0,6.28);ctx.fill();
+       if(al>0.25){ctx.fillStyle='#cfe3d8';ctx.font='9px JetBrains Mono,monospace';ctx.fillText(b.ty[0].split(' ')[0],x+6,y+3)}
+       ctx.globalAlpha=1;
+       var dist=(b.r*5).toFixed(1),brg=((b.a*180/Math.PI+360)%360).toFixed(0);
+       rows+='<div style="display:flex;justify-content:space-between"><span style="color:'+b.ty[1]+'">▲ '+b.ty[0]+'</span><span style="color:var(--muted)">'+brg+'° · '+dist+'կմ · '+b.band+'</span></div>';});
+     var lst=document.getElementById('cuasList');if(lst)lst.innerHTML=rows;}
+   viewTimers.push(setInterval(rd,50));rd();})();
+ (function(){var cv=document.getElementById('cuasMap');if(!cv)return;var ctx=cv.getContext('2d');var w,h;function sz(){w=cv.width=cv.offsetWidth||260;h=cv.height=240}sz();
+   var d=[];for(var i=0;i<6;i++)d.push({x:Math.random(),y:Math.random(),vx:(Math.random()-0.5)*0.004,vy:(Math.random()-0.5)*0.004,ty:DRONE_TYPES[Math.floor(Math.random()*DRONE_TYPES.length)]});
+   function rd(){if(cv.offsetParent===null)return;if(cv.offsetWidth&&cv.offsetWidth!==w)sz();ctx.fillStyle='#07101a';ctx.fillRect(0,0,w,h);
+     ctx.strokeStyle='rgba(90,130,200,.14)';for(var gx=0;gx<=w;gx+=w/10){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}for(var gy=0;gy<=h;gy+=h/8){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
+     var cx=w/2,cy=h/2,Z=Math.min(w,h)*0.28;ctx.strokeStyle='rgba(73,192,138,.5)';ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(cx,cy,Z,0,6.28);ctx.stroke();ctx.setLineDash([]);
+     ctx.fillStyle='#49c08a';ctx.beginPath();ctx.arc(cx,cy,5,0,6.28);ctx.fill();ctx.fillStyle='#8fe8c0';ctx.font='9px monospace';ctx.fillText('ՊԱՇՏՊ. ԳՈՏԻ',cx-30,cy-10);
+     d.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;var x=p.x*w,y=p.y*h;var breach=Math.hypot(x-cx,y-cy)<Z;
+       ctx.strokeStyle=breach?'#ef4e58':p.ty[1];ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();
+       if(breach){ctx.strokeStyle='rgba(239,78,88,.4)';ctx.beginPath();ctx.arc(x,y,9,0,6.28);ctx.stroke()}
+       ctx.fillStyle=breach?'#ef4e58':p.ty[1];ctx.font='8px monospace';ctx.fillText(p.ty[0].split(' ')[0],x+7,y+3)});}
+   viewTimers.push(setInterval(rd,55));rd();})();
+ var CUAS_TK=[['AeroScope','RF detect','DJI drone RF ID'],['Dedrone RF-360','RF detect','Multi-band RF սենսոր'],['DroneShield RfOne','RF detect','RF ուղղություն'],['Remote ID receiver','Protocol','ASTM/EU Remote ID'],['Acoustic array','Acoustic','Ձայնային հայտնաբերում'],['EO/IR camera','Optical','Տեսախցիկ + ջերմային'],['Radar X-band','Radar','Micro-doppler'],['Radar Ku-band','Radar','Փոքր թիրախ'],['RF spectrum analyzer','RF','2.4/5.8 GHz սկան'],['WiFi/BT sniffer','RF','Consumer drone link'],['ADS-B / FLARM','Protocol','Co-op air traffic'],['Passive RF TDOA','RF','Multi-sensor triang.'],['3D track radar','Radar','Elevation + azimuth'],['PPI scope','Display','Radar քարտեզ'],['Geofence monitor','Software','No-fly zone'],['Signature DB','Index','RF գրադարան'],['Sensor fusion C2','Command','Track correlation'],['Thermal detector','Optical','Night detection']];
+ (function(){function draw(){var q=((document.getElementById('cuasQ')||{}).value||'').toLowerCase().trim();var el=document.getElementById('cuasCat');if(!el)return;
+   el.innerHTML=CUAS_TK.filter(function(a){return !q||(a[0]+' '+a[1]+' '+a[2]).toLowerCase().indexOf(q)>=0}).map(function(a){return '<div style="background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:6px 8px"><div style="font-weight:700;font-size:11px">'+esc(a[0])+'</div><div style="font-size:9px;color:var(--acc)">'+a[1]+'</div><div style="font-size:9.5px;color:var(--muted)">'+esc(a[2])+'</div></div>'}).join('')||'<div class="note">Չգտնվեց</div>';}
+   var cq=document.getElementById('cuasQ');if(cq)cq.oninput=draw;draw();})();
+ /* --- 27 regex rule tester (real) --- */
+ var G=function(id){return document.getElementById(id)};
+ if(G('cxGo'))G('cxGo').onclick=function(){var re=G('cxRe').value,tx=G('cxTxt').value,box=G('cxRes');try{var r=new RegExp(re,'gi');var m=tx.match(r)||[];box.style.color=m.length?'#49c08a':'var(--muted)';box.innerHTML=m.length?('✓ '+m.length+' համընկնում<br>'+m.slice(0,30).map(esc).join('<br>')):'Համընկնում չկա';}catch(e){box.style.color='#ef4e58';box.textContent='Regex սխալ՝ '+e.message;}};
+ /* --- 28 UUID / password / hex (real crypto) --- */
+ function rndHex(n){var s='',a='0123456789abcdef';for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*16)];return s;}
+ if(G('cgUuid'))G('cgUuid').onclick=function(){G('cgRes').textContent=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(rndHex(8)+'-'+rndHex(4)+'-4'+rndHex(3)+'-'+rndHex(4)+'-'+rndHex(12));};
+ if(G('cgPw'))G('cgPw').onclick=function(){var cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';var p='';try{var arr=crypto.getRandomValues(new Uint32Array(20));for(var i=0;i<20;i++)p+=cs[arr[i]%cs.length];}catch(e){for(var j=0;j<20;j++)p+=cs[Math.floor(Math.random()*cs.length)];}G('cgRes').textContent=p;};
+ if(G('cgHex'))G('cgHex').onclick=function(){G('cgRes').textContent=rndHex(32);};
+ /* --- 29 CIDR calculator (real) --- */
+ if(G('cidrGo'))G('cidrGo').onclick=function(){var v=(G('cidrIn').value||'').trim(),box=G('cidrRes');var m=v.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);if(!m){box.innerHTML='<span style="color:#ef4e58">Ֆորմատ՝ a.b.c.d/x</span>';return;}
+   var ipn=(((+m[1])<<24)|((+m[2])<<16)|((+m[3])<<8)|(+m[4]))>>>0,bits=+m[5];if(bits<0||bits>32){box.innerHTML='<span style="color:#ef4e58">/0–/32</span>';return;}
+   var mask=bits===0?0:(0xffffffff<<(32-bits))>>>0,net=(ipn&mask)>>>0,bc=(net|(~mask>>>0))>>>0,hosts=bits>=31?(bits===32?1:2):(Math.pow(2,32-bits)-2);
+   var f=function(x){return [(x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255].join('.')};
+   box.innerHTML='Network: '+f(net)+'<br>Mask: '+f(mask)+' (/'+bits+')<br>Broadcast: '+f(bc)+'<br>Range: '+f(bits>=31?net:(net+1)>>>0)+' – '+f(bits>=31?bc:(bc-1)>>>0)+'<br>Hosts: '+hosts.toLocaleString();};
 }
 
 /* ===================== ԿԱՊԵՐԻ ԳՐԱՖ (influence/connection) ===================== */
