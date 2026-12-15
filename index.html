@@ -3814,9 +3814,18 @@ function vNetDesign(){
  /* ===== 📁 FORMA projects studio ===== */
  function projHash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
  function projMul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
- function seedProjects(){var mk=function(name,tag,kind){return {id:'p'+Math.random().toString(36).slice(2,8),name:name,tag:tag,kind:kind,created:Date.now()}};return [mk('Open to the sky','ROOF STUDIO','floorplan'),mk('Data Hall A','HYPERSCALE','hyperdc'),mk('Spine-Leaf Fabric','TOPOLOGY','topology'),mk('Roof Studio Loft','INTERIOR','floorplan'),mk('Rack Row — MDF','SERVER ROOM','rack')]}
- function projSave(){try{localStorage.setItem('vahan_projects_v1',JSON.stringify(window.__PROJ))}catch(e){}}
- function projLoad(){if(!window.__PROJ){try{window.__PROJ=JSON.parse(localStorage.getItem('vahan_projects_v1')||'null')}catch(e){window.__PROJ=null}if(!window.__PROJ||!window.__PROJ.length){window.__PROJ=seedProjects();projSave()}}return window.__PROJ}
+ function projBuiltins(){var out=[{id:'demo:sky',name:'Open to the sky',tag:'ROOF STUDIO',kind:'floorplan',built:true},{id:'demo:loft',name:'Roof Studio Loft',tag:'INTERIOR',kind:'floorplan',built:true}];
+   try{Object.keys(TPL).forEach(function(n){out.push({id:'tpl:'+n,name:n,tag:'TEMPLATE',kind:'templates',ref:{tpl:n},built:true})})}catch(e){}
+   try{HY_TYPES.forEach(function(t){out.push({id:'dc:'+t.k,name:t.n,tag:'DATACENTER · Tier '+(t.tier||'—'),kind:'hyperdc',ref:{dc:t.k},built:true})})}catch(e){}
+   return out}
+ function projDel(){try{return JSON.parse(localStorage.getItem('vahan_proj_del')||'{}')||{}}catch(e){return {}}}
+ function projSave(){try{localStorage.setItem('vahan_projects_v2',JSON.stringify(window.__PROJ))}catch(e){}}
+ function projLoad(){if(window.__PROJ)return window.__PROJ;
+   var saved=[];try{saved=JSON.parse(localStorage.getItem('vahan_projects_v2')||'[]')||[]}catch(e){saved=[]}
+   var del=projDel(),byId={};saved.forEach(function(p){byId[p.id]=1});
+   var list=saved.slice();projBuiltins().forEach(function(b){if(!byId[b.id]&&!del[b.id])list.push(b)});
+   window.__PROJ=list;projSave();return window.__PROJ}
+ function projView(){var P=projLoad(),F=window.__projFilter||'all';var v=P.filter(function(p){return F==='all'||(F==='tpl'&&p.kind==='templates')||(F==='dc'&&p.kind==='hyperdc')||(F==='mine'&&!p.built)});return v.length?v:P.slice()}
  function isoRender(p){var r=projMul(projHash((p.id||'')+(p.name||'')));var W=800,H=360,ox=W*0.5,oy=H*0.30,s=22;
    function P(x,y,z){return (ox+(x-y)*s).toFixed(1)+','+(oy+(x+y)*s*0.5-(z||0)*s*0.9).toFixed(1)}
    function PX(x,y){return (ox+(x-y)*s).toFixed(1)}function PY(x,y,z){return (oy+(x+y)*s*0.5-(z||0)*s*0.9).toFixed(1)}
@@ -3839,7 +3848,8 @@ function vNetDesign(){
    }
    items.sort(function(a,b){return a.k-b.k});
    return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="'+W+'" height="'+H+'" fill="'+(isDC?'#0c1016':'#1a1510')+'"/>'+floor+gl+items.map(function(it){return it.s}).join('')+'</svg>';}
- function rProjects(){var PROJ=projLoad();if(window.__projFeat==null||window.__projFeat>=PROJ.length)window.__projFeat=0;var pf=window.__projFeat,feat=PROJ[pf];
+ function rProjects(){var PROJ=projView();if(window.__projFeat==null||window.__projFeat>=PROJ.length)window.__projFeat=0;var pf=window.__projFeat,feat=PROJ[pf];var FILT=window.__projFilter||'all';
+   var chips='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+[['all','Բոլորը'],['tpl','Template-ներ'],['dc','Datacenter-ներ'],['mine','Իմ նախագծերը']].map(function(f){var on=FILT===f[0];return '<span class="projFilt" data-f="'+f[0]+'" style="cursor:pointer;font-size:11px;padding:3px 10px;border-radius:14px;border:1px solid '+(on?'#c9a24b':'#273449')+';background:'+(on?'rgba(201,162,75,.15)':'var(--panel2)')+';color:'+(on?'#e8dcc0':'var(--muted)')+'">'+f[1]+'</span>'}).join('')+'</div>';
    var featured='<div id="projFeatured" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #2a2418;background:#1a1510;aspect-ratio:16/7;min-height:300px"><div class="forma-ken" style="position:absolute;inset:0;transform-origin:50% 42%;animation:formaKen 16s ease-in-out infinite alternate">'+isoRender(feat)+'</div>'
      +'<div style="position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 22%,rgba(255,225,160,.22),transparent 70%)"></div>'
      +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 52%,rgba(10,8,5,.78))"></div>'
@@ -3851,22 +3861,26 @@ function vNetDesign(){
      +'<div style="position:absolute;right:16px;bottom:18px;font-size:12px;color:#cbbd98;font-family:monospace">'+('0'+(pf+1)).slice(-2)+' / '+('0'+PROJ.length).slice(-2)+'</div>'
      +'<div style="position:absolute;right:16px;bottom:44px;display:flex;gap:6px"><button class="btn" id="projPrev">‹</button><button class="btn" id="projNext">›</button></div></div>';
    var toolbar='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="projNew">+ Նոր նախագիծ</button><button class="btn" id="projOpen">✎ Բացել / խմբագրել</button><button class="btn" id="projRen">✏ Վերանվանել</button><button class="btn" id="projDup">⧉ Կրկնօրինակել</button><button class="btn" id="projDel">🗑 Ջնջել</button><button class="btn" id="projExp">⬇ Export</button></div>';
-   var thumbs='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px">'+PROJ.map(function(p,i){return '<div class="projThumb" data-i="'+i+'" style="cursor:pointer;border:1px solid '+(i===pf?'#c9a24b':'#1e2a3c')+';border-radius:10px;overflow:hidden;background:#12100a"><div style="position:relative;aspect-ratio:16/9">'+isoRender(p)+'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 48%,rgba(10,8,5,.72))"></div></div><div style="padding:7px 9px"><div style="font-size:9px;letter-spacing:1px;color:#c9b48a">'+esc(p.tag||'')+'</div><div style="font-size:12.5px;color:#eadfcb;font-family:Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</div></div></div>'}).join('')+'</div>';
-   return '<style>@keyframes formaKen{0%{transform:scale(1.03) translate(0,0)}100%{transform:scale(1.16) translate(-2.5%,-3.5%)}}</style><div style="margin-bottom:10px"><div style="font-size:16px;font-weight:700">📁 Նախագծեր · Studio</div><div style="font-size:11px;color:var(--muted)">Ստացիր, կառավարիր ու փոփոխիր նախագծերը՝ կինեմատիկ ներկայացմամբ (FORMA ոճ)</div></div>'+featured+toolbar+thumbs;}
- function wireProjects(){var PROJ=projLoad();var g=function(id){return document.getElementById(id)};
+   var thumbs='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px">'+PROJ.map(function(p,i){return '<div class="projThumb" data-i="'+i+'" title="'+esc(p.name)+'" style="cursor:pointer;border:1px solid '+(i===pf?'#c9a24b':'#1e2a3c')+';border-radius:10px;overflow:hidden;background:#12100a"><div style="position:relative;aspect-ratio:16/9">'+isoRender(p)+'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 48%,rgba(10,8,5,.72))"></div></div><div style="padding:7px 9px"><div style="font-size:9px;letter-spacing:1px;color:#c9b48a">'+esc(p.tag||'')+'</div><div style="font-size:12.5px;color:#eadfcb;font-family:Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</div></div></div>'}).join('')+'</div>';
+   return '<style>@keyframes formaKen{0%{transform:scale(1.03) translate(0,0)}100%{transform:scale(1.16) translate(-2.5%,-3.5%)}}</style><div style="margin-bottom:10px"><div style="font-size:16px;font-weight:700">📁 Նախագծեր · Studio</div><div style="font-size:11px;color:var(--muted)">Ստացիր, կառավարիր ու փոփոխիր նախագծերը՝ կինեմատիկ ներկայացմամբ (FORMA ոճ)</div></div>'+featured+toolbar+chips+thumbs;}
+ function wireProjects(){var ALL=projLoad(),VIEW=projView();var g=function(id){return document.getElementById(id)};
    try{clearInterval(window.__projTour)}catch(e){}window.__projTour=null;
-   function feat(){return window.__projFeat||0}
-   if(g('projPrev'))g('projPrev').onclick=function(){window.__projFeat=(feat()-1+PROJ.length)%PROJ.length;render()};
-   if(g('projNext'))g('projNext').onclick=function(){window.__projFeat=(feat()+1)%PROJ.length;render()};
+   function fi(){return window.__projFeat||0}function CF(){return VIEW[fi()]||VIEW[0]}
+   document.querySelectorAll('.projFilt').forEach(function(ch){ch.onclick=function(){window.__projFilter=ch.getAttribute('data-f');window.__projFeat=0;render()}});
+   if(g('projPrev'))g('projPrev').onclick=function(){window.__projFeat=(fi()-1+VIEW.length)%VIEW.length;render()};
+   if(g('projNext'))g('projNext').onclick=function(){window.__projFeat=(fi()+1)%VIEW.length;render()};
    document.querySelectorAll('.projThumb').forEach(function(c){c.onclick=function(){window.__projFeat=+c.getAttribute('data-i');render()}});
-   if(g('projNew'))g('projNew').onclick=function(){var n=PROJ.length+1;PROJ.push({id:'p'+Math.random().toString(36).slice(2,8),name:'Նոր նախագիծ '+n,tag:'DRAFT',kind:'floorplan',created:Date.now()});window.__projFeat=PROJ.length-1;projSave();render()};
-   if(g('projDup'))g('projDup').onclick=function(){var p=PROJ[feat()];var c=JSON.parse(JSON.stringify(p));c.id='p'+Math.random().toString(36).slice(2,8);c.name=p.name+' (պատճեն)';PROJ.splice(feat()+1,0,c);window.__projFeat=feat()+1;projSave();render()};
-   if(g('projDel'))g('projDel').onclick=function(){if(PROJ.length<=1){if(window.toast)toast('Վերջին նախագիծը չի ջնջվում');return}PROJ.splice(feat(),1);window.__projFeat=Math.max(0,feat()-1);projSave();render()};
-   if(g('projExp'))g('projExp').onclick=function(){vahanDL('vahan_projects.json',JSON.stringify(PROJ,null,2),'application/json')};
-   if(g('projOpen'))g('projOpen').onclick=function(){var k=PROJ[feat()].kind;var ok=['floorplan','hyperdc','topology','rack'].indexOf(k)>=0?k:'floorplan';tab=ok;render()};
-   if(g('projRen'))g('projRen').onclick=function(){var t=g('projTitle');if(!t)return;t.contentEditable=true;t.focus();try{document.execCommand('selectAll',false,null)}catch(e){};t.onblur=function(){var v=(t.textContent||'').trim();if(v){PROJ[feat()].name=v;projSave()}t.contentEditable=false;render()};t.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();t.blur()}}};
+   if(g('projNew'))g('projNew').onclick=function(){ALL.push({id:'u'+Math.random().toString(36).slice(2,8),name:'Նոր նախագիծ '+(ALL.length+1),tag:'DRAFT',kind:'floorplan',built:false,created:Date.now()});window.__projFilter='all';window.__projFeat=ALL.length-1;projSave();render()};
+   if(g('projDup'))g('projDup').onclick=function(){var p=CF();if(!p)return;var idx=ALL.indexOf(p);var c=JSON.parse(JSON.stringify(p));c.id='u'+Math.random().toString(36).slice(2,8);c.name=p.name+' (պատճեն)';c.built=false;ALL.splice((idx<0?ALL.length-1:idx)+1,0,c);window.__projFilter='all';window.__projFeat=ALL.indexOf(c);projSave();render()};
+   if(g('projDel'))g('projDel').onclick=function(){var p=CF();if(!p)return;if(ALL.length<=1){if(window.toast)toast('Վերջին նախագիծը չի ջնջվում');return}var idx=ALL.indexOf(p);if(idx>=0)ALL.splice(idx,1);if(p.built){try{var d=projDel();d[p.id]=1;localStorage.setItem('vahan_proj_del',JSON.stringify(d))}catch(e){}}window.__projFeat=0;projSave();render()};
+   if(g('projExp'))g('projExp').onclick=function(){vahanDL('vahan_projects.json',JSON.stringify(ALL,null,2),'application/json')};
+   if(g('projOpen'))g('projOpen').onclick=function(){var p=CF();if(!p)return;
+     if(p.kind==='templates'&&p.ref&&p.ref.tpl){tab='templates';render();var nm=p.ref.tpl;setTimeout(function(){var bs=document.querySelectorAll('.nd-load');for(var i=0;i<bs.length;i++){if(bs[i].getAttribute('data-tpl')===nm){bs[i].click();break}}},90);return}
+     if(p.kind==='hyperdc'&&p.ref&&p.ref.dc){HY.type=p.ref.dc;try{localStorage.setItem('vahan_hyper',JSON.stringify({type:HY.type,halls:HY.halls,rowsPerHall:HY.rowsPerHall,racksPerRow:HY.racksPerRow}))}catch(e){}tab='hyperdc';render();return}
+     var ok=['floorplan','topology','rack','dc','twin','proto','blueprints'].indexOf(p.kind)>=0?p.kind:'floorplan';tab=ok;render()};
+   if(g('projRen'))g('projRen').onclick=function(){var t=g('projTitle');if(!t)return;t.contentEditable=true;t.focus();try{document.execCommand('selectAll',false,null)}catch(e){}t.onblur=function(){var v=(t.textContent||'').trim();if(v){var p=CF();if(p)p.name=v;projSave()}t.contentEditable=false;render()};t.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();t.blur()}}};
    if(g('projTour'))g('projTour').onclick=function(){window.__projTouring=!window.__projTouring;render()};
-   if(window.__projTouring){window.__projTour=setInterval(function(){if(!document.getElementById('projFeatured')){try{clearInterval(window.__projTour)}catch(e){}window.__projTouring=false;return}window.__projFeat=(feat()+1)%PROJ.length;render()},3600)}
+   if(window.__projTouring){window.__projTour=setInterval(function(){if(!document.getElementById('projFeatured')){try{clearInterval(window.__projTour)}catch(e){}window.__projTouring=false;return}window.__projFeat=(fi()+1)%projView().length;render()},3600)}
  }
  function wire(){
   secClearIv();
