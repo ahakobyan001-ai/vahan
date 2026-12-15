@@ -3817,17 +3817,30 @@ function vNetDesign(){
  function seedProjects(){var mk=function(name,tag,kind){return {id:'p'+Math.random().toString(36).slice(2,8),name:name,tag:tag,kind:kind,created:Date.now()}};return [mk('Open to the sky','ROOF STUDIO','floorplan'),mk('Data Hall A','HYPERSCALE','hyperdc'),mk('Spine-Leaf Fabric','TOPOLOGY','topology'),mk('Roof Studio Loft','INTERIOR','floorplan'),mk('Rack Row — MDF','SERVER ROOM','rack')]}
  function projSave(){try{localStorage.setItem('vahan_projects_v1',JSON.stringify(window.__PROJ))}catch(e){}}
  function projLoad(){if(!window.__PROJ){try{window.__PROJ=JSON.parse(localStorage.getItem('vahan_projects_v1')||'null')}catch(e){window.__PROJ=null}if(!window.__PROJ||!window.__PROJ.length){window.__PROJ=seedProjects();projSave()}}return window.__PROJ}
- function isoRender(p){var r=projMul(projHash((p.id||'')+(p.name||'')));var W=800,H=360,ox=W*0.5,oy=H*0.34,s=24;
-   function pt(x,y,z){return (ox+(x-y)*s).toFixed(1)+','+(oy+(x+y)*s*0.5-z*s*0.9).toFixed(1)}
-   function px(x,y,z){return (ox+(x-y)*s).toFixed(1)}function py(x,y,z){return (oy+(x+y)*s*0.5-z*s*0.9).toFixed(1)}
-   var g=3,floor='<polygon points="'+pt(-g,-g,0)+' '+pt(g,-g,0)+' '+pt(g,g,0)+' '+pt(-g,g,0)+'" fill="#6a5636"/>';
-   for(var i=-g;i<=g;i++){floor+='<line x1="'+px(i,-g,0)+'" y1="'+py(i,-g,0)+'" x2="'+px(i,g,0)+'" y2="'+py(i,g,0)+'" stroke="#4e3f28" stroke-width="0.6"/><line x1="'+px(-g,i,0)+'" y1="'+py(-g,i,0)+'" x2="'+px(g,i,0)+'" y2="'+py(g,i,0)+'" stroke="#4e3f28" stroke-width="0.6"/>'}
-   var boxes=[],n=5+Math.floor(r()*7);for(var k=0;k<n;k++){var bx=Math.floor(r()*(2*g))-g,by=Math.floor(r()*(2*g))-g;boxes.push({x:bx,y:by,h:0.6+r()*2.3,d:bx+by})}
-   boxes.sort(function(a,b){return a.d-b.d});
-   var bh=boxes.map(function(b){var x=b.x,y=b.y,h=b.h;var right='<polygon points="'+pt(x+1,y,h)+' '+pt(x+1,y+1,h)+' '+pt(x+1,y+1,0)+' '+pt(x+1,y,0)+'" fill="#b89a5e"/>';var left='<polygon points="'+pt(x,y+1,h)+' '+pt(x+1,y+1,h)+' '+pt(x+1,y+1,0)+' '+pt(x,y+1,0)+'" fill="#8f7542"/>';var top='<polygon points="'+pt(x,y,h)+' '+pt(x+1,y,h)+' '+pt(x+1,y+1,h)+' '+pt(x,y+1,h)+'" fill="#d9c08a"/>';return left+right+top}).join('');
-   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="'+W+'" height="'+H+'" fill="#1a1510"/>'+floor+bh+'</svg>';}
+ function isoRender(p){var r=projMul(projHash((p.id||'')+(p.name||'')));var W=800,H=360,ox=W*0.5,oy=H*0.30,s=22;
+   function P(x,y,z){return (ox+(x-y)*s).toFixed(1)+','+(oy+(x+y)*s*0.5-(z||0)*s*0.9).toFixed(1)}
+   function PX(x,y){return (ox+(x-y)*s).toFixed(1)}function PY(x,y,z){return (oy+(x+y)*s*0.5-(z||0)*s*0.9).toFixed(1)}
+   var items=[];function box(x,y,w,d,h,ct,cl,cr){items.push({k:(x+w)+(y+d),s:'<polygon points="'+P(x,y+d,h)+' '+P(x+w,y+d,h)+' '+P(x+w,y+d,0)+' '+P(x,y+d,0)+'" fill="'+cl+'"/><polygon points="'+P(x+w,y,h)+' '+P(x+w,y+d,h)+' '+P(x+w,y+d,0)+' '+P(x+w,y,0)+'" fill="'+cr+'"/><polygon points="'+P(x,y,h)+' '+P(x+w,y,h)+' '+P(x+w,y+d,h)+' '+P(x,y+d,h)+'" fill="'+ct+'"/>'})}
+   var g=4,isDC=(p.kind==='hyperdc'||p.kind==='rack');
+   var floor='<polygon points="'+P(-g,-g,0)+' '+P(g,-g,0)+' '+P(g,g,0)+' '+P(-g,g,0)+'" fill="'+(isDC?'#20262f':'#6a5636')+'"/>';
+   var gl='';for(var i=-g;i<=g;i++){var lc=isDC?'#2b3440':'#4e3f28';gl+='<line x1="'+PX(i,-g)+'" y1="'+PY(i,-g,0)+'" x2="'+PX(i,g)+'" y2="'+PY(i,g,0)+'" stroke="'+lc+'" stroke-width="0.6"/><line x1="'+PX(-g,i)+'" y1="'+PY(-g,i,0)+'" x2="'+PX(g,i)+'" y2="'+PY(g,i,0)+'" stroke="'+lc+'" stroke-width="0.6"/>'}
+   if(isDC){box(-g,-g,2*g,0.25,2.6,'#2a3340','#161c25','#20272f');box(-g,-g,0.25,2*g,2.6,'#2a3340','#20272f','#161c25');
+     for(var rr=-g+1;rr<g-0.6;rr+=1.4){for(var cc=-g+1;cc<g-0.6;cc+=0.9){box(cc,rr,0.6,0.9,1.8+r()*0.5,'#3a3020','#11151c','#1a212b')}}
+   }else{
+     box(-g,-g,2*g,0.3,2.1,'#d9c08a','#8f7542','#b89a5e');box(-g,-g,0.3,2*g,2.1,'#d9c08a','#b89a5e','#8f7542');
+     box(-1.2,-0.8,2.6,1.1,0.95,'#cdb382','#7d6436','#a4874c');
+     box(-0.1,-0.5,0.8,0.6,1.0,'#5a4a30','#3a3020','#473922');
+     for(var stl=0;stl<3;stl++){box(-1.05+stl*1.05,0.65,0.4,0.4,0.6,'#b89a5e','#6d5932','#8f7542')}
+     box(1.2,1.4,1.9,0.85,0.68,'#c3a46e','#7a6230','#9c7f48');box(1.2,1.4,1.9,0.25,1.15,'#b89a5e','#6d5932','#8f7542');
+     box(-2.5,1.2,1.1,0.7,0.55,'#caa96f','#7d6436','#a4874c');
+     for(var sp=0;sp<4;sp++){box(2.6,-2.4+sp*0.5,0.9,0.5,0.4+sp*0.42,'#c9ac72','#7a6230','#9c7f48')}
+     for(var pl=0;pl<3;pl++){var pxp=-3+Math.floor(r()*7);box(pxp,2.9,0.5,0.5,0.95,'#7fa06a','#4a5e3e','#5f7a4f')}
+     for(var rp=-g;rp<=g;rp+=0.9){box(rp,g-0.12,0.08,0.08,0.82,'#8f7542','#6d5932','#7d6436')}
+   }
+   items.sort(function(a,b){return a.k-b.k});
+   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="'+W+'" height="'+H+'" fill="'+(isDC?'#0c1016':'#1a1510')+'"/>'+floor+gl+items.map(function(it){return it.s}).join('')+'</svg>';}
  function rProjects(){var PROJ=projLoad();if(window.__projFeat==null||window.__projFeat>=PROJ.length)window.__projFeat=0;var pf=window.__projFeat,feat=PROJ[pf];
-   var featured='<div id="projFeatured" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #2a2418;background:#1a1510;aspect-ratio:16/7;min-height:300px">'+isoRender(feat)
+   var featured='<div id="projFeatured" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #2a2418;background:#1a1510;aspect-ratio:16/7;min-height:300px"><div class="forma-ken" style="position:absolute;inset:0;transform-origin:50% 42%;animation:formaKen 16s ease-in-out infinite alternate">'+isoRender(feat)+'</div>'
      +'<div style="position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 22%,rgba(255,225,160,.22),transparent 70%)"></div>'
      +'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 52%,rgba(10,8,5,.78))"></div>'
      +'<div style="position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.55);pointer-events:none"></div>'
@@ -3839,7 +3852,7 @@ function vNetDesign(){
      +'<div style="position:absolute;right:16px;bottom:44px;display:flex;gap:6px"><button class="btn" id="projPrev">‹</button><button class="btn" id="projNext">›</button></div></div>';
    var toolbar='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="projNew">+ Նոր նախագիծ</button><button class="btn" id="projOpen">✎ Բացել / խմբագրել</button><button class="btn" id="projRen">✏ Վերանվանել</button><button class="btn" id="projDup">⧉ Կրկնօրինակել</button><button class="btn" id="projDel">🗑 Ջնջել</button><button class="btn" id="projExp">⬇ Export</button></div>';
    var thumbs='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px">'+PROJ.map(function(p,i){return '<div class="projThumb" data-i="'+i+'" style="cursor:pointer;border:1px solid '+(i===pf?'#c9a24b':'#1e2a3c')+';border-radius:10px;overflow:hidden;background:#12100a"><div style="position:relative;aspect-ratio:16/9">'+isoRender(p)+'<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 48%,rgba(10,8,5,.72))"></div></div><div style="padding:7px 9px"><div style="font-size:9px;letter-spacing:1px;color:#c9b48a">'+esc(p.tag||'')+'</div><div style="font-size:12.5px;color:#eadfcb;font-family:Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</div></div></div>'}).join('')+'</div>';
-   return '<div style="margin-bottom:10px"><div style="font-size:16px;font-weight:700">📁 Նախագծեր · Studio</div><div style="font-size:11px;color:var(--muted)">Ստացիր, կառավարիր ու փոփոխիր նախագծերը՝ կինեմատիկ ներկայացմամբ (FORMA ոճ)</div></div>'+featured+toolbar+thumbs;}
+   return '<style>@keyframes formaKen{0%{transform:scale(1.03) translate(0,0)}100%{transform:scale(1.16) translate(-2.5%,-3.5%)}}</style><div style="margin-bottom:10px"><div style="font-size:16px;font-weight:700">📁 Նախագծեր · Studio</div><div style="font-size:11px;color:var(--muted)">Ստացիր, կառավարիր ու փոփոխիր նախագծերը՝ կինեմատիկ ներկայացմամբ (FORMA ոճ)</div></div>'+featured+toolbar+thumbs;}
  function wireProjects(){var PROJ=projLoad();var g=function(id){return document.getElementById(id)};
    try{clearInterval(window.__projTour)}catch(e){}window.__projTour=null;
    function feat(){return window.__projFeat||0}
