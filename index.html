@@ -906,6 +906,8 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="hooks"><svg viewBox="0 0 24 24"><path d="M12 3v7a3 3 0 1 1-3 3"/><circle cx="12" cy="3" r="1.5"/></svg><span class="label">Hook Surface</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="brain"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.5"/><circle cx="19" cy="6" r="1.5"/><circle cx="5" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M9.5 10.5L6 7M14.5 10.5L18 7M9.5 13.5L6 17M14.5 13.5L18 17"/></svg><span class="label">One Brain · Memory</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="soc"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="8.5" y="16" width="7" height="5" rx="1"/><path d="M6.5 8v4h11V8M12 12v4"/></svg><span class="label">SOC Topology</span><span class="badge">NEW</span></div>
+    <div class="nav-section">📜 Վկայագրեր</div>
+    <div class="nav-item" data-v="cred"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2.2"/><path d="M13 8h5M13 11h5M5.5 15h9"/><path d="M16 17l1.5 3 1.2-1.2 1.6.5L18.8 16"/></svg><span class="label">Վկայագրի ստուդիա</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="netdesign"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg><span class="label">Ցանցի նախագծում</span><span class="badge p">STUDIO</span></div>
     <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
@@ -4209,7 +4211,7 @@ function vNetDesign(){
  render();
  try{if(localStorage.getItem('vahan_open3d')==='1'){localStorage.removeItem('vahan_open3d');setTimeout(function(){building3D()},250)}}catch(e){}
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC,cred:vCredential};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -7964,6 +7966,154 @@ function vWiretap(){
  viewTimers.push(setInterval(function(){var c=document.getElementById('wClock');if(c)c.textContent=new Date().toLocaleTimeString()},1000));
 }
 /* ===================== 🛰 SOC · firewall topology ===================== */
+function vCredential(){
+ var el=document.getElementById('view');var g=function(id){return document.getElementById(id)};
+ function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+ function credHash(str){var h1=2166136261,h2=5381;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,16777619);h2=((h2<<5)+h2+c)|0}var a=('00000000'+(h1>>>0).toString(16)).slice(-8);var b=('00000000'+(h2>>>0).toString(16)).slice(-8);return (a+b).toUpperCase()}
+ function loadIss(){try{var o=JSON.parse(localStorage.getItem('vahan_cred_issuer'));if(o)return o}catch(e){}return {org:'ՎԱՀԱՆ · Security Global',sign:'Ա. Հակոբյան',role:'Տնօրեն / Issuer',accent:'#c9a24b'}}
+ function saveIss(o){try{localStorage.setItem('vahan_cred_issuer',JSON.stringify(o))}catch(e){}}
+ function loadReg(){try{var a=JSON.parse(localStorage.getItem('vahan_cred_reg'));if(a&&a.length)return a}catch(e){}return []}
+ function saveReg(a){try{localStorage.setItem('vahan_cred_reg',JSON.stringify(a.slice(-500)))}catch(e){}}
+ var ISS=loadIss();
+ var TYPES={cert:{n:'Ավարտի վկայական',layout:'cert',title:'ԱՎԱՐՏԻ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Completion',lead:'Սույնով հաստատվում է, որ'},
+  award:{n:'Պարգևի վկայական',layout:'cert',title:'ՊԱՐԳԵՎԻ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Achievement',lead:'Պարգևատրվում է'},
+  member:{n:'Անդամության քարտ',layout:'card',title:'ԱՆԴԱՄ',sub:'Membership Card'},
+  badge:{n:'Access / Աշխատակից',layout:'card',title:'ACCESS',sub:'Employee Badge'},
+  event:{n:'Միջոցառման բեյջ',layout:'card',title:'ՄԱՍՆԱԿԻՑ',sub:'Event Pass'}};
+ var st={tab:'make',type:'cert',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent};
+ function genSerial(){var y=new Date().getFullYear();var r=(Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4)).toUpperCase().slice(0,6);return 'VH-'+y+'-'+r}
+ function payloadOf(d,hash){return 'VAHAN-CRED|'+d.serial+'|'+hash+'|'+d.type}
+ function dataHash(d){return credHash([d.type,d.holder,d.role,d.title,d.body,d.date,ISS.org,ISS.sign,d.serial].join('¦'))}
+ function qrGroup(payload,x,y,size){if(!window.qrcode)return '<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff" stroke="#0a0e14"/><text x="'+(x+size/2)+'" y="'+(y+size/2)+'" font-size="7" text-anchor="middle" fill="#64707e">QR…</text>';try{var qr=qrcode(0,'M');qr.addData(payload);qr.make();var n=qr.getModuleCount();var cell=size/n;var s='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff"/>';for(var r=0;r<n;r++)for(var c=0;c<n;c++){if(qr.isDark(r,c))s+='<rect x="'+(x+c*cell).toFixed(2)+'" y="'+(y+r*cell).toFixed(2)+'" width="'+(cell+0.3).toFixed(2)+'" height="'+(cell+0.3).toFixed(2)+'" fill="#0a0e14"/>'}return s}catch(e){return ''}}
+ function guilloche(cx,cy,R1,R2,k,color,op){var pts=[],steps=720;for(var i=0;i<=steps;i++){var t=i/steps*2*Math.PI*3;var r=R1+R2*Math.cos(t*k);var x=cx+r*Math.cos(t),y=cy+r*Math.sin(t);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}return '<path d="'+pts.join('')+'" fill="none" stroke="'+color+'" stroke-width="0.4" opacity="'+(op||0.4)+'"/>'}
+ function microline(x,y,w,txt,color){var out='',t=' '+txt+' · ',rep='';while(rep.length<260)rep+=t;return '<text x="'+x+'" y="'+y+'" font-size="2.6" letter-spacing="0.2" fill="'+(color||'#9aa6b4')+'" opacity="0.55" font-family="monospace" textLength="'+w+'" lengthAdjust="spacingAndGlyphs">'+esc2(rep)+'</text>'}
+ function certSvg(d){var W=960,H=660,ac=d.accent,hash=dataHash(d);var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 16px 50px -16px rgba(0,0,0,.6)">';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#fbfaf6"/>';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#cgx)"/>';
+  s+='<defs><linearGradient id="cgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f0e6"/></linearGradient></defs>';
+  s+=guilloche(W/2,H/2,250,60,6,ac,0.1)+guilloche(W/2,H/2,180,40,9,ac,0.12);
+  s+=guilloche(120,120,70,22,7,ac,0.3)+guilloche(W-120,120,70,22,7,ac,0.3)+guilloche(120,H-120,70,22,7,ac,0.3)+guilloche(W-120,H-120,70,22,7,ac,0.3);
+  s+='<rect x="24" y="24" width="'+(W-48)+'" height="'+(H-48)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><rect x="34" y="34" width="'+(W-68)+'" height="'+(H-68)+'" fill="none" stroke="'+ac+'" stroke-width="1" opacity="0.6"/>';
+  var T=TYPES[d.type];
+  s+='<text x="'+(W/2)+'" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="3" fill="#6a7482">'+esc2(ISS.org).toUpperCase()+'</text>';
+  s+='<text x="'+(W/2)+'" y="160" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="44" letter-spacing="2" fill="#1d2630">'+esc2(T.title)+'</text>';
+  s+='<text x="'+(W/2)+'" y="188" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="16" fill="'+ac+'">'+esc2(T.sub)+'</text>';
+  s+='<line x1="'+(W/2-60)+'" y1="208" x2="'+(W/2+60)+'" y2="208" stroke="'+ac+'" stroke-width="2"/>';
+  s+='<text x="'+(W/2)+'" y="262" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#5a6572">'+esc2(T.lead)+'</text>';
+  s+='<text x="'+(W/2)+'" y="326" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="46" fill="#17202b">'+esc2(d.holder)+'</text>';
+  s+='<line x1="'+(W/2-220)+'" y1="344" x2="'+(W/2+220)+'" y2="344" stroke="#c7cdd4" stroke-width="1"/>';
+  s+='<text x="'+(W/2)+'" y="392" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#39434f">«'+esc2(d.title)+'»</text>';
+  s+='<text x="'+(W/2)+'" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#5a6572">'+esc2(d.body)+'</text>';
+  s+='<text x="150" y="556" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="26" fill="#1d2630">'+esc2(ISS.sign)+'</text>';
+  s+='<line x1="60" y1="568" x2="240" y2="568" stroke="#333" stroke-width="1"/><text x="150" y="586" text-anchor="middle" font-size="11" fill="#6a7482">'+esc2(ISS.role)+'</text>';
+  s+='<text x="150" y="620" text-anchor="middle" font-size="12" fill="#39434f">📅 '+esc2(d.date)+'</text>';
+  s+=qrGroup(payloadOf(d,hash),W-230,500,110);
+  s+='<text x="'+(W-175)+'" y="628" text-anchor="middle" font-size="10" fill="#6a7482" font-family="monospace">Scan → verify</text>';
+  s+='<circle cx="'+(W/2)+'" cy="552" r="40" fill="none" stroke="'+ac+'" stroke-width="2"/><circle cx="'+(W/2)+'" cy="552" r="33" fill="none" stroke="'+ac+'" stroke-width="1"/><text x="'+(W/2)+'" y="548" text-anchor="middle" font-size="9" fill="'+ac+'" font-weight="700">ՎԱՀԱՆ</text><text x="'+(W/2)+'" y="560" text-anchor="middle" font-size="7" fill="'+ac+'">VERIFIED</text>';
+  s+='<rect x="34" y="'+(H-34)+'" width="'+(W-68)+'" height="0" />';
+  s+='<text x="60" y="'+(H-14)+'" font-size="11" fill="#39434f" font-family="monospace">Սերիա · '+esc2(d.serial)+'</text>';
+  s+='<text x="'+(W-60)+'" y="'+(H-14)+'" text-anchor="end" font-size="11" fill="#39434f" font-family="monospace">SHA · '+hash+'</text>';
+  s+=microline(40,'44',W-80,esc2(ISS.org)+' · AUTHENTIC · '+d.serial,ac);
+  s+='</svg>';return s}
+ function cardSvg(d){var W=380,H=580,ac=d.accent,hash=dataHash(d);var T=TYPES[d.type];var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:auto;height:420px;display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">';
+  s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#10151d"/>';
+  s+=guilloche(W/2,H/2,150,34,8,ac,0.14)+guilloche(W/2,H/2,110,22,11,ac,0.12);
+  s+='<rect x="0" y="0" width="'+W+'" height="104" rx="20" fill="'+ac+'"/><rect x="0" y="70" width="'+W+'" height="34" fill="'+ac+'"/>';
+  s+='<text x="24" y="46" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#1a1205">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text>';
+  s+='<text x="24" y="70" font-family="system-ui,sans-serif" font-size="11" fill="rgba(26,18,5,.8)" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text>';
+  s+='<text x="'+(W-24)+'" y="92" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#1a1205">'+esc2(T.title)+'</text>';
+  s+='<rect x="24" y="130" width="130" height="160" rx="10" fill="#1b232e" stroke="'+ac+'" stroke-width="2"/><text x="89" y="218" text-anchor="middle" font-size="44" opacity="0.5">👤</text><text x="89" y="246" text-anchor="middle" font-size="9" fill="#6a7482">PHOTO</text>';
+  s+='<text x="172" y="156" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԱՆՈՒՆ / NAME</text>';
+  s+='<text x="172" y="182" font-family="system-ui,sans-serif" font-weight="700" font-size="20" fill="#eef2f7">'+esc2(d.holder)+'</text>';
+  s+='<text x="172" y="214" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԴԵՐ / ROLE</text>';
+  s+='<text x="172" y="236" font-family="system-ui,sans-serif" font-weight="600" font-size="15" fill="'+ac+'">'+esc2(d.role)+'</text>';
+  s+='<text x="172" y="268" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԾՐԱԳԻՐ / UNIT</text>';
+  s+='<text x="172" y="288" font-family="system-ui,sans-serif" font-size="13" fill="#cdd6e2">'+esc2(d.title.slice(0,26))+'</text>';
+  s+='<line x1="24" y1="320" x2="'+(W-24)+'" y2="320" stroke="#243247" stroke-width="1"/>';
+  s+=qrGroup(payloadOf(d,hash),24,344,104);
+  s+='<text x="150" y="366" font-family="monospace" font-size="11" fill="#7f8a99">Սերիա</text><text x="150" y="386" font-family="monospace" font-size="15" fill="#eef2f7">'+esc2(d.serial)+'</text>';
+  s+='<text x="150" y="414" font-family="monospace" font-size="11" fill="#7f8a99">Վավեր է</text><text x="150" y="434" font-family="monospace" font-size="14" fill="#8fe6a8">'+esc2(d.date)+'</text>';
+  s+='<text x="150" y="462" font-family="monospace" font-size="11" fill="#7f8a99">Ստորագրող</text><text x="150" y="480" font-family="system-ui,sans-serif" font-style="italic" font-size="15" fill="#e8eef9">'+esc2(ISS.sign)+'</text>';
+  s+='<rect x="24" y="500" width="'+(W-48)+'" height="26" rx="6" fill="#0a0e14" stroke="#243247"/><text x="'+(W/2)+'" y="517" text-anchor="middle" font-family="monospace" font-size="9" fill="'+ac+'">SHA · '+hash+'</text>';
+  s+=microline(24,540,W-48,esc2(ISS.org)+' · AUTHENTIC',ac);
+  s+='<text x="'+(W/2)+'" y="562" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#64707e">🔒 Scan QR → ahakobyan001-ai.github.io/vahan · #cred verify</text>';
+  s+='</svg>';return s}
+ function previewHTML(d){return TYPES[d.type].layout==='cert'?certSvg(d):cardSvg(d)}
+ function tab(name){return '<span class="credTab" data-t="'+name[0]+'" style="cursor:pointer;padding:8px 15px;border-radius:9px 9px 0 0;font-size:13px;font-weight:600;border:1px solid #243247;border-bottom:none;'+(st.tab===name[0]?'background:#0a0d14;color:#f4a73b':'background:var(--panel2);color:var(--muted)')+'">'+name[1]+'</span>'}
+ function render(){
+  var tabs='<div style="display:flex;gap:4px;margin-bottom:-1px">'+tab(['make','✍ Ստեղծել'])+tab(['reg','📚 Ռեգիստր ('+loadReg().length+')'])+tab(['verify','🔍 Ստուգել'])+tab(['iss','🏷 Թողարկող'])+'</div>';
+  var body='';
+  if(st.tab==='make'){
+   var typeBtns=Object.keys(TYPES).map(function(k){return '<span class="credType" data-k="'+k+'" style="cursor:pointer;font-size:12px;padding:6px 12px;border-radius:16px;border:1px solid '+(st.type===k?st.accent:'#243247')+';background:'+(st.type===k?'rgba(201,162,75,.14)':'var(--panel2)')+';color:'+(st.type===k?'#e7d2a0':'var(--muted)')+'">'+esc2(TYPES[k].n)+'</span>'}).join('');
+   var fld=function(id,lab,val,ph){return '<label style="display:block;font-size:11px;color:var(--muted);margin:8px 0 3px">'+lab+'</label><input id="'+id+'" value="'+esc2(val).replace(/"/g,'&quot;')+'" placeholder="'+(ph||'')+'" style="width:100%;background:var(--panel2);border:1px solid #243247;border-radius:7px;color:var(--txt);padding:8px 10px;font-size:13px">'}
+   body='<div style="display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start">'
+    +'<div style="background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:14px">'
+     +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin-bottom:6px">ՏԵՍԱԿ</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+typeBtns+'</div>'
+     +fld('crH','Անուն Ազգանուն (կրող)',d_holder())
+     +fld('crR','Դեր / կարգավիճակ',st.role)
+     +fld('crT','Ծրագիր / դասընթաց / կոչում',st.title)
+     +((TYPES[st.type].layout==='cert')?fld('crB','Հիմնական տեքստ',st.body):'')
+     +'<div style="display:flex;gap:8px"><div style="flex:1">'+fld('crD','Ամսաթիվ',st.date)+'</div><div style="width:90px"><label style="display:block;font-size:11px;color:var(--muted);margin:8px 0 3px">Գույն</label><input id="crA" type="color" value="'+st.accent+'" style="width:100%;height:36px;background:none;border:1px solid #243247;border-radius:7px;padding:2px"></div></div>'
+     +'<div style="display:flex;gap:7px;margin-top:8px"><input id="crS" value="'+esc2(st.serial)+'" style="flex:1;background:#0a0d14;border:1px solid #243247;border-radius:7px;color:#8fe6a8;padding:8px 10px;font-family:monospace;font-size:12px"><button class="btn" id="crNew">🔄</button></div>'
+     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px"><button class="btn" id="crIssue" style="grid-column:1/3;border-color:#49c08a;color:#9fe8c0;background:#13251b;font-weight:700">✓ Թողարկել + գրանցել</button><button class="btn" id="crPNG">⬇ PNG</button><button class="btn" id="crSVG">⬇ SVG</button><button class="btn" id="crPDF" style="grid-column:1/3">🖨 PDF / Print</button></div>'
+     +'<div style="margin-top:10px;font-size:10.5px;color:#64707e;line-height:1.6">🔒 Անվտանգ. շերտեր՝ QR-verify · SHA-hash · սերիա-ռեգիստր · guilloche · microprint · ստորագրություն։ Դու ես թողարկողը՝ վկայագիրը <b>ստուգելի</b> է, ոչ կեղծ։</div>'
+    +'</div>'
+    +'<div id="crPrev" style="background:#1a1f27;border:1px solid #16202e;border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:400px">'+previewHTML(st)+'</div>'
+   +'</div>';
+  } else if(st.tab==='reg'){
+   var reg=loadReg().slice().reverse();
+   body='<div style="background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:14px">'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Թողարկված վկայագրերի ռեգիստր՝ պահված localStorage-ում ('+reg.length+')։ Ամեն գրառումը ստուգելի է Serial-ով։</div>'
+    +(reg.length?'<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:var(--muted2);text-align:left"><th style="padding:6px">Սերիա</th><th>Տեսակ</th><th>Կրող</th><th>Ամսաթիվ</th><th>SHA</th><th></th></tr>'+reg.map(function(r){return '<tr style="border-top:1px solid #16202e"><td style="padding:7px 6px;font-family:monospace;color:#8fe6a8">'+esc2(r.serial)+'</td><td>'+esc2((TYPES[r.type]||{}).n||r.type)+'</td><td>'+esc2(r.holder)+'</td><td style="color:var(--muted)">'+esc2(r.date)+'</td><td style="font-family:monospace;color:var(--muted);font-size:10px">'+esc2(r.hash.slice(0,10))+'…</td><td><span class="credDel" data-s="'+esc2(r.serial)+'" style="cursor:pointer;color:#ef8089">✕</span></td></tr>'}).join('')+'</table>':'<div style="color:var(--muted);padding:20px;text-align:center">Դեռ վկայագիր չկա։ Ստեղծիր «✍ Ստեղծել»-ում։</div>')
+    +(reg.length?'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="crExp">⬇ Export ռեգիստր (JSON)</button><button class="btn" id="crClr" style="border-color:#5a2a2e;color:#ef8089">🗑 Մաքրել ռեգիստրը</button></div>':'')
+   +'</div>';
+  } else if(st.tab==='verify'){
+   body='<div style="max-width:560px;background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:18px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">🔍 Վկայագրի իսկության ստուգում</div>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Մուտքագրիր Serial-ը (QR-ի տակ նշված)։ Համակարգը կգտնի ռեգիստրում ու վերահաշվարկի SHA-hash-ը։</div>'
+    +'<div style="display:flex;gap:8px"><input id="crVin" placeholder="VH-2026-XXXXXX" style="flex:1;background:var(--panel2);border:1px solid #243247;border-radius:8px;color:var(--txt);padding:10px 12px;font-family:monospace;font-size:14px"><button class="btn" id="crVgo" style="border-color:#5fb0ff;color:#bcd4f5">Ստուգել</button></div>'
+    +'<div id="crVout" style="margin-top:14px"></div>'
+   +'</div>';
+  } else {
+   var fi=function(id,lab,val){return '<label style="display:block;font-size:11px;color:var(--muted);margin:10px 0 3px">'+lab+'</label><input id="'+id+'" value="'+esc2(val).replace(/"/g,'&quot;')+'" style="width:100%;background:var(--panel2);border:1px solid #243247;border-radius:7px;color:var(--txt);padding:8px 10px;font-size:13px">'}
+   body='<div style="max-width:520px;background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:18px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">🏷 Թողարկողի տվյալներ</div>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Սա ես ես՝ վկայագրի օրինական թողարկողը։ Այս անունն է դրվում ամեն փաստաթղթի վրա։</div>'
+    +fi('isOrg','Կազմակերպություն / թողարկող',ISS.org)+fi('isSign','Ստորագրող անձ',ISS.sign)+fi('isRole','Պաշտոն',ISS.role)
+    +'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="isSave" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել</button></div>'
+   +'</div>';
+  }
+  el.innerHTML='<div style="font-family:system-ui,sans-serif"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><h2 style="margin:0;font-size:20px">📜 Վկայագրի ստուդիա</h2><span style="font-size:12px;color:var(--muted)">դու՝ թողարկող · ստուգելի, ոչ կեղծ</span></div>'+tabs+'<div style="background:#0a0d14;border:1px solid #243247;border-radius:0 10px 10px 10px;padding:16px">'+body+'</div></div>';
+  wire();
+ }
+ function d_holder(){return st.holder}
+ function collect(){var v=function(id){var e=g(id);return e?e.value:''};if(g('crH'))st.holder=v('crH')||st.holder;if(g('crR'))st.role=v('crR');if(g('crT'))st.title=v('crT');if(g('crB'))st.body=v('crB');if(g('crD'))st.date=v('crD');if(g('crA'))st.accent=v('crA');if(g('crS'))st.serial=v('crS')}
+ function refreshPrev(){collect();var p=g('crPrev');if(p)p.innerHTML=previewHTML(st)}
+ function svgEl(){return g('credSvg')}
+ function exportPNG(){var sv=svgEl();if(!sv)return;var xml=new XMLSerializer().serializeToString(sv);var url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);var img=new Image();img.onload=function(){var vb=sv.viewBox.baseVal;var sc=2;var cv=document.createElement('canvas');cv.width=vb.width*sc;cv.height=vb.height*sc;var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(b){vahanDL(st.serial+'.png',b,'image/png');if(window.toast)toast('PNG ներբեռնվեց')})};img.onerror=function(){if(window.toast)toast('PNG սխալ')};img.src=url}
+ function exportSVG(){var sv=svgEl();if(!sv)return;var xml='<?xml version="1.0"?>'+new XMLSerializer().serializeToString(sv);vahanDL(st.serial+'.svg',xml,'image/svg+xml');if(window.toast)toast('SVG ներբեռնվեց')}
+ function exportPDF(){var sv=svgEl();if(!sv)return;var xml=new XMLSerializer().serializeToString(sv);var w=window.open('','_blank');if(!w){if(window.toast)toast('Pop-up արգելափակված է');return}w.document.write('<!doctype html><title>'+st.serial+'</title><style>@page{margin:0}body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff}svg{max-width:96vw;max-height:96vh}</style>'+xml+'<scr'+'ipt>setTimeout(function(){window.print()},350)</scr'+'ipt>');w.document.close()}
+ function doIssue(){collect();var hash=dataHash(st);var reg=loadReg();if(reg.some(function(r){return r.serial===st.serial})){if(window.toast)toast('Այս սերիան արդեն գրանցված է');return}reg.push({serial:st.serial,type:st.type,holder:st.holder,role:st.role,title:st.title,body:st.body,date:st.date,org:ISS.org,sign:ISS.sign,hash:hash,ts:Date.now()});saveReg(reg);if(window.toast)toast('✓ Թողարկվեց ու գրանցվեց · '+st.serial);st.serial=genSerial();render()}
+ function doVerify(serial){var reg=loadReg();var r=reg.filter(function(x){return x.serial.toUpperCase()===(serial||'').trim().toUpperCase()})[0];var out=g('crVout');if(!out)return;if(!r){out.innerHTML='<div style="background:#2a1518;border:1px solid #5a2a2e;border-radius:10px;padding:16px;color:#ef8089"><b>✕ ՉԳՏՆՎԵՑ</b><div style="font-size:12px;margin-top:4px;color:#c99">Այս սերիան ռեգիստրում չկա։ Վկայագիրը այս թողարկողից չի կամ կեղծ է։</div></div>';return}var re=credHash([r.type,r.holder,r.role,r.title,r.body,r.date,r.org,r.sign,r.serial].join('¦'));var ok=re===r.hash;out.innerHTML='<div style="background:'+(ok?'#13251b':'#2a1518')+';border:1px solid '+(ok?'#2f5a3a':'#5a2a2e')+';border-radius:10px;padding:16px"><b style="color:'+(ok?'#8fe6a8':'#ef8089')+';font-size:16px">'+(ok?'✓ ՎԱՎԵՐ Է':'⚠ HASH ՉԻ ՀԱՄԸՆԿՆՈՒՄ')+'</b><div style="margin-top:8px;font-size:13px;color:#cdd6e2;line-height:1.9"><div>Կրող · <b>'+esc2(r.holder)+'</b></div><div>Տեսակ · '+esc2((TYPES[r.type]||{}).n||r.type)+'</div><div>Ծրագիր · '+esc2(r.title)+'</div><div>Ամսաթիվ · '+esc2(r.date)+'</div><div>Թողարկող · '+esc2(r.org)+'</div><div style="font-family:monospace;font-size:11px;color:var(--muted)">SHA · '+esc2(r.hash)+'</div></div></div>'}
+ function wire(){
+  document.querySelectorAll('.credTab').forEach(function(x){x.onclick=function(){st.tab=x.getAttribute('data-t');render()}});
+  document.querySelectorAll('.credType').forEach(function(x){x.onclick=function(){st.type=x.getAttribute('data-k');render()}});
+  ['crH','crR','crT','crB','crD'].forEach(function(id){var e=g(id);if(e)e.oninput=refreshPrev});
+  var ca=g('crA');if(ca)ca.oninput=refreshPrev;
+  var cs=g('crS');if(cs)cs.oninput=refreshPrev;
+  if(g('crNew'))g('crNew').onclick=function(){st.serial=genSerial();g('crS').value=st.serial;refreshPrev()};
+  if(g('crIssue'))g('crIssue').onclick=doIssue;
+  if(g('crPNG'))g('crPNG').onclick=exportPNG;if(g('crSVG'))g('crSVG').onclick=exportSVG;if(g('crPDF'))g('crPDF').onclick=exportPDF;
+  if(g('crVgo'))g('crVgo').onclick=function(){doVerify(g('crVin').value)};
+  if(g('crVin'))g('crVin').onkeydown=function(e){if(e.key==='Enter')doVerify(g('crVin').value)};
+  document.querySelectorAll('.credDel').forEach(function(x){x.onclick=function(){var s=x.getAttribute('data-s');var reg=loadReg().filter(function(r){return r.serial!==s});saveReg(reg);render()}});
+  if(g('crExp'))g('crExp').onclick=function(){vahanDL('vahan-cred-registry.json',JSON.stringify(loadReg(),null,2),'application/json')};
+  if(g('crClr'))g('crClr').onclick=function(){if(confirm('Մաքրե՞լ ամբողջ ռեգիստրը'))  {saveReg([]);render()}};
+  if(g('isSave'))g('isSave').onclick=function(){ISS={org:g('isOrg').value||ISS.org,sign:g('isSign').value||ISS.sign,role:g('isRole').value||ISS.role,accent:ISS.accent};saveIss(ISS);if(window.toast)toast('Թողարկողը պահված է');st.tab='make';render()};
+ }
+ render();
+ if(!window.qrcode){var qs=document.createElement('script');qs.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';qs.onload=function(){if(st.tab==='make'&&g('crPrev'))g('crPrev').innerHTML=previewHTML(st)};document.head.appendChild(qs)}
+}
 function vSOC(){
  var el=document.getElementById('view');var g=function(id){return document.getElementById(id)};function R(n){return Math.floor(Math.random()*n)}
  var CO=[['BN','Brunei'],['UZ','Uzbekistan'],['US','United States'],['NL','Netherlands'],['TH','Thailand'],['VN','Vietnam'],['PA','Panama'],['BG','Bulgaria'],['NG','Nigeria'],['FR','France'],['DE','Germany'],['RU','Russia'],['CN','China'],['IN','India'],['BR','Brazil']];
