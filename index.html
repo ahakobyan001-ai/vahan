@@ -7970,85 +7970,152 @@ function vCredential(){
  var el=document.getElementById('view');var g=function(id){return document.getElementById(id)};
  function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
  function credHash(str){var h1=2166136261,h2=5381;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,16777619);h2=((h2<<5)+h2+c)|0}var a=('00000000'+(h1>>>0).toString(16)).slice(-8);var b=('00000000'+(h2>>>0).toString(16)).slice(-8);return (a+b).toUpperCase()}
- function loadIss(){try{var o=JSON.parse(localStorage.getItem('vahan_cred_issuer'));if(o)return o}catch(e){}return {org:'ՎԱՀԱՆ · Security Global',sign:'Ա. Հակոբյան',role:'Տնօրեն / Issuer',accent:'#c9a24b'}}
+ function loadIss(){try{var o=JSON.parse(localStorage.getItem('vahan_cred_issuer'));if(o)return o}catch(e){}return {org:'ՎԱՀԱՆ · Security Global',sign:'Ա. Հակոբյան',role:'Տնօրեն / Issuer',accent:'#c9a24b',logo:''}}
  function saveIss(o){try{localStorage.setItem('vahan_cred_issuer',JSON.stringify(o))}catch(e){}}
  function loadReg(){try{var a=JSON.parse(localStorage.getItem('vahan_cred_reg'));if(a&&a.length)return a}catch(e){}return []}
  function saveReg(a){try{localStorage.setItem('vahan_cred_reg',JSON.stringify(a.slice(-500)))}catch(e){}}
  var ISS=loadIss();
  var TYPES={cert:{n:'Ավարտի վկայական',layout:'cert',title:'ԱՎԱՐՏԻ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Completion',lead:'Սույնով հաստատվում է, որ'},
   award:{n:'Պարգևի վկայական',layout:'cert',title:'ՊԱՐԳԵՎԻ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Achievement',lead:'Պարգևատրվում է'},
+  participation:{n:'Մասնակցության',layout:'cert',title:'ՄԱՍՆԱԿՑՈՒԹՅԱՆ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Participation',lead:'Սույնով հաստատվում է մասնակցությունը՝'},
+  appreciation:{n:'Երախտագիտության',layout:'cert',title:'ԵՐԱԽՏԱԳԻՏՈՒԹՅԱՆ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Appreciation',lead:'Խորին շնորհակալություն՝'},
+  excellence:{n:'Գերազանցության',layout:'cert',title:'ԳԵՐԱԶԱՆՑՈՒԹՅԱՆ ՎԿԱՅԱԿԱՆ',sub:'Certificate of Excellence',lead:'Գերազանց արդյունքների համար՝'},
+  training:{n:'Վերապատրաստման',layout:'cert',title:'ՎԵՐԱՊԱՏՐԱՍՏՄԱՆ ՎԿԱՅԱԿԱՆ',sub:'Training Certificate',lead:'Ավարտել է վերապատրաստման ծրագիրը՝'},
+  internship:{n:'Պրակտիկայի',layout:'cert',title:'ՊՐԱԿՏԻԿԱՅԻ ՎԿԱՅԱԿԱՆ',sub:'Internship Certificate',lead:'Հաջողությամբ անցել է պրակտիկա՝'},
+  gift:{n:'Նվեր-վաուչեր',layout:'cert',title:'ՆՎԵՐ ՎԱՈՒՉԵՐ',sub:'Gift Voucher',lead:'Սույն վաուչերը շնորհվում է՝'},
   member:{n:'Անդամության քարտ',layout:'card',title:'ԱՆԴԱՄ',sub:'Membership Card'},
   badge:{n:'Access / Աշխատակից',layout:'card',title:'ACCESS',sub:'Employee Badge'},
-  event:{n:'Միջոցառման բեյջ',layout:'card',title:'ՄԱՍՆԱԿԻՑ',sub:'Event Pass'}};
- var st={tab:'make',type:'cert',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent};
+  event:{n:'Միջոցառման բեյջ',layout:'card',title:'ՄԱՍՆԱԿԻՑ',sub:'Event Pass'},
+  volunteer:{n:'Կամավորի քարտ',layout:'card',title:'ԿԱՄԱՎՈՐ',sub:'Volunteer Card'},
+  press:{n:'Մամուլի անցաթուղթ',layout:'card',title:'ՄԱՄՈՒԼ',sub:'Press Pass'},
+  visitor:{n:'Այցելուի բեյջ',layout:'card',title:'ԱՅՑԵԼՈՒ',sub:'Visitor Badge'},
+  loyalty:{n:'Լոյալության քարտ',layout:'card',title:'CLUB',sub:'Loyalty Card'}};
+ var CTHEMES={classic:'Դասական · ոսկի',minimal:'Մինիմալ',corporate:'Կորպորատիվ',elegant:'Էլեգանտ · մուգ',academic:'Ակադեմիական',tech:'Tech / Cyber'};
+ var KTHEMES={classic:'Դասական',dark:'Մուգ',gradient:'Գրադիենտ',tech:'Tech'};
+ var st={tab:'make',type:'cert',theme:'classic',photo:'',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent};
+ function themeList(){return TYPES[st.type].layout==='cert'?CTHEMES:KTHEMES}
+ function validTheme(){var L=themeList();if(!L[st.theme])st.theme=Object.keys(L)[0];return st.theme}
  function genSerial(){var y=new Date().getFullYear();var r=(Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4)).toUpperCase().slice(0,6);return 'VH-'+y+'-'+r}
  function payloadOf(d,hash){return 'VAHAN-CRED|'+d.serial+'|'+hash+'|'+d.type}
  function dataHash(d){return credHash([d.type,d.holder,d.role,d.title,d.body,d.date,ISS.org,ISS.sign,d.serial].join('¦'))}
  function qrGroup(payload,x,y,size){if(!window.qrcode)return '<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff" stroke="#0a0e14"/><text x="'+(x+size/2)+'" y="'+(y+size/2)+'" font-size="7" text-anchor="middle" fill="#64707e">QR…</text>';try{var qr=qrcode(0,'M');qr.addData(payload);qr.make();var n=qr.getModuleCount();var cell=size/n;var s='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff"/>';for(var r=0;r<n;r++)for(var c=0;c<n;c++){if(qr.isDark(r,c))s+='<rect x="'+(x+c*cell).toFixed(2)+'" y="'+(y+r*cell).toFixed(2)+'" width="'+(cell+0.3).toFixed(2)+'" height="'+(cell+0.3).toFixed(2)+'" fill="#0a0e14"/>'}return s}catch(e){return ''}}
  function guilloche(cx,cy,R1,R2,k,color,op){var pts=[],steps=720;for(var i=0;i<=steps;i++){var t=i/steps*2*Math.PI*3;var r=R1+R2*Math.cos(t*k);var x=cx+r*Math.cos(t),y=cy+r*Math.sin(t);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}return '<path d="'+pts.join('')+'" fill="none" stroke="'+color+'" stroke-width="0.4" opacity="'+(op||0.4)+'"/>'}
  function microline(x,y,w,txt,color){var out='',t=' '+txt+' · ',rep='';while(rep.length<260)rep+=t;return '<text x="'+x+'" y="'+y+'" font-size="2.6" letter-spacing="0.2" fill="'+(color||'#9aa6b4')+'" opacity="0.55" font-family="monospace" textLength="'+w+'" lengthAdjust="spacingAndGlyphs">'+esc2(rep)+'</text>'}
- function certSvg(d){var W=960,H=660,ac=d.accent,hash=dataHash(d);var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 16px 50px -16px rgba(0,0,0,.6)">';
-  s+='<rect width="'+W+'" height="'+H+'" fill="#fbfaf6"/>';
-  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#cgx)"/>';
-  s+='<defs><linearGradient id="cgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f0e6"/></linearGradient></defs>';
-  s+=guilloche(W/2,H/2,250,60,6,ac,0.1)+guilloche(W/2,H/2,180,40,9,ac,0.12);
-  s+=guilloche(120,120,70,22,7,ac,0.3)+guilloche(W-120,120,70,22,7,ac,0.3)+guilloche(120,H-120,70,22,7,ac,0.3)+guilloche(W-120,H-120,70,22,7,ac,0.3);
-  s+='<rect x="24" y="24" width="'+(W-48)+'" height="'+(H-48)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><rect x="34" y="34" width="'+(W-68)+'" height="'+(H-68)+'" fill="none" stroke="'+ac+'" stroke-width="1" opacity="0.6"/>';
-  var T=TYPES[d.type];
-  s+='<text x="'+(W/2)+'" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="3" fill="#6a7482">'+esc2(ISS.org).toUpperCase()+'</text>';
-  s+='<text x="'+(W/2)+'" y="160" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="44" letter-spacing="2" fill="#1d2630">'+esc2(T.title)+'</text>';
-  s+='<text x="'+(W/2)+'" y="188" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="16" fill="'+ac+'">'+esc2(T.sub)+'</text>';
-  s+='<line x1="'+(W/2-60)+'" y1="208" x2="'+(W/2+60)+'" y2="208" stroke="'+ac+'" stroke-width="2"/>';
-  s+='<text x="'+(W/2)+'" y="262" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#5a6572">'+esc2(T.lead)+'</text>';
-  s+='<text x="'+(W/2)+'" y="326" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="46" fill="#17202b">'+esc2(d.holder)+'</text>';
-  s+='<line x1="'+(W/2-220)+'" y1="344" x2="'+(W/2+220)+'" y2="344" stroke="#c7cdd4" stroke-width="1"/>';
-  s+='<text x="'+(W/2)+'" y="392" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#39434f">«'+esc2(d.title)+'»</text>';
-  s+='<text x="'+(W/2)+'" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#5a6572">'+esc2(d.body)+'</text>';
-  s+='<text x="150" y="556" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="26" fill="#1d2630">'+esc2(ISS.sign)+'</text>';
-  s+='<line x1="60" y1="568" x2="240" y2="568" stroke="#333" stroke-width="1"/><text x="150" y="586" text-anchor="middle" font-size="11" fill="#6a7482">'+esc2(ISS.role)+'</text>';
-  s+='<text x="150" y="620" text-anchor="middle" font-size="12" fill="#39434f">📅 '+esc2(d.date)+'</text>';
-  s+=qrGroup(payloadOf(d,hash),W-230,500,110);
-  s+='<text x="'+(W-175)+'" y="628" text-anchor="middle" font-size="10" fill="#6a7482" font-family="monospace">Scan → verify</text>';
-  s+='<circle cx="'+(W/2)+'" cy="552" r="40" fill="none" stroke="'+ac+'" stroke-width="2"/><circle cx="'+(W/2)+'" cy="552" r="33" fill="none" stroke="'+ac+'" stroke-width="1"/><text x="'+(W/2)+'" y="548" text-anchor="middle" font-size="9" fill="'+ac+'" font-weight="700">ՎԱՀԱՆ</text><text x="'+(W/2)+'" y="560" text-anchor="middle" font-size="7" fill="'+ac+'">VERIFIED</text>';
-  s+='<rect x="34" y="'+(H-34)+'" width="'+(W-68)+'" height="0" />';
-  s+='<text x="60" y="'+(H-14)+'" font-size="11" fill="#39434f" font-family="monospace">Սերիա · '+esc2(d.serial)+'</text>';
-  s+='<text x="'+(W-60)+'" y="'+(H-14)+'" text-anchor="end" font-size="11" fill="#39434f" font-family="monospace">SHA · '+hash+'</text>';
-  s+=microline(40,'44',W-80,esc2(ISS.org)+' · AUTHENTIC · '+d.serial,ac);
+ function certSvg(d){var W=960,H=660,ac=d.accent,hash=dataHash(d),T=TYPES[d.type],th=d.theme,org=esc2(ISS.org),orgU=org.toUpperCase();
+  var QR=qrGroup(payloadOf(d,hash),W-226,498,106);
+  function seal(cx,cy,r,col){return guilloche(cx,cy,r,r*0.2,9,col,0.5)+'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.78)+'" fill="none" stroke="'+col+'" stroke-width="1"/><text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">ՎԱՀԱՆ</text><text x="'+cx+'" y="'+(cy+10)+'" text-anchor="middle" font-size="6.5" fill="'+col+'">VERIFIED</text>'}
+  function laurel(cx,cy,r,col){var o='';for(var sd=-1;sd<=1;sd+=2){for(var a=0;a<8;a++){var ang=(-62+a*16)*Math.PI/180;var lx=cx+sd*(r*Math.sin(Math.abs(ang))*0.6+10),ly=cy-r*0.55*Math.cos(ang);o+='<ellipse cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" rx="3.4" ry="8" fill="'+col+'" opacity="0.5" transform="rotate('+(sd*60-a*8).toFixed(0)+' '+lx.toFixed(1)+' '+ly.toFixed(1)+')"/>'}}return o}
+  function foot(col){return '<text x="60" y="'+(H-16)+'" font-size="11" fill="'+col+'" font-family="monospace">Սերիա · '+esc2(d.serial)+'</text><text x="'+(W-60)+'" y="'+(H-16)+'" text-anchor="end" font-size="11" fill="'+col+'" font-family="monospace">SHA · '+hash+'</text>'}
+  function centered(o){var s='';s+='<text x="'+(W/2)+'" y="90" text-anchor="middle" font-family="'+o.f+'" font-size="14" letter-spacing="3" fill="'+o.lab+'">'+orgU+'</text>';
+   if(o.laurel)s+=laurel(W/2,168,110,ac);
+   s+='<text x="'+(W/2)+'" y="156" text-anchor="middle" font-family="'+o.f+'" font-weight="700" font-size="40" letter-spacing="2" fill="'+o.ttl+'">'+esc2(T.title)+'</text>';
+   s+='<text x="'+(W/2)+'" y="184" text-anchor="middle" font-family="'+o.f+'" font-style="italic" font-size="16" fill="'+ac+'">'+esc2(T.sub)+'</text>';
+   s+='<line x1="'+(W/2-55)+'" y1="204" x2="'+(W/2+55)+'" y2="204" stroke="'+ac+'" stroke-width="2"/>';
+   s+='<text x="'+(W/2)+'" y="256" text-anchor="middle" font-family="'+o.f+'" font-size="18" fill="'+o.bd+'">'+esc2(T.lead)+'</text>';
+   s+='<text x="'+(W/2)+'" y="320" text-anchor="middle" font-family="'+o.f+'" font-weight="700" font-size="46" fill="'+o.nm+'">'+esc2(d.holder)+'</text>';
+   s+='<line x1="'+(W/2-220)+'" y1="338" x2="'+(W/2+220)+'" y2="338" stroke="'+o.ln+'" stroke-width="1"/>';
+   s+='<text x="'+(W/2)+'" y="386" text-anchor="middle" font-family="'+o.f+'" font-size="19" fill="'+o.bd+'">«'+esc2(d.title)+'»</text>';
+   s+='<text x="'+(W/2)+'" y="418" text-anchor="middle" font-family="'+o.f+'" font-size="15" fill="'+o.bd2+'">'+esc2(d.body)+'</text>';
+   s+='<text x="160" y="556" text-anchor="middle" font-family="'+o.f+'" font-style="italic" font-size="25" fill="'+o.nm+'">'+esc2(ISS.sign)+'</text><line x1="70" y1="568" x2="250" y2="568" stroke="'+o.ln+'" stroke-width="1"/><text x="160" y="586" text-anchor="middle" font-size="11" fill="'+o.lab+'">'+esc2(ISS.role)+'</text><text x="160" y="612" text-anchor="middle" font-size="12" fill="'+o.bd+'">📅 '+esc2(d.date)+'</text>';
+   s+=QR+'<text x="'+(W-173)+'" y="620" text-anchor="middle" font-size="10" fill="'+o.lab+'" font-family="monospace">Scan → verify</text>';
+   if(o.seal)s+=seal(W/2,552,40,ac);
+   s+=foot(o.bd);return s}
+  var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 16px 50px -16px rgba(0,0,0,.6)">';
+  if(th==='minimal'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="0" y="0" width="'+W+'" height="10" fill="'+ac+'"/><rect x="40" y="40" width="'+(W-80)+'" height="'+(H-80)+'" fill="none" stroke="#eef0f2" stroke-width="1"/>';
+   s+=centered({f:'system-ui,sans-serif',ttl:'#10151d',nm:'#0d141c',bd:'#44515f',bd2:'#6a7684',lab:'#9aa6b4',ln:'#e4e8ec',seal:false});
+  } else if(th==='corporate'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="0" y="0" width="14" height="'+H+'" fill="'+ac+'"/><rect x="0" y="0" width="'+W+'" height="138" fill="'+ac+'"/>';
+   s+='<text x="44" y="58" font-family="system-ui,sans-serif" font-weight="800" font-size="24" fill="#10151d">'+org.split('·')[0].trim()+'</text>';
+   s+='<text x="44" y="104" font-family="system-ui,sans-serif" font-weight="800" font-size="34" letter-spacing="1" fill="#1a1205">'+esc2(T.title)+'</text>';
+   s+='<text x="'+(W-44)+'" y="86" text-anchor="end" font-family="system-ui,sans-serif" font-style="italic" font-size="15" fill="rgba(26,18,5,.8)">'+esc2(T.sub)+'</text>';
+   s+='<text x="'+(W/2)+'" y="214" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" fill="#5a6572">'+esc2(T.lead)+'</text>';
+   s+='<text x="'+(W/2)+'" y="282" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="46" fill="#121923">'+esc2(d.holder)+'</text>';
+   s+='<text x="'+(W/2)+'" y="340" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" fill="#39434f">«'+esc2(d.title)+'»</text>';
+   s+='<text x="'+(W/2)+'" y="372" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#5a6572">'+esc2(d.body)+'</text>';
+   s+='<text x="160" y="556" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="18" fill="#1d2630">'+esc2(ISS.sign)+'</text><line x1="70" y1="568" x2="250" y2="568" stroke="#c7cdd4"/><text x="160" y="586" text-anchor="middle" font-size="11" fill="#6a7482">'+esc2(ISS.role)+'</text><text x="160" y="612" text-anchor="middle" font-size="12" fill="#39434f">📅 '+esc2(d.date)+'</text>';
+   s+=QR+'<text x="'+(W-173)+'" y="620" text-anchor="middle" font-size="10" fill="#6a7482" font-family="monospace">Scan → verify</text>'+seal(W/2,500,38,ac)+foot('#39434f');
+  } else if(th==='elegant'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#0e1420"/>'+guilloche(W/2,H/2,260,56,6,ac,0.14)+guilloche(W/2,H/2,190,38,9,ac,0.14);
+   s+='<rect x="22" y="22" width="'+(W-44)+'" height="'+(H-44)+'" fill="none" stroke="'+ac+'" stroke-width="2.5"/><rect x="31" y="31" width="'+(W-62)+'" height="'+(H-62)+'" fill="none" stroke="'+ac+'" stroke-width="0.8" opacity="0.6"/>';
+   s+=guilloche(110,110,56,18,7,ac,0.4)+guilloche(W-110,110,56,18,7,ac,0.4)+guilloche(110,H-110,56,18,7,ac,0.4)+guilloche(W-110,H-110,56,18,7,ac,0.4);
+   s+=centered({f:'Georgia,serif',ttl:'#ead79a',nm:'#f5ead0',bd:'#b9c2cf',bd2:'#95a0ae',lab:'#9b8f68',ln:'#3a4150',seal:true});
+  } else if(th==='academic'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#f7f3e8"/><rect x="26" y="26" width="'+(W-52)+'" height="'+(H-52)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><rect x="36" y="36" width="'+(W-72)+'" height="'+(H-72)+'" fill="none" stroke="'+ac+'" stroke-width="1" opacity="0.5"/>';
+   s+=centered({f:'Georgia,serif',ttl:'#2a2416',nm:'#1d1a0e',bd:'#5a5340',bd2:'#6a6248',lab:'#7a7058',ln:'#cfc6ad',seal:true,laurel:true});
+   s+='<path d="M'+(W/2-14)+' 592 L'+(W/2-14)+' 626 L'+(W/2)+' 612 L'+(W/2+14)+' 626 L'+(W/2+14)+' 592 Z" fill="'+ac+'" opacity="0.85"/>';
+   s+=microline(40,44,W-80,org+' · AUTHENTIC · '+d.serial,ac);
+  } else if(th==='tech'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#0b1018"/>';
+   for(var gx=0;gx<=W;gx+=32)s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke="'+ac+'" stroke-width="0.4" opacity="0.07"/>';
+   for(var gy=0;gy<=H;gy+=32)s+='<line x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'" stroke="'+ac+'" stroke-width="0.4" opacity="0.07"/>';
+   s+='<rect x="20" y="20" width="'+(W-40)+'" height="'+(H-40)+'" fill="none" stroke="'+ac+'" stroke-width="1.5" opacity="0.6"/>';
+   s+='<path d="M20 70 L20 20 L70 20" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M'+(W-70)+' 20 L'+(W-20)+' 20 L'+(W-20)+' 70" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M20 '+(H-70)+' L20 '+(H-20)+' L70 '+(H-20)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M'+(W-70)+' '+(H-20)+' L'+(W-20)+' '+(H-20)+' L'+(W-20)+' '+(H-70)+'" fill="none" stroke="'+ac+'" stroke-width="3"/>';
+   s+=centered({f:'ui-monospace,Menlo,monospace',ttl:'#d6e6f2',nm:'#eaf2fa',bd:'#9fb3c8',bd2:'#7f93a8',lab:'#5f8fb0',ln:'#1f2d3d',seal:true});
+  } else {
+   s+='<rect width="'+W+'" height="'+H+'" fill="#fbfaf6"/><rect width="'+W+'" height="'+H+'" fill="url(#cgx)"/><defs><linearGradient id="cgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f0e6"/></linearGradient></defs>';
+   s+=guilloche(W/2,H/2,250,60,6,ac,0.1)+guilloche(W/2,H/2,180,40,9,ac,0.12);
+   s+=guilloche(120,120,66,20,7,ac,0.3)+guilloche(W-120,120,66,20,7,ac,0.3)+guilloche(120,H-120,66,20,7,ac,0.3)+guilloche(W-120,H-120,66,20,7,ac,0.3);
+   s+='<rect x="24" y="24" width="'+(W-48)+'" height="'+(H-48)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><rect x="34" y="34" width="'+(W-68)+'" height="'+(H-68)+'" fill="none" stroke="'+ac+'" stroke-width="1" opacity="0.6"/>';
+   s+=centered({f:'Georgia,serif',ttl:'#1d2630',nm:'#17202b',bd:'#5a6572',bd2:'#5a6572',lab:'#6a7482',ln:'#c7cdd4',seal:true});
+   s+=microline(40,44,W-80,org+' · AUTHENTIC · '+d.serial,ac);
+  }
   s+='</svg>';return s}
- function cardSvg(d){var W=380,H=580,ac=d.accent,hash=dataHash(d);var T=TYPES[d.type];var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:auto;height:420px;display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">';
-  s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#10151d"/>';
-  s+=guilloche(W/2,H/2,150,34,8,ac,0.14)+guilloche(W/2,H/2,110,22,11,ac,0.12);
-  s+='<rect x="0" y="0" width="'+W+'" height="104" rx="20" fill="'+ac+'"/><rect x="0" y="70" width="'+W+'" height="34" fill="'+ac+'"/>';
-  s+='<text x="24" y="46" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#1a1205">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text>';
-  s+='<text x="24" y="70" font-family="system-ui,sans-serif" font-size="11" fill="rgba(26,18,5,.8)" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text>';
-  s+='<text x="'+(W-24)+'" y="92" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#1a1205">'+esc2(T.title)+'</text>';
-  s+='<rect x="24" y="130" width="130" height="160" rx="10" fill="#1b232e" stroke="'+ac+'" stroke-width="2"/><text x="89" y="218" text-anchor="middle" font-size="44" opacity="0.5">👤</text><text x="89" y="246" text-anchor="middle" font-size="9" fill="#6a7482">PHOTO</text>';
-  s+='<text x="172" y="156" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԱՆՈՒՆ / NAME</text>';
-  s+='<text x="172" y="182" font-family="system-ui,sans-serif" font-weight="700" font-size="20" fill="#eef2f7">'+esc2(d.holder)+'</text>';
-  s+='<text x="172" y="214" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԴԵՐ / ROLE</text>';
-  s+='<text x="172" y="236" font-family="system-ui,sans-serif" font-weight="600" font-size="15" fill="'+ac+'">'+esc2(d.role)+'</text>';
-  s+='<text x="172" y="268" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԾՐԱԳԻՐ / UNIT</text>';
-  s+='<text x="172" y="288" font-family="system-ui,sans-serif" font-size="13" fill="#cdd6e2">'+esc2(d.title.slice(0,26))+'</text>';
-  s+='<line x1="24" y1="320" x2="'+(W-24)+'" y2="320" stroke="#243247" stroke-width="1"/>';
-  s+=qrGroup(payloadOf(d,hash),24,344,104);
-  s+='<text x="150" y="366" font-family="monospace" font-size="11" fill="#7f8a99">Սերիա</text><text x="150" y="386" font-family="monospace" font-size="15" fill="#eef2f7">'+esc2(d.serial)+'</text>';
-  s+='<text x="150" y="414" font-family="monospace" font-size="11" fill="#7f8a99">Վավեր է</text><text x="150" y="434" font-family="monospace" font-size="14" fill="#8fe6a8">'+esc2(d.date)+'</text>';
-  s+='<text x="150" y="462" font-family="monospace" font-size="11" fill="#7f8a99">Ստորագրող</text><text x="150" y="480" font-family="system-ui,sans-serif" font-style="italic" font-size="15" fill="#e8eef9">'+esc2(ISS.sign)+'</text>';
-  s+='<rect x="24" y="500" width="'+(W-48)+'" height="26" rx="6" fill="#0a0e14" stroke="#243247"/><text x="'+(W/2)+'" y="517" text-anchor="middle" font-family="monospace" font-size="9" fill="'+ac+'">SHA · '+hash+'</text>';
-  s+=microline(24,540,W-48,esc2(ISS.org)+' · AUTHENTIC',ac);
-  s+='<text x="'+(W/2)+'" y="562" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#64707e">🔒 Scan QR → ahakobyan001-ai.github.io/vahan · #cred verify</text>';
+ function cardSvg(d){var W=380,H=580,ac=d.accent,hash=dataHash(d),T=TYPES[d.type],th=d.theme;
+  function photoBox(x,y,w,h,r,bc){if(d.photo){var id='pc'+Math.floor(Math.random()*1e6);return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/></clipPath><image href="'+d.photo+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="none" stroke="'+bc+'" stroke-width="2"/>'}return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="#1b232e" stroke="'+bc+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" text-anchor="middle" font-size="40" opacity="0.5">👤</text><text x="'+(x+w/2)+'" y="'+(y+h/2+24)+'" text-anchor="middle" font-size="9" fill="#6a7482">PHOTO</text>'}
+  function info(){var s='';s+=photoBox(24,130,130,160,10,ac);
+   s+='<text x="172" y="156" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԱՆՈՒՆ / NAME</text><text x="172" y="182" font-family="system-ui,sans-serif" font-weight="700" font-size="20" fill="#eef2f7">'+esc2(d.holder)+'</text>';
+   s+='<text x="172" y="214" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԴԵՐ / ROLE</text><text x="172" y="236" font-family="system-ui,sans-serif" font-weight="600" font-size="15" fill="'+ac+'">'+esc2(d.role)+'</text>';
+   s+='<text x="172" y="268" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԾՐԱԳԻՐ / UNIT</text><text x="172" y="288" font-family="system-ui,sans-serif" font-size="13" fill="#cdd6e2">'+esc2(d.title.slice(0,26))+'</text>';
+   s+='<line x1="24" y1="316" x2="'+(W-24)+'" y2="316" stroke="#243247" stroke-width="1"/>';
+   s+='<rect x="24" y="324" width="'+(W-48)+'" height="10" rx="3" fill="url(#holo)"/>';
+   s+=qrGroup(payloadOf(d,hash),24,346,104);
+   s+='<text x="150" y="366" font-family="monospace" font-size="11" fill="#7f8a99">Սերիա</text><text x="150" y="386" font-family="monospace" font-size="15" fill="#eef2f7">'+esc2(d.serial)+'</text>';
+   s+='<text x="150" y="414" font-family="monospace" font-size="11" fill="#7f8a99">Վավեր է</text><text x="150" y="434" font-family="monospace" font-size="14" fill="#8fe6a8">'+esc2(d.date)+'</text>';
+   s+='<text x="150" y="462" font-family="monospace" font-size="11" fill="#7f8a99">Ստորագրող</text><text x="150" y="480" font-family="system-ui,sans-serif" font-style="italic" font-size="15" fill="#e8eef9">'+esc2(ISS.sign)+'</text>';
+   s+='<rect x="24" y="500" width="'+(W-48)+'" height="26" rx="6" fill="#0a0e14" stroke="#243247"/><text x="'+(W/2)+'" y="517" text-anchor="middle" font-family="monospace" font-size="9" fill="'+ac+'">SHA · '+hash+'</text>';
+   s+=microline(24,540,W-48,esc2(ISS.org)+' · AUTHENTIC',ac);
+   s+='<text x="'+(W/2)+'" y="562" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#64707e">🔒 Scan QR → #cred verify</text>';return s}
+  var defs='<defs><linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd0ff" stop-opacity="0.6"/><stop offset="0.3" stop-color="#8fe6a8" stop-opacity="0.6"/><stop offset="0.5" stop-color="#ffd36b" stop-opacity="0.6"/><stop offset="0.7" stop-color="#ef8aa8" stop-opacity="0.6"/><stop offset="1" stop-color="#c08af0" stop-opacity="0.6"/></linearGradient><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+ac+'"/><stop offset="1" stop-color="#1a1205"/></linearGradient></defs>';
+  var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:auto;height:430px;display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">'+defs;
+  if(th==='dark'){
+   s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#080b11"/>'+guilloche(W/2,H/2,150,30,9,ac,0.1);
+   s+='<rect x="0" y="0" width="'+W+'" height="8" rx="4" fill="'+ac+'"/><text x="24" y="52" font-family="system-ui,sans-serif" font-weight="800" font-size="19" fill="#eef2f7">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text><text x="24" y="74" font-family="system-ui,sans-serif" font-size="11" fill="'+ac+'" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text><text x="'+(W-24)+'" y="60" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="'+ac+'">'+esc2(T.title)+'</text><line x1="24" y1="92" x2="'+(W-24)+'" y2="92" stroke="#1b2735"/>';
+   s+=info();
+  } else if(th==='gradient'){
+   s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#10151d"/><rect x="0" y="0" width="'+W+'" height="112" rx="20" fill="url(#hdg)"/><rect x="0" y="80" width="'+W+'" height="32" fill="url(#hdg)"/>';
+   s+='<text x="24" y="48" font-family="system-ui,sans-serif" font-weight="800" font-size="21" fill="#fff">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text><text x="24" y="74" font-family="system-ui,sans-serif" font-size="11" fill="rgba(255,255,255,.85)" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text><text x="'+(W-24)+'" y="100" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="24" fill="#fff">'+esc2(T.title)+'</text>';
+   s+=info();
+  } else if(th==='tech'){
+   s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#0a0f17"/>';
+   for(var gx=0;gx<=W;gx+=26)s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke="'+ac+'" stroke-width="0.4" opacity="0.06"/>';
+   for(var gy=0;gy<=H;gy+=26)s+='<line x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'" stroke="'+ac+'" stroke-width="0.4" opacity="0.06"/>';
+   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" rx="14" fill="none" stroke="'+ac+'" stroke-width="1" opacity="0.5"/>';
+   s+='<text x="24" y="50" font-family="ui-monospace,monospace" font-weight="700" font-size="18" fill="'+ac+'">▣ '+esc2(ISS.org.split('·')[0].trim())+'</text><text x="24" y="72" font-family="ui-monospace,monospace" font-size="10" fill="#5f8fb0" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text><text x="'+(W-24)+'" y="58" text-anchor="end" font-family="ui-monospace,monospace" font-weight="700" font-size="20" fill="#eaf2fa">'+esc2(T.title)+'</text><line x1="24" y1="90" x2="'+(W-24)+'" y2="90" stroke="'+ac+'" stroke-opacity="0.3"/>';
+   s+=info();
+  } else {
+   s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#10151d"/>'+guilloche(W/2,H/2,150,34,8,ac,0.14)+guilloche(W/2,H/2,110,22,11,ac,0.12);
+   s+='<rect x="0" y="0" width="'+W+'" height="104" rx="20" fill="'+ac+'"/><rect x="0" y="70" width="'+W+'" height="34" fill="'+ac+'"/>';
+   s+='<text x="24" y="46" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#1a1205">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text><text x="24" y="70" font-family="system-ui,sans-serif" font-size="11" fill="rgba(26,18,5,.8)" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text><text x="'+(W-24)+'" y="92" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#1a1205">'+esc2(T.title)+'</text>';
+   s+=info();
+  }
   s+='</svg>';return s}
  function previewHTML(d){return TYPES[d.type].layout==='cert'?certSvg(d):cardSvg(d)}
  function tab(name){return '<span class="credTab" data-t="'+name[0]+'" style="cursor:pointer;padding:8px 15px;border-radius:9px 9px 0 0;font-size:13px;font-weight:600;border:1px solid #243247;border-bottom:none;'+(st.tab===name[0]?'background:#0a0d14;color:#f4a73b':'background:var(--panel2);color:var(--muted)')+'">'+name[1]+'</span>'}
- function render(){
-  var tabs='<div style="display:flex;gap:4px;margin-bottom:-1px">'+tab(['make','✍ Ստեղծել'])+tab(['reg','📚 Ռեգիստր ('+loadReg().length+')'])+tab(['verify','🔍 Ստուգել'])+tab(['iss','🏷 Թողարկող'])+'</div>';
+ function render(){validTheme();
+  var tabs='<div style="display:flex;gap:4px;margin-bottom:-1px;flex-wrap:wrap">'+tab(['make','✍ Ստեղծել'])+tab(['batch','📦 Batch'])+tab(['reg','📚 Ռեգիստր ('+loadReg().length+')'])+tab(['verify','🔍 Ստուգել'])+tab(['iss','🏷 Թողարկող'])+'</div>';
   var body='';
   if(st.tab==='make'){
    var typeBtns=Object.keys(TYPES).map(function(k){return '<span class="credType" data-k="'+k+'" style="cursor:pointer;font-size:12px;padding:6px 12px;border-radius:16px;border:1px solid '+(st.type===k?st.accent:'#243247')+';background:'+(st.type===k?'rgba(201,162,75,.14)':'var(--panel2)')+';color:'+(st.type===k?'#e7d2a0':'var(--muted)')+'">'+esc2(TYPES[k].n)+'</span>'}).join('');
+   var TL=themeList();var themeBtns=Object.keys(TL).map(function(k){return '<span class="credTheme" data-k="'+k+'" style="cursor:pointer;font-size:11.5px;padding:5px 11px;border-radius:14px;border:1px solid '+(st.theme===k?st.accent:'#243247')+';background:'+(st.theme===k?'rgba(95,176,255,.14)':'var(--panel2)')+';color:'+(st.theme===k?'#bcd4f5':'var(--muted)')+'">'+esc2(TL[k])+'</span>'}).join('');
+   var isCard=TYPES[st.type].layout==='card';
+   var photoRow=isCard?'<div style="margin-top:8px;display:flex;gap:7px;align-items:center"><label class="btn" style="cursor:pointer;flex:1;text-align:center">📷 Նկար վերբեռնել<input id="crPhoto" type="file" accept="image/*" style="display:none"></label>'+(st.photo?'<button class="btn" id="crPhotoX" style="border-color:#5a2a2e;color:#ef8089">✕</button>':'')+'</div>':'';
    var fld=function(id,lab,val,ph){return '<label style="display:block;font-size:11px;color:var(--muted);margin:8px 0 3px">'+lab+'</label><input id="'+id+'" value="'+esc2(val).replace(/"/g,'&quot;')+'" placeholder="'+(ph||'')+'" style="width:100%;background:var(--panel2);border:1px solid #243247;border-radius:7px;color:var(--txt);padding:8px 10px;font-size:13px">'}
    body='<div style="display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start">'
     +'<div style="background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:14px">'
      +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin-bottom:6px">ՏԵՍԱԿ</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+typeBtns+'</div>'
+     +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin:12px 0 6px">ԴԻԶԱՅՆ-ԹԵՄԱ</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+themeBtns+'</div>'
+     +photoRow
      +fld('crH','Անուն Ազգանուն (կրող)',d_holder())
      +fld('crR','Դեր / կարգավիճակ',st.role)
      +fld('crT','Ծրագիր / դասընթաց / կոչում',st.title)
@@ -8059,6 +8126,13 @@ function vCredential(){
      +'<div style="margin-top:10px;font-size:10.5px;color:#64707e;line-height:1.6">🔒 Անվտանգ. շերտեր՝ QR-verify · SHA-hash · սերիա-ռեգիստր · guilloche · microprint · ստորագրություն։ Դու ես թողարկողը՝ վկայագիրը <b>ստուգելի</b> է, ոչ կեղծ։</div>'
     +'</div>'
     +'<div id="crPrev" style="background:#1a1f27;border:1px solid #16202e;border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:400px">'+previewHTML(st)+'</div>'
+   +'</div>';
+  } else if(st.tab==='batch'){
+   body='<div style="max-width:620px;background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:16px">'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">📦 Batch-թողարկում ցուցակից</div>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:10px">Ամեն տող՝ մեկ վկայագիր։ Ձևաչափ՝ <code>Անուն Ազգանուն</code> կամ <code>Անուն Ազգանուն, Դեր</code>։ Տեսակ՝ <b>'+esc2(TYPES[st.type].n)+'</b> · թեմա՝ <b>'+esc2(themeList()[st.theme])+'</b> · ծրագիր՝ «'+esc2(st.title)+'» (փոխիր «Ստեղծել»-ում)։ Ամեն մեկը ստանում է իր serial+hash-ը ու գրանցվում ռեգիստրում։</div>'
+    +'<textarea id="crBatch" placeholder="Արամ Պետրոսյան\nԱնի Հակոբյան, Ղեկավար\nԴավիթ Սարգսյան, Մասնակից" style="width:100%;min-height:180px;background:var(--panel2);border:1px solid #243247;border-radius:8px;color:var(--txt);padding:10px;font-size:13px;font-family:ui-monospace,monospace;resize:vertical"></textarea>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="crBatchGo" style="border-color:#49c08a;color:#9fe8c0;background:#13251b;font-weight:700">✓ Թողարկել բոլորը</button><span id="crBatchOut" style="font-size:12px;color:var(--muted);align-self:center"></span></div>'
    +'</div>';
   } else if(st.tab==='reg'){
    var reg=loadReg().slice().reverse();
@@ -8097,7 +8171,11 @@ function vCredential(){
  function doVerify(serial){var reg=loadReg();var r=reg.filter(function(x){return x.serial.toUpperCase()===(serial||'').trim().toUpperCase()})[0];var out=g('crVout');if(!out)return;if(!r){out.innerHTML='<div style="background:#2a1518;border:1px solid #5a2a2e;border-radius:10px;padding:16px;color:#ef8089"><b>✕ ՉԳՏՆՎԵՑ</b><div style="font-size:12px;margin-top:4px;color:#c99">Այս սերիան ռեգիստրում չկա։ Վկայագիրը այս թողարկողից չի կամ կեղծ է։</div></div>';return}var re=credHash([r.type,r.holder,r.role,r.title,r.body,r.date,r.org,r.sign,r.serial].join('¦'));var ok=re===r.hash;out.innerHTML='<div style="background:'+(ok?'#13251b':'#2a1518')+';border:1px solid '+(ok?'#2f5a3a':'#5a2a2e')+';border-radius:10px;padding:16px"><b style="color:'+(ok?'#8fe6a8':'#ef8089')+';font-size:16px">'+(ok?'✓ ՎԱՎԵՐ Է':'⚠ HASH ՉԻ ՀԱՄԸՆԿՆՈՒՄ')+'</b><div style="margin-top:8px;font-size:13px;color:#cdd6e2;line-height:1.9"><div>Կրող · <b>'+esc2(r.holder)+'</b></div><div>Տեսակ · '+esc2((TYPES[r.type]||{}).n||r.type)+'</div><div>Ծրագիր · '+esc2(r.title)+'</div><div>Ամսաթիվ · '+esc2(r.date)+'</div><div>Թողարկող · '+esc2(r.org)+'</div><div style="font-family:monospace;font-size:11px;color:var(--muted)">SHA · '+esc2(r.hash)+'</div></div></div>'}
  function wire(){
   document.querySelectorAll('.credTab').forEach(function(x){x.onclick=function(){st.tab=x.getAttribute('data-t');render()}});
-  document.querySelectorAll('.credType').forEach(function(x){x.onclick=function(){st.type=x.getAttribute('data-k');render()}});
+  document.querySelectorAll('.credType').forEach(function(x){x.onclick=function(){st.type=x.getAttribute('data-k');if(TYPES[st.type].layout!=='card')st.photo='';render()}});
+  document.querySelectorAll('.credTheme').forEach(function(x){x.onclick=function(){st.theme=x.getAttribute('data-k');render()}});
+  var cph=g('crPhoto');if(cph)cph.onchange=function(){var f=cph.files&&cph.files[0];if(!f)return;if(f.size>3500000){if(window.toast)toast('Նկարը շատ մեծ է (max 3.5MB)');return}var fr=new FileReader();fr.onload=function(){st.photo=fr.result;render()};fr.readAsDataURL(f)};
+  if(g('crPhotoX'))g('crPhotoX').onclick=function(){st.photo='';render()};
+  if(g('crBatchGo'))g('crBatchGo').onclick=function(){var raw=(g('crBatch').value||'').split('\n').map(function(l){return l.trim()}).filter(Boolean);if(!raw.length){if(window.toast)toast('Ցուցակը դատարկ է');return}var reg=loadReg();var n=0;raw.forEach(function(l){var parts=l.split(',');var nm=parts[0].trim();var rl=parts[1]?parts[1].trim():st.role;if(!nm)return;var serial=genSerial();var rec={serial:serial,type:st.type,holder:nm,role:rl,title:st.title,body:st.body,date:st.date,org:ISS.org,sign:ISS.sign};rec.hash=credHash([rec.type,rec.holder,rec.role,rec.title,rec.body,rec.date,rec.org,rec.sign,rec.serial].join('¦'));rec.ts=Date.now();reg.push(rec);n++});saveReg(reg);var out=g('crBatchOut');if(out)out.innerHTML='<span style="color:#8fe6a8">✓ Թողարկվեց '+n+' վկայագիր · գրանցված ռեգիստրում</span>';if(window.toast)toast('✓ '+n+' վկայագիր թողարկվեց')};
   ['crH','crR','crT','crB','crD'].forEach(function(id){var e=g(id);if(e)e.oninput=refreshPrev});
   var ca=g('crA');if(ca)ca.oninput=refreshPrev;
   var cs=g('crS');if(cs)cs.oninput=refreshPrev;
