@@ -7983,14 +7983,17 @@ function vCredential(){
   training:{n:'Վերապատրաստման',layout:'cert',title:'ՎԵՐԱՊԱՏՐԱՍՏՄԱՆ ՎԿԱՅԱԿԱՆ',sub:'Training Certificate',lead:'Ավարտել է վերապատրաստման ծրագիրը՝'},
   internship:{n:'Պրակտիկայի',layout:'cert',title:'ՊՐԱԿՏԻԿԱՅԻ ՎԿԱՅԱԿԱՆ',sub:'Internship Certificate',lead:'Հաջողությամբ անցել է պրակտիկա՝'},
   gift:{n:'Նվեր-վաուչեր',layout:'cert',title:'ՆՎԵՐ ՎԱՈՒՉԵՐ',sub:'Gift Voucher',lead:'Սույն վաուչերը շնորհվում է՝'},
+  invitation:{n:'Հրավեր',layout:'cert',title:'ՀՐԱՎԵՐ',sub:'Official Invitation',lead:'Սիրով հրավիրում ենք՝'},
   member:{n:'Անդամության քարտ',layout:'card',title:'ԱՆԴԱՄ',sub:'Membership Card'},
+  ticket:{n:'Տոմս',layout:'card',title:'ՏՈՄՍ',sub:'Admission Ticket'},
+  business:{n:'Վիզիտ-քարտ',layout:'card',title:'VISIT',sub:'Business Card'},
   badge:{n:'Access / Աշխատակից',layout:'card',title:'ACCESS',sub:'Employee Badge'},
   event:{n:'Միջոցառման բեյջ',layout:'card',title:'ՄԱՍՆԱԿԻՑ',sub:'Event Pass'},
   volunteer:{n:'Կամավորի քարտ',layout:'card',title:'ԿԱՄԱՎՈՐ',sub:'Volunteer Card'},
   press:{n:'Մամուլի անցաթուղթ',layout:'card',title:'ՄԱՄՈՒԼ',sub:'Press Pass'},
   visitor:{n:'Այցելուի բեյջ',layout:'card',title:'ԱՅՑԵԼՈՒ',sub:'Visitor Badge'},
   loyalty:{n:'Լոյալության քարտ',layout:'card',title:'CLUB',sub:'Loyalty Card'}};
- var CTHEMES={classic:'Դասական · ոսկի',minimal:'Մինիմալ',corporate:'Կորպորատիվ',elegant:'Էլեգանտ · մուգ',academic:'Ակադեմիական',tech:'Tech / Cyber'};
+ var CTHEMES={classic:'Դասական · ոսկի',flat:'Flat · մոդեռն',geo:'Գեոմետրիկ',minimal:'Մինիմալ',corporate:'Կորպորատիվ',elegant:'Էլեգանտ · մուգ',academic:'Ակադեմիական',tech:'Tech / Cyber'};
  var KTHEMES={idpro:'ID-Pro · պրեմիում',classic:'Դասական',dark:'Մուգ',gradient:'Գրադիենտ',tech:'Tech'};
  var st={tab:'make',type:'cert',theme:'classic',photo:'',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent};
  function themeList(){return TYPES[st.type].layout==='cert'?CTHEMES:KTHEMES}
@@ -8052,6 +8055,25 @@ function vCredential(){
    s+='<rect x="20" y="20" width="'+(W-40)+'" height="'+(H-40)+'" fill="none" stroke="'+ac+'" stroke-width="1.5" opacity="0.6"/>';
    s+='<path d="M20 70 L20 20 L70 20" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M'+(W-70)+' 20 L'+(W-20)+' 20 L'+(W-20)+' 70" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M20 '+(H-70)+' L20 '+(H-20)+' L70 '+(H-20)+'" fill="none" stroke="'+ac+'" stroke-width="3"/><path d="M'+(W-70)+' '+(H-20)+' L'+(W-20)+' '+(H-20)+' L'+(W-20)+' '+(H-70)+'" fill="none" stroke="'+ac+'" stroke-width="3"/>';
    s+=centered({f:'ui-monospace,Menlo,monospace',ttl:'#d6e6f2',nm:'#eaf2fa',bd:'#9fb3c8',bd2:'#7f93a8',lab:'#5f8fb0',ln:'#1f2d3d',seal:true});
+  } else if(th==='flat'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="0" y="0" width="12" height="'+H+'" fill="'+ac+'"/><rect x="'+(W-150)+'" y="0" width="150" height="150" fill="'+ac+'" opacity="0.12"/><rect x="'+(W-104)+'" y="0" width="104" height="88" fill="'+ac+'"/>';
+   s+='<text x="60" y="86" font-family="system-ui,sans-serif" font-weight="700" font-size="14" letter-spacing="3" fill="#8a94a2">'+orgU+'</text>';
+   s+='<text x="60" y="150" font-family="system-ui,sans-serif" font-weight="800" font-size="46" fill="#111923">'+esc2(T.title)+'</text>';
+   s+='<text x="60" y="180" font-family="system-ui,sans-serif" font-size="15" fill="'+ac+'">'+esc2(T.sub)+'</text>';
+   s+='<text x="60" y="248" font-family="system-ui,sans-serif" font-size="16" fill="#5a6572">'+esc2(T.lead)+'</text>';
+   s+='<text x="60" y="308" font-family="system-ui,sans-serif" font-weight="800" font-size="48" fill="#0f1720">'+esc2(d.holder)+'</text>';
+   s+='<rect x="60" y="326" width="120" height="4" fill="'+ac+'"/>';
+   s+='<text x="60" y="372" font-family="system-ui,sans-serif" font-size="18" fill="#39434f">«'+esc2(d.title)+'»</text>';
+   s+='<text x="60" y="400" font-family="system-ui,sans-serif" font-size="14" fill="#5a6572">'+esc2(d.body)+'</text>';
+   s+='<text x="60" y="560" font-family="system-ui,sans-serif" font-weight="700" font-size="17" fill="#1d2630">'+esc2(ISS.sign)+'</text><line x1="60" y1="572" x2="230" y2="572" stroke="#d0d5db"/><text x="60" y="590" font-family="system-ui,sans-serif" font-size="11" fill="#8a94a2">'+esc2(ISS.role)+' · 📅 '+esc2(d.date)+'</text>';
+   s+=qrGroup(payloadOf(d,hash),W-150,484,96)+'<text x="'+(W-102)+'" y="596" text-anchor="middle" font-size="10" fill="#8a94a2" font-family="monospace">Scan → verify</text>';
+   s+=foot('#5a6572');
+  } else if(th==='geo'){
+   s+='<rect width="'+W+'" height="'+H+'" fill="#f7f8fa"/>';
+   s+='<polygon points="0,0 270,0 0,230" fill="'+ac+'" opacity="0.9"/><polygon points="0,0 150,0 0,128" fill="#ffffff" opacity="0.25"/>';
+   s+='<polygon points="'+W+','+H+' '+(W-270)+','+H+' '+W+','+(H-230)+'" fill="'+ac+'" opacity="0.9"/><polygon points="'+W+','+H+' '+(W-150)+','+H+' '+W+','+(H-128)+'" fill="#ffffff" opacity="0.25"/>';
+   s+='<rect x="30" y="30" width="'+(W-60)+'" height="'+(H-60)+'" fill="none" stroke="'+ac+'" stroke-width="1.2" opacity="0.4"/>';
+   s+=centered({f:'system-ui,sans-serif',ttl:'#111923',nm:'#0f1720',bd:'#44515f',bd2:'#6a7684',lab:'#8a94a2',ln:'#dfe4ea',seal:true});
   } else {
    s+='<rect width="'+W+'" height="'+H+'" fill="#fbfaf6"/><rect width="'+W+'" height="'+H+'" fill="url(#cgx)"/><defs><linearGradient id="cgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f0e6"/></linearGradient></defs>';
    s+=guilloche(W/2,H/2,250,60,6,ac,0.1)+guilloche(W/2,H/2,180,40,9,ac,0.12);
