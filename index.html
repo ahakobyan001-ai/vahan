@@ -3249,6 +3249,7 @@ function vNetDesign(){
    +row('Cooling',ty.cool,t.crac.toLocaleString()+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAH'))
    +row('Power / UPS',r.pwr,t.ups.toLocaleString()+'× UPS · '+t.facilityMW+' MW');
   return '<div style="background:#0b1119;border:1px solid #1e2a3c;border-radius:11px;padding:12px;margin-bottom:12px"><div style="font-weight:700">🏷 Իրական hardware-stack · '+esc(ty.n)+'</div><div style="font-size:10.5px;color:#8b97a9;margin:3px 0 8px">Reference operators՝ '+esc(r.op)+'</div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="color:#6b7686;text-align:left"><th style="padding:4px 8px">Layer</th><th style="padding:4px 8px">Իրական մոդել</th><th style="padding:4px 8px;text-align:right">Քանակ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';}
+ function hyGiantsPanel(){return '<div style="background:#0b1119;border:1px solid #1e2a3c;border-radius:11px;padding:12px;margin-bottom:12px"><div style="font-weight:700">🚀 Առաջատար գիգանտների ամենավերջին լուծումները (2025–26)</div><div style="font-size:10px;color:#6b7686;margin:3px 0 8px">AI accelerator · CPU · switch silicon · interconnect</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px">'+HY_GIANTS.map(function(x){return '<div style="background:#0d1119;border:1px solid #1e2a3c;border-radius:9px;padding:8px 10px"><div style="font-size:12px;font-weight:700;color:#cdd6e2">'+x[0]+'</div><div style="font-size:10px;color:#8b97a9;margin-top:3px;line-height:1.5">'+esc(x[1])+'</div></div>'}).join('')+'</div></div>';}
  function rHyperDC(){var t=hyTotals();var ty=t.ty;var total=t.racks;
   var pod=hyPod();var podDev=0;for(var k in pod)podDev+=pod[k];var pods=Math.max(1,Math.round(total/HY.racksPerRow));
   var stats=[['Րաքեր',total.toLocaleString(),'#f4a73b'],['Սերվերներ',hyFmt(t.servers),'#c9d2de'],['Cores',hyFmt(t.cores),'#78a2c8'],['GPU',hyFmt(t.gpu),'#a78bfa'],['IT հզ.',t.powerMW.toFixed(1)+' MW','#ef5a6a'],['Facility',t.facilityMW+' MW','#f0743c'],['Storage',t.storagePB+' PB','#9fb3cc'],['CAPEX','$'+t.costB+'B','#49c08a']];
@@ -3284,7 +3285,7 @@ function vNetDesign(){
     '<div class="hd-topo">Form-factorս <b>'+esc(ty.form)+'</b> ('+ty.floors+' հարկ) · Coolingս <b>'+esc(ty.cool)+'</b> · PUE '+ty.pue+' · Tier '+ty.tier+'<br>'+
     'Topologyս spine-leaf (non-blocking) · '+pod.core+'× spine · '+pod.acc48+'× leaf/ToR · '+pod.srv+'× compute'+(ty.gpuPct>0.3?' (GPU-dense)':'')+' · '+pod.san+'× NVMe · '+pod.ngfw+'× NGFW · '+pod.ups+'× UPS<br>'+
     'Campus = ~'+pods.toLocaleString()+' POD · '+t.gpuRacks.toLocaleString()+' GPU-rack · '+t.ups+'× UPS · '+t.crac+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAC')+' · '+t.facilityMW+' MW facility</div>'+
-    hyRealPanel(ty,t,pods)+
+    hyRealPanel(ty,t,pods)+hyGiantsPanel()+
     '<div class="hd-btns"><button class="btn primary" id="hdcFull" style="background:#16243a;border-color:#5a86c8;color:#bcd4f5">🏙 3D դատակենտրոն (ամբողջ՝ շենք + ռաքեր)</button>'+
      '<button class="btn" id="hdGen">🏗 Գեներ. POD նախագիծ</button><button class="btn" id="hdd3d">🧊 POD 3D (մեկ rack)</button><button class="btn" id="hddArch">🗺 Արխ. դիագրամ</button><button class="btn" id="hddExp">🔍 Explorer</button></div></div>';
  }
@@ -6822,14 +6823,26 @@ var HY_TYPES=[
  {k:'ent',n:'Enterprise On-Prem',ic:'🖥',desc:'Կազմակերպական սերվերային',dflt:{halls:1,rowsPerHall:5,racksPerRow:40},kwRack:5,pue:1.6,cool:'CRAC, comfort-cooling',tier:'II',gpuPct:0.02,form:'server room',floors:1,costRack:120000}
 ];
 var HY_REAL={
- hyper:{op:'AWS Availability Zone · Google · Meta OCP',srv:'OCP Tioga Pass / Dell PowerEdge R760',gpu:'',spine:'Arista 7800R3',tor:'Arista 7050SX3',fab:'400G Ethernet Clos',sto:'Ceph · JBOD NVMe',pwr:'OCP 48V bus · 2N APC Galaxy VX'},
- multi:{op:'Equinix · Digital Realty',srv:'Dell PowerEdge R760 / HPE DL380',gpu:'',spine:'Cisco Nexus 9336C-FX2',tor:'Cisco Nexus 9300',fab:'100/400G Ethernet',sto:'Pure FlashArray / NetApp',pwr:'Vertiv Liebert EXL UPS'},
- ai:{op:'Meta RSC · xAI Colossus · Microsoft Eagle',srv:'NVIDIA DGX H100 / GB200 NVL72',gpu:'NVIDIA H100 / H200 / B200',spine:'NVIDIA Spectrum-4 SN5600',tor:'NVIDIA Quantum-2 QM9700',fab:'InfiniBand NDR 400G',sto:'VAST Data / WEKA NVMe',pwr:'Liquid 40–130 kW/rack · APC Galaxy'},
- modular:{op:'Vertiv SmartMod · Schneider EcoStruxure',srv:'Prefab OCP rack',gpu:'',spine:'Arista 7050',tor:'Arista 7010',fab:'100G Ethernet',sto:'Ceph JBOD',pwr:'Integrated Li-ion UPS'},
- edge:{op:'AWS Local Zones · Cloudflare · Akamai',srv:'Dell XR / HPE Edgeline',gpu:'opt. NVIDIA L40S',spine:'Cisco Catalyst 9500',tor:'Cisco Catalyst 9300',fab:'25/100G',sto:'Local NVMe',pwr:'APC Smart-UPS SRT'},
- colo:{op:'Equinix IBX · Digital Realty · CoreSite',srv:'Tenant-owned',gpu:'tenant',spine:'Juniper QFX10000',tor:'Juniper QFX5120',fab:'100/400G',sto:'tenant',pwr:'2N Vertiv Liebert · APC PDU'},
- ent:{op:'On-prem corporate',srv:'Dell PowerEdge R740 / HPE DL360',gpu:'',spine:'Cisco Catalyst 9500',tor:'Cisco Catalyst 9300',fab:'10/25G',sto:'NetApp / Synology',pwr:'APC Smart-UPS'}
+ hyper:{op:'AWS Availability Zone · Google · Meta OCP',srv:'Dell PowerEdge R770 / Meta Grand Teton (OCP) · EPYC Turin',gpu:'',spine:'Arista 7800R4 / Broadcom Tomahawk 6 (102.4T)',tor:'Arista 7060X6 800G',fab:'800G / 1.6T Ultra Ethernet Clos',sto:'Ceph · JBOD NVMe Gen5',pwr:'OCP ±400 VDC bus · 2N APC Galaxy VX'},
+ multi:{op:'Equinix · Digital Realty',srv:'Dell PowerEdge R770 / HPE DL380 Gen12',gpu:'',spine:'Cisco Nexus 9364E-SG2 800G',tor:'Cisco Nexus 9300 (Silicon One)',fab:'400/800G Ethernet',sto:'Pure FlashArray / NetApp',pwr:'Vertiv Liebert EXL UPS'},
+ ai:{op:'Meta · xAI Colossus · Microsoft Fairwater · Google',srv:'NVIDIA GB200 / GB300 NVL72 · Vera Rubin NVL144 · AMD MI355X',gpu:'Blackwell B200/B300 · Rubin · AMD MI355X · TPU v7',spine:'NVIDIA Spectrum-X SN5600 / Quantum-X800',tor:'NVIDIA ConnectX-8 · NVLink 5',fab:'800G Spectrum-X / InfiniBand XDR · UALink',sto:'VAST Data / WEKA NVMe Gen5',pwr:'~1 MW rack · 800 VDC · direct liquid / immersion'},
+ modular:{op:'Vertiv SmartMod · Schneider EcoStruxure',srv:'Prefab OCP rack · EPYC Turin',gpu:'opt. NVIDIA L40S',spine:'Arista 7060X6',tor:'Arista 7010',fab:'100/400G Ethernet',sto:'Ceph JBOD',pwr:'Integrated Li-ion UPS · liquid-ready'},
+ edge:{op:'AWS Local Zones · Cloudflare · Akamai',srv:'Dell XR8000 / HPE Edgeline',gpu:'NVIDIA L40S / Jetson',spine:'Cisco Catalyst 9500X',tor:'Cisco Catalyst 9300X',fab:'25/100G',sto:'Local NVMe Gen5',pwr:'APC Smart-UPS SRT'},
+ colo:{op:'Equinix IBX · Digital Realty · CoreSite',srv:'Tenant-owned',gpu:'tenant (GB200/MI355X)',spine:'Juniper QFX10000 / PTX',tor:'Juniper QFX5240 800G',fab:'400/800G',sto:'tenant',pwr:'2N Vertiv Liebert · APC PDU · liquid loop'},
+ ent:{op:'On-prem corporate',srv:'Dell PowerEdge R770 / HPE DL360 Gen12',gpu:'NVIDIA H200 NVL',spine:'Cisco Catalyst 9500X',tor:'Cisco Catalyst 9300X',fab:'10/25/100G',sto:'NetApp / Synology',pwr:'APC Smart-UPS'}
 };
+var HY_GIANTS=[
+ ['🟩 NVIDIA','GB200/GB300 NVL72 · Vera Rubin NVL144 (2026) · Spectrum-X 800G · Quantum-X800 InfiniBand · ConnectX-8 · NVLink 5'],
+ ['🔴 AMD','Instinct MI325X / MI355X (CDNA4) · EPYC Turin 9005 · Pensando DPU · UALink'],
+ ['🔵 Intel','Gaudi 3 · Xeon 6 (Granite Rapids) · Falcon Shores roadmap'],
+ ['🟦 Google','TPU v7 Ironwood · Trillium (v6e) · Axion Arm CPU · Jupiter optical fabric'],
+ ['🟧 AWS','Trainium3 · Inferentia2 · Graviton4 · Nitro v5'],
+ ['🟨 Microsoft','Maia 100 · Cobalt 100 · Azure Boost · Fairwater AI DC'],
+ ['🔷 Meta','MTIA v2 · Grand Teton / Catalina (OCP) · Minipack3 800G'],
+ ['🟪 Broadcom','Tomahawk 6 (102.4T) · Jericho3-AI · co-packaged optics'],
+ ['🟫 Arista','7800R4 · 7060X6 800G · Etherlink AI (Ultra Ethernet)'],
+ ['⬛ Cisco','Silicon One G200 · Nexus 9364E-SG2 800G · HyperFabric AI']
+];
 var HY={type:'hyper',halls:20,rowsPerHall:100,racksPerRow:50,nav:['campus']};
 function hyType(){var t=HY_TYPES.filter(function(x){return x.k===(HY.type||'hyper')})[0];return t||HY_TYPES[0]}
 function hyLoad(){try{var o=JSON.parse(localStorage.getItem('vahan_hyper'));if(o){if(o.type)HY.type=o.type;if(o.halls){HY.halls=o.halls;HY.rowsPerHall=o.rowsPerHall;HY.racksPerRow=o.racksPerRow}}}catch(e){}}
