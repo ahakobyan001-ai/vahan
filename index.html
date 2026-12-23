@@ -7991,7 +7991,7 @@ function vCredential(){
   visitor:{n:'Այցելուի բեյջ',layout:'card',title:'ԱՅՑԵԼՈՒ',sub:'Visitor Badge'},
   loyalty:{n:'Լոյալության քարտ',layout:'card',title:'CLUB',sub:'Loyalty Card'}};
  var CTHEMES={classic:'Դասական · ոսկի',minimal:'Մինիմալ',corporate:'Կորպորատիվ',elegant:'Էլեգանտ · մուգ',academic:'Ակադեմիական',tech:'Tech / Cyber'};
- var KTHEMES={classic:'Դասական',dark:'Մուգ',gradient:'Գրադիենտ',tech:'Tech'};
+ var KTHEMES={idpro:'ID-Pro · պրեմիում',classic:'Դասական',dark:'Մուգ',gradient:'Գրադիենտ',tech:'Tech'};
  var st={tab:'make',type:'cert',theme:'classic',photo:'',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent};
  function themeList(){return TYPES[st.type].layout==='cert'?CTHEMES:KTHEMES}
  function validTheme(){var L=themeList();if(!L[st.theme])st.theme=Object.keys(L)[0];return st.theme}
@@ -8061,7 +8061,7 @@ function vCredential(){
    s+=microline(40,44,W-80,org+' · AUTHENTIC · '+d.serial,ac);
   }
   s+='</svg>';return s}
- function cardSvg(d){var W=380,H=580,ac=d.accent,hash=dataHash(d),T=TYPES[d.type],th=d.theme;
+ function cardSvg(d){var th=d.theme,land=(th==='idpro');var W=land?560:380,H=land?354:580,ac=d.accent,hash=dataHash(d),T=TYPES[d.type];
   function photoBox(x,y,w,h,r,bc){if(d.photo){var id='pc'+Math.floor(Math.random()*1e6);return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/></clipPath><image href="'+d.photo+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="none" stroke="'+bc+'" stroke-width="2"/>'}return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="#1b232e" stroke="'+bc+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" text-anchor="middle" font-size="40" opacity="0.5">👤</text><text x="'+(x+w/2)+'" y="'+(y+h/2+24)+'" text-anchor="middle" font-size="9" fill="#6a7482">PHOTO</text>'}
   function info(){var s='';s+=photoBox(24,130,130,160,10,ac);
    s+='<text x="172" y="156" font-family="system-ui,sans-serif" font-size="10" fill="#7f8a99" letter-spacing="1">ԱՆՈՒՆ / NAME</text><text x="172" y="182" font-family="system-ui,sans-serif" font-weight="700" font-size="20" fill="#eef2f7">'+esc2(d.holder)+'</text>';
@@ -8076,9 +8076,28 @@ function vCredential(){
    s+='<rect x="24" y="500" width="'+(W-48)+'" height="26" rx="6" fill="#0a0e14" stroke="#243247"/><text x="'+(W/2)+'" y="517" text-anchor="middle" font-family="monospace" font-size="9" fill="'+ac+'">SHA · '+hash+'</text>';
    s+=microline(24,540,W-48,esc2(ISS.org)+' · AUTHENTIC',ac);
    s+='<text x="'+(W/2)+'" y="562" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#64707e">🔒 Scan QR → #cred verify</text>';return s}
-  var defs='<defs><linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd0ff" stop-opacity="0.6"/><stop offset="0.3" stop-color="#8fe6a8" stop-opacity="0.6"/><stop offset="0.5" stop-color="#ffd36b" stop-opacity="0.6"/><stop offset="0.7" stop-color="#ef8aa8" stop-opacity="0.6"/><stop offset="1" stop-color="#c08af0" stop-opacity="0.6"/></linearGradient><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+ac+'"/><stop offset="1" stop-color="#1a1205"/></linearGradient></defs>';
-  var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:auto;height:430px;display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">'+defs;
-  if(th==='dark'){
+  var defs='<defs><linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd0ff" stop-opacity="0.6"/><stop offset="0.3" stop-color="#8fe6a8" stop-opacity="0.6"/><stop offset="0.5" stop-color="#ffd36b" stop-opacity="0.6"/><stop offset="0.7" stop-color="#ef8aa8" stop-opacity="0.6"/><stop offset="1" stop-color="#c08af0" stop-opacity="0.6"/></linearGradient><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+ac+'"/><stop offset="1" stop-color="#1a1205"/></linearGradient><linearGradient id="poly" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset="0.5" stop-color="#e7edf4"/><stop offset="1" stop-color="#dce4ee"/></linearGradient></defs>';
+  var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="'+(land?'width:100%;max-width:560px;height:auto':'width:auto;height:430px')+';display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">'+defs;
+  if(th==='idpro'){
+   s+='<rect width="560" height="354" rx="16" fill="url(#poly)"/>';
+   s+=guilloche(148,214,120,24,8,ac,0.1)+guilloche(148,214,82,16,12,ac,0.1)+guilloche(470,120,70,16,9,ac,0.08);
+   s+='<rect x="0" y="0" width="560" height="52" rx="16" fill="'+ac+'"/><rect x="0" y="36" width="560" height="16" fill="'+ac+'"/>';
+   s+='<text x="20" y="33" font-family="system-ui,sans-serif" font-weight="800" font-size="17" fill="#1a1205">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text>';
+   s+='<text x="540" y="33" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="18" letter-spacing="1" fill="#1a1205">'+esc2(T.title)+'</text>';
+   s+='<text x="20" y="70" font-family="system-ui,sans-serif" font-size="10" letter-spacing="2" fill="#5f6b7a">'+esc2(T.sub).toUpperCase()+'</text>';
+   s+=photoBox(26,84,118,150,8,ac);
+   if(d.photo){s+='<g opacity="0.32"><clipPath id="ghp"><rect x="470" y="250" width="66" height="84" rx="4"/></clipPath><image href="'+d.photo+'" x="470" y="250" width="66" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#ghp)"/></g><rect x="470" y="250" width="66" height="84" rx="4" fill="none" stroke="#b9c2cf" stroke-width="0.8"/>'}
+   var FL=function(x,y,lab,val,vc){return '<text x="'+x+'" y="'+y+'" font-family="system-ui,sans-serif" font-size="9" letter-spacing="1" fill="#8390a0">'+lab+'</text><text x="'+x+'" y="'+(y+16)+'" font-family="system-ui,sans-serif" font-weight="600" font-size="14" fill="'+(vc||'#141a22')+'">'+val+'</text>'};
+   s+=FL(168,100,'ԱՆՈՒՆ / NAME',esc2(d.holder));
+   s+=FL(168,142,'ԴԵՐ / ROLE',esc2(d.role),'#8a6a16');
+   s+=FL(168,184,'ԾՐԱԳԻՐ / UNIT',esc2(d.title.slice(0,30)));
+   s+='<text x="168" y="236" font-family="system-ui,sans-serif" font-size="9" letter-spacing="1" fill="#8390a0">ՍԵՐԻԱ</text><text x="168" y="252" font-family="monospace" font-size="13" fill="#141a22">'+esc2(d.serial)+'</text>';
+   s+='<text x="330" y="236" font-family="system-ui,sans-serif" font-size="9" letter-spacing="1" fill="#8390a0">ՏՐՎԱԾ</text><text x="330" y="252" font-family="monospace" font-size="13" fill="#141a22">'+esc2(d.date)+'</text>';
+   s+='<text x="168" y="290" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#1d2630">'+esc2(ISS.sign)+'</text><line x1="168" y1="298" x2="316" y2="298" stroke="#aeb6c0" stroke-width="1"/><text x="168" y="311" font-family="system-ui,sans-serif" font-size="9" fill="#8390a0">'+esc2(ISS.role)+' · ստորագրություն</text>';
+   s+=qrGroup(payloadOf(d,hash),452,66,92);
+   s+='<rect x="452" y="170" width="86" height="12" rx="3" fill="url(#holo)"/><text x="495" y="194" text-anchor="middle" font-family="monospace" font-size="7" fill="#6a7482">OVD · hologram</text>';
+   s+='<rect x="16" y="320" width="528" height="20" rx="5" fill="#0e1420"/><text x="24" y="334" font-family="monospace" font-size="10" fill="#8fe6a8">🔒 ՎԱՀԱՆ-VERIFY</text><text x="536" y="334" text-anchor="end" font-family="monospace" font-size="10" fill="#9fb3c8">'+esc2(d.serial)+' · '+hash+'</text>';
+  } else if(th==='dark'){
    s+='<rect width="'+W+'" height="'+H+'" rx="20" fill="#080b11"/>'+guilloche(W/2,H/2,150,30,9,ac,0.1);
    s+='<rect x="0" y="0" width="'+W+'" height="8" rx="4" fill="'+ac+'"/><text x="24" y="52" font-family="system-ui,sans-serif" font-weight="800" font-size="19" fill="#eef2f7">🛡 '+esc2(ISS.org.split('·')[0].trim())+'</text><text x="24" y="74" font-family="system-ui,sans-serif" font-size="11" fill="'+ac+'" letter-spacing="2">'+esc2(T.sub).toUpperCase()+'</text><text x="'+(W-24)+'" y="60" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="'+ac+'">'+esc2(T.title)+'</text><line x1="24" y1="92" x2="'+(W-24)+'" y2="92" stroke="#1b2735"/>';
    s+=info();
