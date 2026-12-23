@@ -6886,14 +6886,29 @@ function hyBread(){var b=['<a data-nav="campus">Campus</a>'];
  if(HY.nav[0]==='row'){b.push('<a data-nav="hall:'+HY.nav[1]+'">Hall '+(HY.nav[1]+1)+'</a>');b.push('<span>Row '+(HY.nav[2]+1)+'</span>')}
  return '<div class="hy-bread">'+b.join(' <i>›</i> ')+'</div>';
 }
-function hyCampus(){var n=HY.halls;var show=Math.min(n,28);var html='';
- for(var i=0;i<show;i++){var util=0.45+hyRand(i+1)*0.5;var rk=HY.rowsPerHall*HY.racksPerRow;
-   html+='<div class="hy-hall" data-hall="'+i+'"><div class="hy-hh">🏭 Hall '+(i+1)+'</div><div class="hy-hrows">';
-   for(var r=0;r<Math.min(HY.rowsPerHall,36);r++){html+='<i style="background:'+hyHeat(0.3+hyRand(i*40+r)*0.65)+'"></i>'}
-   html+='</div><div class="hy-hmeta"><span>'+rk.toLocaleString()+' rack</span><span style="color:'+hyHeat(util)+'">'+Math.round(util*100)+'% load</span></div><div class="hy-hbar"><b style="width:'+Math.round(util*100)+'%;background:'+hyHeat(util)+';color:'+hyHeat(util)+'"></b></div></div>';
+function hyHeatF(v){v=v<0?0:v>1?1:v;var st=[[61,139,212],[73,192,164],[90,196,120],[244,167,59],[239,90,106]];var t=v*(st.length-1);var i=Math.floor(t);if(i>=st.length-1)i=st.length-2;var f=t-i;var a=st[i],b=st[i+1];return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')'}
+function hyHallMini(i,ty){var W=176,H=66,cols=18,bands=6,padX=9,padY=5;var gw=W-padX*2,gh=H-padY*2;var bandH=gh/bands,rackH=bandH*0.54;var rw=gw/cols;
+ var cx=0.12+hyRand(i*5+1)*0.76,cy=0.12+hyRand(i*5+2)*0.76;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" class="hy-map" preserveAspectRatio="none">';
+ s+='<rect width="'+W+'" height="'+H+'" fill="#080c14"/>';
+ var sum=0,cnt=0;
+ for(var b=0;b<bands;b++){var by=padY+b*bandH;var ry=by+bandH-rackH;
+   s+='<rect x="'+padX+'" y="'+(ry-1.6).toFixed(1)+'" width="'+gw.toFixed(1)+'" height="1" fill="#2b6fb0" opacity="0.45"/>';
+   for(var c=0;c<cols;c++){var nx=c/(cols-1),ny=b/(bands-1);var d=Math.sqrt((nx-cx)*(nx-cx)+(ny-cy)*(ny-cy));
+     var u=0.96-d*0.82;if(ty.gpuPct>0.3&&b<2)u+=0.12;u+=(hyRand(i*300+b*cols+c)-0.5)*0.07;u=u<0.12?0.12:u>0.99?0.99:u;sum+=u;cnt++;
+     s+='<rect x="'+(padX+c*rw+0.35).toFixed(1)+'" y="'+ry.toFixed(1)+'" width="'+(rw-0.7).toFixed(1)+'" height="'+rackH.toFixed(1)+'" fill="'+hyHeatF(u)+'" rx="0.4"/>'}}
+ for(var k=0;k<4;k++){var cy2=padY+2+k*(gh-4)/3;s+='<rect x="2" y="'+(cy2-2.4).toFixed(1)+'" width="4.5" height="4.8" rx="1" fill="#1b2f4a" stroke="#3d8bd4" stroke-width="0.6"/>';s+='<rect x="'+(W-6.5)+'" y="'+(cy2-2.4).toFixed(1)+'" width="4.5" height="4.8" rx="1" fill="#1b2f4a" stroke="#3d8bd4" stroke-width="0.6"/>'}
+ return {svg:s+'</svg>',util:sum/cnt}}
+function hyCampus(){var ty=hyType();var n=HY.halls;var show=Math.min(n,28);var html='';
+ for(var i=0;i<show;i++){var m=hyHallMini(i,ty);var util=m.util;var rk=HY.rowsPerHall*HY.racksPerRow;var mw=rk*ty.kwRack/1000;var pct=Math.round(util*100);
+   html+='<div class="hy-hall" data-hall="'+i+'"><div class="hy-hh">🏭 Hall '+(i+1)+'<span class="hy-tier">Tier '+ty.tier+'</span></div>'
+    +'<div class="hy-mapwrap">'+m.svg+'<span class="hy-maptag">top-down · hot/cold aisle</span></div>'
+    +'<div class="hy-hmeta"><span>'+rk.toLocaleString()+' rack · '+mw.toFixed(1)+' MW</span><span style="color:'+hyHeatF(util)+'">'+pct+'% load</span></div>'
+    +'<div class="hy-hbar"><b style="width:'+pct+'%;background:'+hyHeatF(util)+';color:'+hyHeatF(util)+'"></b></div></div>';
  }
- if(n>show)html+='<div class="hy-hall hy-more">+'+(n-show)+' hall</div>';
- return '<div class="hy-grid">'+html+'</div>';
+ if(n>show)html+='<div class="hy-hall hy-more">+'+(n-show)+' hall<small>բացիր 3D-ում</small></div>';
+ var lg='<div class="hy-legend"><span class="hy-lgt">🌡 Ջերմա-բեռնվածություն (rack inlet)</span><i style="background:#3d8bd4"></i>ցածր<i style="background:#49c08a"></i><i style="background:#f4a73b"></i><i style="background:#ef5a6a"></i>բարձր<span class="hy-lg2">▮ rack-շարք · ▭ cold aisle · ◧ CRAC/CDU</span></div>';
+ return lg+'<div class="hy-grid">'+html+'</div>';
 }
 function hyHall(h){var n=HY.rowsPerHall;var show=Math.min(n,120);var html='';
  for(var i=0;i<show;i++){var util=0.3+hyRand(h*77+i)*0.68;
@@ -7246,6 +7261,12 @@ function rHyper(){hyLoad();
   '.hy-hall::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% -10%,rgba(80,150,230,.14),transparent 60%);pointer-events:none}'+
   '.hy-hall:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 14px 34px -14px rgba(60,130,220,.55)}'+
   '.hy-hh{font-weight:700;font-size:13.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px}'+
+  '.hy-tier{margin-left:auto;font-size:9px;font-weight:600;color:#8fb0da;background:rgba(61,139,212,.14);border:1px solid #27405c;padding:1px 6px;border-radius:5px}'+
+  '.hy-mapwrap{position:relative;margin-bottom:8px}'+
+  '.hy-map{width:100%;height:66px;display:block;border-radius:7px;border:1px solid #16202e}'+
+  '.hy-maptag{position:absolute;left:5px;bottom:4px;font-size:8px;color:#9fb0c6;background:rgba(6,10,16,.68);padding:1px 5px;border-radius:4px;letter-spacing:.2px;pointer-events:none}'+
+  '.hy-legend{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#8b97a9;margin:2px 0 12px}.hy-legend i{width:13px;height:9px;border-radius:2px;display:inline-block}.hy-lgt{font-weight:600;color:#c9d2de;margin-right:3px}.hy-lg2{margin-left:auto;color:#6f7d90}'+
+  '.hy-more small{display:block;font-size:9px;font-weight:500;color:#5f6b7d;margin-top:3px}'+
   '.hy-hrows{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:8px}.hy-hrows i{height:9px;border-radius:1px;box-shadow:0 0 3px rgba(0,0,0,.4)}'+
   '.hy-hmeta{font-size:10.5px;color:#8b97a9;display:flex;justify-content:space-between}.hy-hbar{height:7px;background:#0b111c;border-radius:4px;overflow:hidden;margin-top:7px;border:1px solid #16202e}.hy-hbar b{display:block;height:100%;box-shadow:0 0 8px currentColor}'+
   '.hy-more,.hy-more2{display:grid;place-items:center;color:var(--muted);font-weight:700;cursor:default}'+
