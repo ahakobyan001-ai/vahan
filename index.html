@@ -6917,12 +6917,32 @@ function hyHall(h){var n=HY.rowsPerHall;var show=Math.min(n,120);var html='';
  if(n>show)html+='<div class="hy-row hy-more">+'+(n-show)+' row ևս</div>';
  return '<div class="hy-rows-wrap">'+html+'</div>';
 }
-function hyRow(h,rw){var n=HY.racksPerRow;var show=Math.min(n,80);var html='';
- for(var i=0;i<show;i++){var util=0.3+hyRand(h*999+rw*50+i)*0.68;var hot=util>0.85;
-   html+='<div class="hy-rack" data-rack="'+i+'" title="Rack '+(i+1)+'"><div class="hy-rtop" style="background:'+hyHeat(util)+'"></div><span>R'+(i+1)+'</span></div>';
+function hyRackCab(i,h,rw,ty){var seed=h*9900+rw*97+i+1;
+ var isGpu=hyRand(seed*1.7)<Math.min(0.92,ty.gpuPct+0.03);
+ var fill=0.5+hyRand(seed*2.3)*0.47;var util=0.25+hyRand(seed*3.1)*0.66;if(isGpu)util=Math.min(0.99,util+0.16);
+ var W=40,H=118,fx=5,fy=4,fw=30,fh=96;var U=isGpu?9:18,slotH=(fh-2)/U;var filled=Math.round(U*fill);var ix=fx+2.5,iw=fw-5;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" class="hy-cab" preserveAspectRatio="none">';
+ s+='<defs><linearGradient id="ex'+seed+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5a6a" stop-opacity="'+(util*0.5).toFixed(2)+'"/><stop offset="0.45" stop-color="#ef5a6a" stop-opacity="0"/></linearGradient></defs>';
+ s+='<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="2.5" fill="#0b1019" stroke="#30425c" stroke-width="1.1"/>';
+ for(var u=0;u<U;u++){var y=fy+2+u*slotH,hh=slotH-0.8;
+   if(u===0){s+='<rect x="'+ix+'" y="'+y.toFixed(1)+'" width="'+iw+'" height="'+hh.toFixed(1)+'" rx="0.7" fill="#2f80c4"/>';for(var p=0;p<6;p++)s+='<rect x="'+(ix+1.4+p*3.9).toFixed(1)+'" y="'+(y+hh*0.3).toFixed(1)+'" width="2" height="'+(hh*0.35).toFixed(1)+'" fill="#0b1019" opacity="0.8"/>';}
+   else if(u<=filled){
+     if(isGpu){s+='<rect x="'+ix+'" y="'+y.toFixed(1)+'" width="'+iw+'" height="'+hh.toFixed(1)+'" rx="0.7" fill="#c24a2e"/>';for(var gd=0;gd<4;gd++)s+='<circle cx="'+(ix+3.4+gd*5.9).toFixed(1)+'" cy="'+(y+hh/2).toFixed(1)+'" r="1.4" fill="#f0a93c"/>';}
+     else{var sc=hyRand(seed*7+u)<0.5?'#2b8fb0':'#2f9e7e';s+='<rect x="'+ix+'" y="'+y.toFixed(1)+'" width="'+iw+'" height="'+hh.toFixed(1)+'" rx="0.7" fill="'+sc+'"/>';for(var dv=0;dv<5;dv++)s+='<rect x="'+(ix+1.3+dv*4.3).toFixed(1)+'" y="'+(y+0.9).toFixed(1)+'" width="2.9" height="'+(hh-1.8).toFixed(1)+'" fill="#0b1019" opacity="0.32"/>';s+='<circle cx="'+(ix+iw-1.6).toFixed(1)+'" cy="'+(y+hh/2).toFixed(1)+'" r="0.8" fill="#7cffb0"/>';}
+   } else {s+='<rect x="'+ix+'" y="'+y.toFixed(1)+'" width="'+iw+'" height="'+hh.toFixed(1)+'" rx="0.7" fill="#131a26"/>';}
  }
- if(n>show)html+='<div class="hy-rack hy-more2">+'+(n-show)+'</div>';
- return '<div class="hy-rackrow">'+html+'</div><div class="hy-hint">🖱 Սեղմիր ռաքի վրա՝ 3D-ով ներսը տեսնելու</div>';
+ s+='<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+(fh*0.5).toFixed(1)+'" fill="url(#ex'+seed+')"/>';
+ s+='<rect x="'+(fx+fw+0.6).toFixed(1)+'" y="'+(fy+4)+'" width="2.5" height="'+(fh-8)+'" rx="1" fill="#2a3a52"/>';
+ s+='</svg>';return {svg:s,util:util,gpu:isGpu}}
+function hyRow(h,rw){var ty=hyType();var n=HY.racksPerRow;var show=Math.min(n,80);var html='';var sumU=0,ng=0;
+ for(var i=0;i<show;i++){var r=hyRackCab(i,h,rw,ty);sumU+=r.util;if(r.gpu)ng++;var kw=ty.kwRack*(0.5+r.util*0.5);
+   html+='<div class="hy-rack" data-rack="'+i+'" title="Rack R'+(i+1)+' · '+Math.round(r.util*100)+'% · '+(r.gpu?'GPU':'CPU')+'">'+r.svg+'<span class="hy-rl">R'+(i+1)+'</span><span class="hy-rkw" style="color:'+hyHeatF(r.util)+'">'+kw.toFixed(0)+'kW</span></div>';
+ }
+ if(n>show)html+='<div class="hy-rack hy-more2">+'+(n-show)+'<small>rack</small></div>';
+ var avg=show?sumU/show:0;
+ var head='<div class="hy-rowhead">🧱 <b>Row '+(rw+1)+'</b> · '+n+' rack · GPU '+ng+' / CPU '+(show-ng)+' · միջ. բեռն. <b style="color:'+hyHeatF(avg)+'">'+Math.round(avg*100)+'%</b></div>';
+ var leg='<div class="hy-legend"><span class="hy-lgt">Rack elevation (դիմացից)</span><i style="background:#2f80c4"></i>switch<i style="background:#2b8fb0"></i>CPU srv<i style="background:#c24a2e"></i>GPU tray<i style="background:#2a3a52"></i>PDU<i style="background:#131a26;border:1px solid #27405c"></i>blank<span class="hy-lg2">🌡 վերևը՝ exhaust (տաք)</span></div>';
+ return head+leg+'<div class="hy-rackrow">'+html+'</div><div class="hy-hint">🖱 Սեղմիր ռաքի վրա՝ 3D-ով ներսը տեսնելու</div>';
 }
 /* ===================== HYPERSCALE DC 3D ===================== */
 function hyExteriorSvg(ty,t){var W=1000,H=560;var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">';
@@ -7273,8 +7293,13 @@ function rHyper(){hyLoad();
   '.hy-rows-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}'+
   '.hy-row{display:flex;align-items:center;gap:8px;background:#0d1119;border:1px solid var(--line2);border-radius:7px;padding:6px 9px;cursor:pointer}.hy-row:hover{border-color:var(--acc)}'+
   '.hy-rn{font-size:11px;color:#cfd6e2;min-width:52px}.hy-rbar{flex:1;height:7px;background:#11161f;border-radius:4px;overflow:hidden}.hy-rbar b{display:block;height:100%}.hy-rk{font-size:10px;color:var(--muted)}'+
-  '.hy-rackrow{display:flex;flex-wrap:wrap;gap:5px}'+
-  '.hy-rack{width:40px;cursor:pointer;text-align:center}.hy-rack:hover .hy-rtop{outline:2px solid #fff}.hy-rtop{height:46px;border-radius:3px 3px 0 0;box-shadow:inset 0 0 8px rgba(0,0,0,.5)}.hy-rack span{font-size:8px;color:var(--muted);display:block}'+
+  '.hy-rackrow{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}'+
+  '.hy-rowhead{font-size:12px;color:#b7c2d2;margin:2px 0 9px;background:#0d1119;border:1px solid var(--line2);border-radius:8px;padding:7px 11px}'+
+  '.hy-rack{width:44px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center}'+
+  '.hy-cab{width:44px;height:118px;display:block;border-radius:3px;transition:transform .12s}'+
+  '.hy-rack:hover .hy-cab{transform:translateY(-2px);outline:2px solid var(--acc);outline-offset:1px;border-radius:4px}'+
+  '.hy-rl{font-size:8.5px;color:var(--muted);display:block;margin-top:1px}.hy-rkw{font-size:7.5px;font-weight:700;display:block;line-height:1.1}'+
+  '.hy-more2 small{display:block;font-size:8px;color:#5f6b7d}'+
   '.hy-hint{font-size:11px;color:var(--muted);margin-top:10px}'+
   '</style>'+
   '<div style="position:relative;border:1px solid #1e2a3c;border-radius:14px;padding:16px 18px;margin-bottom:14px;background:linear-gradient(120deg,#13233a,#0a0f18 60%);overflow:hidden">'+
