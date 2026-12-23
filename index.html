@@ -3064,6 +3064,7 @@ function vNetDesign(){
    +'var cb=document.getElementById("b3Cab");cb.onclick=function(){showCables=!showCables;cb.classList.toggle("on",showCables);drawCables()};cb.classList.toggle("on",showCables);'
    +'var bf=document.getElementById("b3Floors");if(bf)bf.onclick=function(){floorsView()};'
    +'function flowT(id,key){var b=document.getElementById(id);b.onclick=function(){flows[key]=!flows[key];b.classList.toggle("on",flows[key]);drawCables()}}flowT("b3Data","data");flowT("b3Pow","power");flowT("b3Cool","cooling");'
+   +'var glb=document.getElementById("b3GL");if(glb)glb.onclick=function(){try{window.__vahanScene3D=S}catch(e){};if(window.building3DGL){window.building3DGL(S)}};'
    +'var sv=document.getElementById("b3Save");if(sv)sv.onclick=function(){if(window.__vahan3DSave){window.__vahan3DSave(S);var o=sv.textContent;sv.textContent="✓ Պահված նախագծին";setTimeout(function(){sv.textContent=o},1700)}else{sv.textContent="(միայն հավելվածում)";setTimeout(function(){sv.textContent="💾 Պահել նախագծին"},1700)}};'
    +'document.getElementById("b3Close").onclick=function(){var o=document.querySelector(".b3-overlay");if(o)o.remove();else try{window.close()}catch(e){}};'
    +'(function(){var es=document.getElementById("b3EnterScr");function doEnter(){if(!es)return;es.style.display="none";zoom=-360;apply();setTimeout(function(){zoom=-40;apply();drawCables()},80)}if(es){es.style.cursor="pointer";es.onclick=doEnter}var eb=document.getElementById("b3EnterBtn");if(eb)eb.onclick=function(ev){ev.stopPropagation();doEnter()};if(window.__vahanAutoEnter){window.__vahanAutoEnter=0;setTimeout(doEnter,50)}})();'
@@ -3088,6 +3089,7 @@ function vNetDesign(){
   bld+='</svg>';
   var body='<div class="b3-root"><div class="b3-head">'
    +'<div class="b3-h1">🧊 '+esc(scene.title)+'</div>'
+   +'<button class="b3-btn" id="b3GL" style="border-color:#c08af0;color:#d9bcff">🎬 Photoreal</button>'
    +'<button class="b3-btn" id="b3Save" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել նախագծին</button>'
    +'<button class="b3-btn" id="b3Data">🔵 Data</button><button class="b3-btn" id="b3Pow">🔴 Power</button><button class="b3-btn" id="b3Cool">🟢 Cooling</button>'
    +'<button class="b3-btn" id="b3Floors" style="border-color:#5a86c8;color:#bcd4f5">🏢 Հարկեր</button><button class="b3-btn" id="b3Cab">🔌 Կաբելներ</button><button class="b3-btn" id="b3In">＋</button><button class="b3-btn" id="b3Out">－</button><button class="b3-btn" id="b3Reset">↺</button><button class="b3-btn" id="b3Close">✕</button>'
@@ -3114,6 +3116,61 @@ function vNetDesign(){
   ov.innerHTML='<style>'+p.css+'</style>'+p.body;document.body.appendChild(ov);
   var sc=document.createElement('script');sc.textContent=p.scr;ov.appendChild(sc);
  }
+ /* ===================== PHOTOREAL WebGL (Three.js) ===================== */
+ function building3DGL(S){
+  if(!S||!S.racks){try{S=build3DScene()}catch(e){}}
+  var old=document.querySelector('.b3gl-overlay');if(old){try{if(old.__dispose)old.__dispose()}catch(e){}old.remove()}
+  var ov=document.createElement('div');ov.className='b3gl-overlay';ov.setAttribute('style','position:fixed;inset:0;z-index:4200;background:#05070a');
+  ov.innerHTML='<canvas id="b3glCanvas" style="position:absolute;inset:0;display:block"></canvas>'
+   +'<div style="position:absolute;top:12px;left:14px;font:700 15px system-ui;color:#eaf1fb;text-shadow:0 1px 3px #000;pointer-events:none">🎬 ՎԱՀԱՆ · Photoreal DC <span style="font-weight:400;font-size:12px;color:#9fb0c6">· WebGL · PBR + bloom</span></div>'
+   +'<div style="position:absolute;bottom:14px;left:14px;font:12px system-ui;color:#8b97a9;background:rgba(6,10,16,.6);padding:6px 10px;border-radius:8px;pointer-events:none">🖱 քաշիր՝ պտտել · անիվ՝ զум · աջ-քաշ՝ տեղափոխել · սեղմիր rack-ին՝ տվյալներ</div>'
+   +'<button id="b3glX" style="position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:9px;border:1px solid #2a3647;background:#121c29;color:#cdd6e2;cursor:pointer;font-size:15px">✕</button>'
+   +'<div id="b3glLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#9fb0c6;font:13px system-ui"><div style="font-size:30px">🎬</div>Բեռնվում է photoreal շարժիչը…<div id="b3glErr" style="color:#ef8089;font-size:11.5px;max-width:74%;text-align:center;line-height:1.5"></div></div>'
+   +'<div id="b3glInfo" style="position:absolute;top:54px;right:12px;width:232px;background:rgba(9,14,21,.92);border:1px solid #243247;border-radius:10px;padding:12px;color:#cdd6e2;font:12px system-ui;display:none"></div>';
+  document.body.appendChild(ov);
+  document.getElementById('b3glX').onclick=function(){try{if(ov.__dispose)ov.__dispose()}catch(e){}ov.remove()};
+  var base='https://cdn.jsdelivr.net/npm/three@0.128.0/';
+  var urls=[base+'build/three.min.js',base+'examples/js/controls/OrbitControls.js',base+'examples/js/shaders/CopyShader.js',base+'examples/js/shaders/LuminosityHighPassShader.js',base+'examples/js/postprocessing/ShaderPass.js',base+'examples/js/postprocessing/MaskPass.js',base+'examples/js/postprocessing/EffectComposer.js',base+'examples/js/postprocessing/RenderPass.js',base+'examples/js/postprocessing/UnrealBloomPass.js'];
+  function ready(){return window.THREE&&THREE.OrbitControls&&THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass}
+  function load(i){if(ready())return start();if(i>=urls.length){return start()}var s=document.createElement('script');s.src=urls[i];s.onload=function(){load(i+1)};s.onerror=function(){var e=document.getElementById('b3glErr');if(e)e.textContent='Չհաջողվեց բեռնել 3D շարժիչը (ցանց/CSP արգելափակում)։ GitHub Pages տարբերակում (ahakobyan001-ai.github.io/vahan) կաշխատի։'};document.head.appendChild(s)}
+  load(0);
+  function envTex(THREE){var c=document.createElement('canvas');c.width=512;c.height=256;var x=c.getContext('2d');var g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#2b3440');g.addColorStop(.34,'#151b23');g.addColorStop(1,'#07090d');x.fillStyle=g;x.fillRect(0,0,512,256);x.fillStyle='rgba(222,234,250,.92)';for(var i=0;i<6;i++)x.fillRect(26+i*84,16,48,11);var t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;return t}
+  function floorTex(THREE){var c=document.createElement('canvas');c.width=256;c.height=256;var x=c.getContext('2d');x.fillStyle='#0c1016';x.fillRect(0,0,256,256);x.strokeStyle='rgba(255,255,255,.055)';x.lineWidth=3;x.strokeRect(0,0,256,256);x.fillStyle='rgba(0,0,0,.55)';for(var a=0;a<8;a++)for(var b=0;b<8;b++){x.beginPath();x.arc(16+a*30,16+b*30,2.1,0,6.3);x.fill()}var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(44,34);return t}
+  function rackFace(THREE,rk){var cw=128,ch=512,U=42,uh=ch/U;var a=document.createElement('canvas');a.width=cw;a.height=ch;var ax=a.getContext('2d');var e=document.createElement('canvas');e.width=cw;e.height=ch;var ex=e.getContext('2d');ax.fillStyle='#0a0e14';ax.fillRect(0,0,cw,ch);ex.fillStyle='#000';ex.fillRect(0,0,cw,ch);var kind=(rk&&rk.kind)||'';
+   function dev(x,y,w,h,d){var on=d.on!==false;var g=ax.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#2b323c');g.addColorStop(.5,'#171d25');g.addColorStop(1,'#0e141b');ax.fillStyle=g;ax.fillRect(x,y,w,h);ax.strokeStyle='#05080c';ax.lineWidth=1;ax.strokeRect(x+.5,y+.5,w-1,h-1);if(!on){ax.fillStyle='rgba(0,0,0,.5)';ax.fillRect(x,y,w,h)}var cy=y+h/2;var id=(d.id||'')+kind+(d.cat||'');
+    if(/pwr|power|ups|pdu|bat/i.test(id)){ax.fillStyle='#0b1016';ax.fillRect(x+10,cy-3,w-34,6);if(on){ax.fillStyle='#49c08a';ax.fillRect(x+11,cy-2,(w-36)*.72,4);ex.fillStyle='#39d08a';ex.fillRect(x+11,cy-2,(w-36)*.72,4)}}
+    else if(h<uh*2.2){var px=x+7,n=Math.floor((w-16)/5);for(var p=0;p<n;p++){ax.fillStyle='#070b11';ax.fillRect(px,cy-2,3,5);ax.strokeStyle='#33404d';ax.strokeRect(px+.5,cy-1.5,2,4);px+=5}}
+    else{var bx=x+7,nb=Math.floor((w-16)/6);for(var b=0;b<nb;b++){var g2=ax.createLinearGradient(0,y+3,0,y+h-3);g2.addColorStop(0,'#252c35');g2.addColorStop(1,'#10161e');ax.fillStyle=g2;ax.fillRect(bx,y+3,4,h-6);ax.strokeStyle='#343f4b';ax.strokeRect(bx+.5,y+3.5,3,h-7);bx+=6}}
+    if(on){var amber=((x*7+y*13)%97)/97<0.12;var lc=/pwr|power|ups/i.test(id)?'#39d08a':(amber?'#ffbe4d':'#49e08a');ax.fillStyle=lc;ax.fillRect(x+w-7,y+3,3,3);ex.fillStyle=lc;ex.fillRect(x+w-7,y+3,3,3);if(h>uh*1.5){ax.fillStyle='#5fd0ff';ax.fillRect(x+w-7,y+9,3,3);ex.fillStyle='#5fd0ff';ex.fillRect(x+w-7,y+9,3,3)}}}
+   var y=ch,used=0,devs=(rk&&rk.devs)||[];devs.forEach(function(uid){var d=S.devs&&S.devs[uid];if(!d)return;var du=Math.max(1,d.u||1);var hh=du*uh;y-=hh;used+=du;if(y>=0)dev(2,y+1,cw-4,hh-2,d)});
+   while(used<U){y-=uh;ax.fillStyle='#0d131b';ax.fillRect(2,y+1,cw-4,uh-2);ax.strokeStyle='#060a0f';ax.strokeRect(2.5,y+1.5,cw-5,uh-3);used++}
+   return {albedo:a,emissive:e}}
+  function buildRack(THREE,rk){var g=new THREE.Group();var w=2.6,h=12,d=2.4;var bodyMat=new THREE.MeshStandardMaterial({color:0x13171e,metalness:.84,roughness:.5,envMapIntensity:.9});var body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bodyMat);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);var fc=rackFace(THREE,rk);var alb=new THREE.CanvasTexture(fc.albedo);alb.encoding=THREE.sRGBEncoding;alb.anisotropy=4;var emi=new THREE.CanvasTexture(fc.emissive);var fm=new THREE.MeshStandardMaterial({map:alb,emissiveMap:emi,emissive:0xffffff,emissiveIntensity:2.0,metalness:.35,roughness:.62});var face=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,h*.95),fm);face.position.set(0,h/2,d/2+.02);g.add(face);var glass=new THREE.Mesh(new THREE.PlaneGeometry(w*.95,h*.98),new THREE.MeshStandardMaterial({color:0x0a0e14,metalness:.1,roughness:.06,transparent:true,opacity:.12,envMapIntensity:1.3}));glass.position.set(0,h/2,d/2+.06);g.add(glass);g.userData={name:(rk&&rk.name)||'RACK',kind:(rk&&rk.kind)||'',n:(rk&&rk.devs&&rk.devs.length)||0};return g}
+  function start(){var THREE=window.THREE;if(!THREE){var e=document.getElementById('b3glErr');if(e&&!e.textContent)e.textContent='3D շարժիչը հասանելի չէ այս միջավայրում։';return}
+   var W=ov.clientWidth||innerWidth,H=ov.clientHeight||innerHeight;var canvas=document.getElementById('b3glCanvas');
+   var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+   var scene=new THREE.Scene();scene.background=new THREE.Color(0x06080b);scene.fog=new THREE.Fog(0x06080b,70,260);
+   var camera=new THREE.PerspectiveCamera(54,W/H,.1,2000);camera.position.set(30,20,44);
+   var controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI*.495;controls.minDistance=7;controls.maxDistance=170;controls.target.set(0,6,0);
+   var eq=envTex(THREE);var pm=new THREE.PMREMGenerator(renderer);pm.compileEquirectangularShader();var envRT=pm.fromEquirectangular(eq);scene.environment=envRT.texture;eq.dispose();pm.dispose();
+   scene.add(new THREE.AmbientLight(0x2c3a49,.55));scene.add(new THREE.HemisphereLight(0x9fb6d4,0x090d12,.4));
+   var key=new THREE.DirectionalLight(0xdfe8f5,.65);key.position.set(26,58,22);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=10;key.shadow.camera.far=220;key.shadow.camera.left=-90;key.shadow.camera.right=90;key.shadow.camera.top=90;key.shadow.camera.bottom=-90;key.shadow.bias=-.0006;scene.add(key);
+   for(var ci=-2;ci<=2;ci++){var strip=new THREE.Mesh(new THREE.PlaneGeometry(2.2,70),new THREE.MeshBasicMaterial({color:0xdce8f6}));strip.rotation.x=Math.PI/2;strip.position.set(ci*13,26,0);scene.add(strip);var pl=new THREE.PointLight(0xcfe0f5,.45,140,2);pl.position.set(ci*13,24,0);scene.add(pl)}
+   var fMat=new THREE.MeshStandardMaterial({color:0x0c1016,metalness:.55,roughness:.42,envMapIntensity:.7,map:floorTex(THREE)});var floor=new THREE.Mesh(new THREE.PlaneGeometry(300,240),fMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+   var wMat=new THREE.MeshStandardMaterial({color:0x0a0e14,metalness:.2,roughness:.9,side:THREE.DoubleSide});var back=new THREE.Mesh(new THREE.PlaneGeometry(300,60),wMat);back.position.set(0,30,-60);scene.add(back);var ceil=new THREE.Mesh(new THREE.PlaneGeometry(300,240),new THREE.MeshStandardMaterial({color:0x0b0f15,metalness:.1,roughness:.95}));ceil.rotation.x=Math.PI/2;ceil.position.y=30;scene.add(ceil);
+   var racks=(S&&S.racks)||[];var N=Math.min(racks.length,48);var per=Math.max(1,Math.ceil(N/2));var pitch=4.3,aisle=7;var rackMeshes=[];
+   for(var i=0;i<N;i++){var row=i<per?0:1;var idx=i<per?i:i-per;var x=(idx-(per-1)/2)*pitch;var z=row===0?-aisle/2:aisle/2;var g=buildRack(THREE,racks[i]);g.position.set(x,0,z);if(row===1)g.rotation.y=Math.PI;scene.add(g);rackMeshes.push(g)}
+   var composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));var bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W,H),.62,.5,.82);composer.addPass(bloom);
+   var ld=document.getElementById('b3glLoad');if(ld)ld.style.display='none';
+   var raf;function anim(){raf=requestAnimationFrame(anim);controls.update();composer.render()}anim();
+   function onR(){W=ov.clientWidth;H=ov.clientHeight;camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H);composer.setSize(W,H)}window.addEventListener('resize',onR);
+   var ray=new THREE.Raycaster(),m=new THREE.Vector2(),dn=null;
+   renderer.domElement.addEventListener('pointerdown',function(e){dn=[e.clientX,e.clientY]});
+   renderer.domElement.addEventListener('pointerup',function(e){if(!dn)return;var dx=e.clientX-dn[0],dy=e.clientY-dn[1];dn=null;if(dx*dx+dy*dy>30)return;var r=renderer.domElement.getBoundingClientRect();m.x=((e.clientX-r.left)/r.width)*2-1;m.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(m,camera);var hits=ray.intersectObjects(rackMeshes,true);var inf=document.getElementById('b3glInfo');if(hits.length){var o=hits[0].object;while(o&&!(o.userData&&o.userData.name))o=o.parent;if(o&&inf){inf.style.display='block';inf.innerHTML='<b style="color:#eaf1fb;font-size:13px">🗄 '+(o.userData.name)+'</b><div style="color:#8b97a9;margin-top:4px">Տեսակ · '+(o.userData.kind||'—')+'</div><div style="color:#8b97a9">Սարքեր · '+(o.userData.n||0)+' միավոր</div>'}}else if(inf){inf.style.display='none'}});
+   ov.__dispose=function(){cancelAnimationFrame(raf);window.removeEventListener('resize',onR);try{renderer.dispose()}catch(e){}try{envRT.texture.dispose()}catch(e){}}
+  }
+ }
+ try{window.building3DGL=building3DGL}catch(e){}
  /* ===================== ARCH DIAGRAM ===================== */
  var LINKC={'100G':'#ef5a6a','40G':'#a78bfa','25G':'#f4a73b','10G':'#3d8bd4','1G':'#49c08a'};
  function aSwitch(x,y,w,label,sub,clr){var ports='';var np=Math.floor(w/9);for(var i=0;i<np;i++)ports+='<rect x="'+(x+6+i*9)+'" y="'+(y+14)+'" width="6" height="8" rx="1" fill="#0b0f16" stroke="#2b3545" stroke-width="0.5"/>';
