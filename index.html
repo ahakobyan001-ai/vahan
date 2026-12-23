@@ -905,6 +905,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="astra"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/><circle cx="12" cy="12" r="3"/></svg><span class="label">ASTRA ցիկլ</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="hooks"><svg viewBox="0 0 24 24"><path d="M12 3v7a3 3 0 1 1-3 3"/><circle cx="12" cy="3" r="1.5"/></svg><span class="label">Hook Surface</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="brain"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.5"/><circle cx="19" cy="6" r="1.5"/><circle cx="5" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M9.5 10.5L6 7M14.5 10.5L18 7M9.5 13.5L6 17M14.5 13.5L18 17"/></svg><span class="label">One Brain · Memory</span><span class="badge">NEW</span></div>
+    <div class="nav-item" data-v="soc"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="8.5" y="16" width="7" height="5" rx="1"/><path d="M6.5 8v4h11V8M12 12v4"/></svg><span class="label">SOC Topology</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="netdesign"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg><span class="label">Ցանցի նախագծում</span><span class="badge p">STUDIO</span></div>
     <div class="nav-item" data-v="tokens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg><span class="label">Token քարտեզ</span><span class="badge p">≈</span></div>
     <div class="nav-item" data-v="reports"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg><span class="label">Հաշվետվ.</span></div>
@@ -3965,7 +3966,7 @@ function vNetDesign(){
  render();
  try{if(localStorage.getItem('vahan_open3d')==='1'){localStorage.removeItem('vahan_open3d');setTimeout(function(){building3D()},250)}}catch(e){}
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -7650,6 +7651,71 @@ function vWiretap(){
  g('wSamples').innerHTML=samples.map(function(n){var d=gen(n);return '<div class="dcard" data-n="'+n+'" style="cursor:pointer;background:#0d1119;border:1px solid #1e2a3c;border-radius:10px;padding:10px 11px;display:flex;gap:10px;align-items:center"><div style="width:40px;height:40px;border-radius:9px;background:'+d.color+';display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 auto">'+d.init+'</div><div style="min-width:0"><div style="font-weight:700;font-size:12.5px">'+d.fn+' '+d.ln+'</div><div style="font-size:10.5px;color:#8b97a9;font-family:monospace">'+n+'</div><div style="font-size:10px;color:'+d.opc+';font-weight:700">'+d.op+'</div></div></div>'}).join('');
  g('wSamples').querySelectorAll('.dcard').forEach(function(c){c.onclick=function(){openDos(c.getAttribute('data-n'))}});
  viewTimers.push(setInterval(function(){var c=document.getElementById('wClock');if(c)c.textContent=new Date().toLocaleTimeString()},1000));
+}
+/* ===================== 🛰 SOC · firewall topology ===================== */
+function vSOC(){
+ var el=document.getElementById('view');var g=function(id){return document.getElementById(id)};function R(n){return Math.floor(Math.random()*n)}
+ var CO=[['BN','Brunei'],['UZ','Uzbekistan'],['US','United States'],['NL','Netherlands'],['TH','Thailand'],['VN','Vietnam'],['PA','Panama'],['BG','Bulgaria'],['NG','Nigeria'],['FR','France'],['DE','Germany'],['RU','Russia'],['CN','China'],['IN','India'],['BR','Brazil']];
+ var SV=['RDP','Mail','HTTPS','SMB','SSH','SQL'];var PROTO=['RDP','SMB','HTTPS','SSH','SQL'];
+ function pip(){return (R(223)+1)+'.'+R(255)+'.'+R(255)+'.'+(R(254)+1)}
+ var PUB=[];for(var i=0;i<15;i++){var c=CO[i%CO.length];var bl=R(18)+1;PUB.push({t:'pub',ip:pip(),co:c[1],svc:SV[R(SV.length)],bl:bl,risk:bl>12?'CRIT':(bl>6?'HIGH':'BLK')})}
+ var FW=[{t:'fw',ip:'BUD_MX458',sub:'Cisco',bl:1756,risk:'BLK'},{t:'fw',ip:'buddhachinarah_h',sub:'FortiGate',bl:67,risk:'HIGH'},{t:'fw',ip:'SSJPLK',sub:'FortiGate',bl:17,risk:'BLK'}];
+ var LANIP=['192.168.50.','192.168.7.','10.99.0.','172.16.228.','192.168.127.','203.146.128.','122.154.201.'];
+ var LAN=[];for(var i=0;i<15;i++){var vip=Math.random()<0.25;LAN.push({t:'lan',ip:LANIP[i%LANIP.length]+(R(250)+2),sub:'ชม '+(R(900)+10),bl:R(40),risk:vip?'HIGH':'BLK',tag:vip?'DMZ · VIP':'INTERNAL'})}
+ var EDG=[];PUB.forEach(function(p){var f=FW[R(FW.length)];EDG.push({a:p,b:f,pr:PROTO[R(PROTO.length)],n:R(50)+1,risk:p.risk})});
+ FW.forEach(function(f){for(var k=0;k<R(4)+2;k++){var l=LAN[R(LAN.length)];EDG.push({a:f,b:l,pr:PROTO[R(PROTO.length)],n:R(900)+1,risk:l.risk})}});
+ var RC={PASS:'#49c08a',BLK:'#e0a84e',HIGH:'#ef8a3a',CRIT:'#ef4e58'};
+ var sel=null,filt='all',onlyProb=false,alerts=84,live=2961;
+ el.innerHTML='<div style="background:#070b12;border:1px solid #16202e;border-radius:12px;padding:10px;font-family:system-ui,sans-serif">'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
+   +[['all','Բոլորը'],['pub','Public IP'],['fw','Firewall'],['lan','Internal IP'],['risk','Բարձր ռիսկ']].map(function(f){return '<span class="socFilt" data-f="'+f[0]+'" style="cursor:pointer;font-size:11px;padding:4px 11px;border-radius:16px;border:1px solid #243247;background:var(--panel2);color:var(--muted)">'+f[1]+'</span>'}).join('')
+   +'<span style="flex:1"></span><span style="font-size:11px;color:#49c08a">PASS 0</span><span style="font-size:11px;background:#ef4e58;color:#fff;border-radius:12px;padding:2px 9px">BLOCK <span id="socBlk">18</span></span><span style="font-size:11px;color:var(--muted)">սարքեր ('+(PUB.length+FW.length+LAN.length)+')</span></div>'
+  +'<div style="display:grid;grid-template-columns:168px 1fr;gap:10px;align-items:start">'
+   +'<div style="display:flex;flex-direction:column;gap:5px">'
+     +'<div style="font-size:9px;letter-spacing:1px;color:#5f6b7e;margin-bottom:2px">CONTROLS</div>'
+     +'<button class="btn" id="socFit">⤢ Overview (Fit)</button>'
+     +'<button class="btn" id="socAlert">🔔 Alerts <span style="color:#ef4e58">'+alerts+'</span></button>'
+     +'<button class="btn" id="socAI">✦ AI վերլուծություն</button>'
+     +'<input id="socSearch" placeholder="🔍 IP / սարք" style="background:var(--panel2);border:1px solid #243247;border-radius:6px;color:var(--txt);padding:6px 9px;font-size:12px">'
+     +'<label style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:3px 0">Միայն խնդրահարույց <input type="checkbox" id="socProb"></label>'
+     +'<label style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:3px 0">Edge պիտակներ <input type="checkbox" id="socLbl" checked></label>'
+     +'<div style="display:flex;gap:4px;margin-top:4px"><button class="btn" id="socPNG" style="flex:1">PNG</button><button class="btn" id="socCSV" style="flex:1">CSV</button><button class="btn" id="socJSON" style="flex:1">JSON</button></div>'
+     +'<div id="socDetail" style="margin-top:6px;background:var(--panel2);border:1px solid #16202e;border-radius:8px;padding:8px;font-size:10.5px;color:var(--muted);min-height:70px">Սեղմիր node-ին՝ մանրամասների համար</div>'
+   +'</div>'
+   +'<div style="position:relative;background:#05070e;border:1px solid #16202e;border-radius:8px;overflow:hidden"><canvas id="socCv" style="width:100%;height:540px;display:block;cursor:pointer"></canvas></div>'
+  +'</div>'
+  +'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:11px;color:var(--muted)"><span>Node-եր <b style="color:#cdd6e2">'+(PUB.length+FW.length+LAN.length)+'</b> · PUB '+PUB.length+' FW '+FW.length+' LAN '+LAN.length+'</span><span>Links <b style="color:#cdd6e2">'+EDG.length+'</b></span><span>Live traffic <b style="color:#6fb6e0" id="socLive">'+live.toLocaleString()+'</b></span><span>Alerts <b style="color:#ef4e58">'+alerts+'</b></span><span style="flex:1"></span>'
+   +'<span style="display:flex;gap:10px"><span style="color:#49c08a">● PASS</span><span style="color:#e0a84e">● BLK</span><span style="color:#ef8a3a">● HIGH</span><span style="color:#ef4e58">● CRIT</span></span></div>'
+  +'</div>';
+ var cv=g('socCv'),ctx=cv&&cv.getContext('2d');
+ function layout(W,H){PUB.forEach(function(n,i){n.x=W*(0.07+(i%8)*0.118);n.y=H*(0.10+Math.floor(i/8)*0.14)});FW.forEach(function(n,i){n.x=W*(0.3+i*0.2);n.y=H*0.47});LAN.forEach(function(n,i){n.x=W*(0.07+(i%8)*0.118);n.y=H*(0.70+Math.floor(i/8)*0.15)})}
+ function vis(n){if(onlyProb&&!n.bl)return false;if(filt==='all')return true;if(filt==='risk')return n.risk==='HIGH'||n.risk==='CRIT';return n.t===filt||n.t==='fw'}
+ var pk=[];
+ function draw(){if(!cv||cv.offsetParent===null||!ctx)return;var W=cv.width=cv.clientWidth||900,H=cv.height=540,t=Date.now()/1000;layout(W,H);
+   ctx.fillStyle='#05070e';ctx.fillRect(0,0,W,H);
+   var lbl=g('socLbl')&&g('socLbl').checked;var q=((g('socSearch')||{}).value||'').trim().toLowerCase();
+   EDG.forEach(function(e){if(!vis(e.a)||!vis(e.b))return;var hl=sel&&(e.a===sel||e.b===sel);ctx.strokeStyle=hl?RC[e.risk]:'rgba(120,140,170,.14)';ctx.lineWidth=hl?1.8:0.7;ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.stroke();
+     if(lbl&&(hl||e.n>400||Math.random()<0.004)){var mx=(e.a.x+e.b.x)/2,my=(e.a.y+e.b.y)/2;ctx.fillStyle='#0b1220';ctx.fillRect(mx-22,my-7,44,13);ctx.fillStyle=RC[e.risk];ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(e.pr+'·'+e.n+'x',mx,my+2)}});
+   if(Math.random()<0.5){var e=EDG[R(EDG.length)];if(vis(e.a)&&vis(e.b))pk.push({e:e,t:0})}
+   for(var i=pk.length-1;i>=0;i--){var p=pk[i];p.t+=0.03;if(p.t>=1){pk.splice(i,1);continue}var x=p.e.a.x+(p.e.b.x-p.e.a.x)*p.t,y=p.e.a.y+(p.e.b.y-p.e.a.y)*p.t;ctx.fillStyle=RC[p.e.risk];ctx.beginPath();ctx.arc(x,y,2,0,6.28);ctx.fill()}
+   [PUB,FW,LAN].forEach(function(arr){arr.forEach(function(n){if(!vis(n))return;card(n,t,q)})})}
+ function card(n,t,q){var w=n.t==='fw'?120:Math.max(96,cv.width*0.1),h=n.t==='fw'?40:34,x=n.x,y=n.y,rc=RC[n.risk];var match=q&&(n.ip+' '+(n.co||'')+' '+(n.sub||'')).toLowerCase().indexOf(q)>=0;var on=sel===n||match;
+   if(n.t==='fw'){var pu=0.5+0.5*Math.sin(t*2);var gg=ctx.createRadialGradient(x,y,0,x,y,50);gg.addColorStop(0,'rgba(239,138,58,'+(0.2*pu)+')');gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ctx.fillRect(x-50,y-50,100,100)}
+   ctx.fillStyle=on?'#17202e':'#0b1018';ctx.strokeStyle=on?'#fff':rc;ctx.lineWidth=on?1.6:1;ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x-w/2,y-h/2,w,h,5)}else{ctx.rect(x-w/2,y-h/2,w,h)}ctx.fill();ctx.stroke();
+   ctx.textAlign='left';ctx.fillStyle='#cdd6e2';ctx.font='bold 9px monospace';ctx.fillText(n.ip.slice(0,17),x-w/2+7,y-3);ctx.fillStyle='#6b7a8c';ctx.font='8px monospace';ctx.fillText((n.co||n.sub||'')+(n.svc?' · '+n.svc:''),x-w/2+7,y+8);
+   ctx.textAlign='right';ctx.fillStyle=rc;ctx.font='8px monospace';ctx.fillText(n.bl+'x',x+w/2-7,y-3);
+   var tag=n.t==='pub'?'PUBLIC IP':(n.t==='fw'?'FIREWALL':(n.tag||'INTERNAL'));ctx.fillStyle=n.tag==='DMZ · VIP'?'#ef8a3a':'#4a5668';ctx.font='7px monospace';ctx.fillText(tag,x+w/2-7,y+9)}
+ viewTimers.push(setInterval(draw,40));draw();
+ function detail(n){var d=g('socDetail');if(!d)return;if(!n){d.innerHTML='Սեղմիր node-ին';return}var ed=EDG.filter(function(e){return e.a===n||e.b===n});d.innerHTML='<div style="color:'+RC[n.risk]+';font-weight:700;font-size:12px">'+n.ip+'</div><div style="color:#8b97a9;margin:3px 0">'+(n.co||n.sub||'')+(n.svc?' · '+n.svc:'')+'</div><div>Տեսակ՝ '+(n.t==='pub'?'Public IP':n.t==='fw'?'Firewall':'Internal')+'</div><div>Blocks՝ <b style="color:'+RC[n.risk]+'">'+n.bl+'</b> · Risk՝ '+n.risk+'</div><div>Կապեր՝ '+ed.length+'</div><div style="margin-top:4px;color:#6b7686">'+ed.slice(0,4).map(function(e){return e.pr+'·'+e.n+'x'}).join(' · ')+'</div>'}
+ if(cv)cv.onclick=function(ev){var rect=cv.getBoundingClientRect();var mx=(ev.clientX-rect.left)*(cv.width/rect.width),my=(ev.clientY-rect.top)*(cv.height/rect.height);var hit=null;[PUB,FW,LAN].forEach(function(arr){arr.forEach(function(n){if(!vis(n))return;var w=n.t==='fw'?120:Math.max(96,cv.width*0.1),h=36;if(Math.abs(mx-n.x)<w/2&&Math.abs(my-n.y)<h/2)hit=n})});sel=hit;detail(hit)};
+ document.querySelectorAll('.socFilt').forEach(function(c){c.onclick=function(){filt=c.getAttribute('data-f');document.querySelectorAll('.socFilt').forEach(function(x){x.style.background='var(--panel2)';x.style.color='var(--muted)';x.style.borderColor='#243247'});c.style.background='rgba(239,138,58,.15)';c.style.color='#efb37a';c.style.borderColor='#ef8a3a'}});
+ if(g('socProb'))g('socProb').onchange=function(){onlyProb=this.checked};
+ if(g('socFit'))g('socFit').onclick=function(){sel=null;filt='all';onlyProb=false;detail(null)};
+ if(g('socPNG'))g('socPNG').onclick=function(){try{var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='vahan_soc.png';a.click()}catch(e){if(window.toast)toast('PNG չստացվեց')}};
+ if(g('socCSV'))g('socCSV').onclick=function(){var rows=[['ip','type','country/sub','service','blocks','risk']].concat(PUB.concat(FW,LAN).map(function(n){return [n.ip,n.t,n.co||n.sub||'',n.svc||'',n.bl,n.risk]}));vahanDL('vahan_soc.csv',rows.map(function(r){return r.join(',')}).join('\n'),'text/csv')};
+ if(g('socJSON'))g('socJSON').onclick=function(){vahanDL('vahan_soc.json',JSON.stringify({nodes:PUB.concat(FW,LAN),edges:EDG.map(function(e){return {from:e.a.ip,to:e.b.ip,proto:e.pr,count:e.n,risk:e.risk}})},null,2),'application/json')};
+ if(g('socAI'))g('socAI').onclick=function(){var crit=PUB.filter(function(p){return p.risk==='CRIT'}).length;if(window.toast)toast('AI՝ '+crit+' կրիտիկական աղբյուր · առաջարկ՝ արգելափակել RDP ելքային')};
+ viewTimers.push(setInterval(function(){live+=R(40);alerts+=Math.random()<0.2?1:0;var lv=g('socLive');if(lv)lv.textContent=live.toLocaleString()},1500));
 }
 /* ===================== 🧠 ONE BRAIN · memory graph ===================== */
 function vBrain(){
