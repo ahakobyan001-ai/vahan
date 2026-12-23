@@ -7021,7 +7021,8 @@ function hyInterior3D(scene){
  for(var li=0;li<Math.max(2,Math.floor(maxY/2.2));li++){var ly=li*2.25+0.5;var c0=iso(-pad+0.5,ly,ch),c1=iso(maxX+pad-0.5,ly,ch);s+='<line x1="'+c0[0].toFixed(1)+'" y1="'+c0[1].toFixed(1)+'" x2="'+c1[0].toFixed(1)+'" y2="'+c1[1].toFixed(1)+'" stroke="#bcd8ff" stroke-width="3" opacity="0.5" stroke-linecap="round"/><line x1="'+c0[0].toFixed(1)+'" y1="'+c0[1].toFixed(1)+'" x2="'+c1[0].toFixed(1)+'" y2="'+c1[1].toFixed(1)+'" stroke="#8fb8e8" stroke-width="8" opacity="0.12" stroke-linecap="round"/>'}
  /* build racks list */
  var cells=[];
- for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var util=0.28+hyRand(scene.hall*9900+r*cols+c)*0.70;cells.push({r:r,c:c,u:util,y:rowY(r)})}
+ var hcx=0.15+hyRand(scene.hall*5+1)*0.7,hcy=0.15+hyRand(scene.hall*5+2)*0.7;
+ for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var nx=cols>1?c/(cols-1):0.5,ny=rows>1?r/(rows-1):0.5;var dd=Math.sqrt((nx-hcx)*(nx-hcx)+(ny-hcy)*(ny-hcy));var util=0.92-dd*0.8+(hyRand(scene.hall*9900+r*cols+c)-0.5)*0.08;util=util<0.14?0.14:util>0.99?0.99:util;cells.push({r:r,c:c,u:util,y:rowY(r)})}
  cells.sort(function(A2,B2){return (A2.y+A2.c)-(B2.y+B2.c)});
  var w=0.82,d=0.86,h=2.15;
  cells.forEach(function(cl){var x=cl.c*1.0,y=cl.y,hot=cl.u>0.82;
