@@ -3237,6 +3237,18 @@ function vNetDesign(){
   if(ty.k==='multi')return {ngfw:2,router:1,core:3,acc48:8,lb:2,srv:36,san:8,ups:4};
   return {ngfw:2,router:1,core:2,acc48:8,lb:2,srv:40,san:8,ups:4};
  }
+ function hyRealPanel(ty,t,pods){var r=HY_REAL[ty.k]||HY_REAL.hyper;
+  function row(cat,model,qty){return '<tr><td style="padding:4px 8px;color:#7f8ca0;border-bottom:1px solid #141b26">'+cat+'</td><td style="padding:4px 8px;color:#cdd6e2;border-bottom:1px solid #141b26">'+esc(model)+'</td><td style="padding:4px 8px;color:#49c08a;text-align:right;border-bottom:1px solid #141b26;font-family:monospace">'+qty+'</td></tr>'}
+  var gpuSys=ty.gpuPct>0?(ty.k==='ai'?Math.max(1,Math.round(t.gpu/72)).toLocaleString()+'× GB200 rack':Math.max(1,Math.round(t.gpu/8)).toLocaleString()+'× DGX'):'—';
+  var rows=row('Compute',r.srv,hyFmt(t.servers)+'× node')
+   +(ty.gpuPct>0?row('GPU',r.gpu||r.srv,gpuSys+' · '+hyFmt(t.gpu)+' GPU'):'')
+   +row('Spine',r.spine,(pods*2).toLocaleString()+'×')
+   +row('Leaf / ToR',r.tor,t.racks.toLocaleString()+'×')
+   +row('Fabric',r.fab,'non-blocking Clos')
+   +row('Storage',r.sto,t.storagePB+' PB')
+   +row('Cooling',ty.cool,t.crac.toLocaleString()+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAH'))
+   +row('Power / UPS',r.pwr,t.ups.toLocaleString()+'× UPS · '+t.facilityMW+' MW');
+  return '<div style="background:#0b1119;border:1px solid #1e2a3c;border-radius:11px;padding:12px;margin-bottom:12px"><div style="font-weight:700">🏷 Իրական hardware-stack · '+esc(ty.n)+'</div><div style="font-size:10.5px;color:#8b97a9;margin:3px 0 8px">Reference operators՝ '+esc(r.op)+'</div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="color:#6b7686;text-align:left"><th style="padding:4px 8px">Layer</th><th style="padding:4px 8px">Իրական մոդել</th><th style="padding:4px 8px;text-align:right">Քանակ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';}
  function rHyperDC(){var t=hyTotals();var ty=t.ty;var total=t.racks;
   var pod=hyPod();var podDev=0;for(var k in pod)podDev+=pod[k];var pods=Math.max(1,Math.round(total/HY.racksPerRow));
   var stats=[['Րաքեր',total.toLocaleString(),'#f4a73b'],['Սերվերներ',hyFmt(t.servers),'#c9d2de'],['Cores',hyFmt(t.cores),'#78a2c8'],['GPU',hyFmt(t.gpu),'#a78bfa'],['IT հզ.',t.powerMW.toFixed(1)+' MW','#ef5a6a'],['Facility',t.facilityMW+' MW','#f0743c'],['Storage',t.storagePB+' PB','#9fb3cc'],['CAPEX','$'+t.costB+'B','#49c08a']];
@@ -3272,6 +3284,7 @@ function vNetDesign(){
     '<div class="hd-topo">Form-factorս <b>'+esc(ty.form)+'</b> ('+ty.floors+' հարկ) · Coolingս <b>'+esc(ty.cool)+'</b> · PUE '+ty.pue+' · Tier '+ty.tier+'<br>'+
     'Topologyս spine-leaf (non-blocking) · '+pod.core+'× spine · '+pod.acc48+'× leaf/ToR · '+pod.srv+'× compute'+(ty.gpuPct>0.3?' (GPU-dense)':'')+' · '+pod.san+'× NVMe · '+pod.ngfw+'× NGFW · '+pod.ups+'× UPS<br>'+
     'Campus = ~'+pods.toLocaleString()+' POD · '+t.gpuRacks.toLocaleString()+' GPU-rack · '+t.ups+'× UPS · '+t.crac+'× '+(ty.cool.indexOf('liquid')>=0?'CDU':'CRAC')+' · '+t.facilityMW+' MW facility</div>'+
+    hyRealPanel(ty,t,pods)+
     '<div class="hd-btns"><button class="btn primary" id="hdcFull" style="background:#16243a;border-color:#5a86c8;color:#bcd4f5">🏙 3D դատակենտրոն (ամբողջ՝ շենք + ռաքեր)</button>'+
      '<button class="btn" id="hdGen">🏗 Գեներ. POD նախագիծ</button><button class="btn" id="hdd3d">🧊 POD 3D (մեկ rack)</button><button class="btn" id="hddArch">🗺 Արխ. դիագրամ</button><button class="btn" id="hddExp">🔍 Explorer</button></div></div>';
  }
@@ -6808,6 +6821,15 @@ var HY_TYPES=[
  {k:'colo',n:'Colocation',ic:'🏢',desc:'Բազմավարձակալ, cage/suite',dflt:{halls:4,rowsPerHall:30,racksPerRow:50},kwRack:7,pue:1.4,cool:'Raised-floor CRAC, hot-aisle',tier:'III',gpuPct:0.03,form:'colo halls + cages',floors:2,costRack:220000},
  {k:'ent',n:'Enterprise On-Prem',ic:'🖥',desc:'Կազմակերպական սերվերային',dflt:{halls:1,rowsPerHall:5,racksPerRow:40},kwRack:5,pue:1.6,cool:'CRAC, comfort-cooling',tier:'II',gpuPct:0.02,form:'server room',floors:1,costRack:120000}
 ];
+var HY_REAL={
+ hyper:{op:'AWS Availability Zone · Google · Meta OCP',srv:'OCP Tioga Pass / Dell PowerEdge R760',gpu:'',spine:'Arista 7800R3',tor:'Arista 7050SX3',fab:'400G Ethernet Clos',sto:'Ceph · JBOD NVMe',pwr:'OCP 48V bus · 2N APC Galaxy VX'},
+ multi:{op:'Equinix · Digital Realty',srv:'Dell PowerEdge R760 / HPE DL380',gpu:'',spine:'Cisco Nexus 9336C-FX2',tor:'Cisco Nexus 9300',fab:'100/400G Ethernet',sto:'Pure FlashArray / NetApp',pwr:'Vertiv Liebert EXL UPS'},
+ ai:{op:'Meta RSC · xAI Colossus · Microsoft Eagle',srv:'NVIDIA DGX H100 / GB200 NVL72',gpu:'NVIDIA H100 / H200 / B200',spine:'NVIDIA Spectrum-4 SN5600',tor:'NVIDIA Quantum-2 QM9700',fab:'InfiniBand NDR 400G',sto:'VAST Data / WEKA NVMe',pwr:'Liquid 40–130 kW/rack · APC Galaxy'},
+ modular:{op:'Vertiv SmartMod · Schneider EcoStruxure',srv:'Prefab OCP rack',gpu:'',spine:'Arista 7050',tor:'Arista 7010',fab:'100G Ethernet',sto:'Ceph JBOD',pwr:'Integrated Li-ion UPS'},
+ edge:{op:'AWS Local Zones · Cloudflare · Akamai',srv:'Dell XR / HPE Edgeline',gpu:'opt. NVIDIA L40S',spine:'Cisco Catalyst 9500',tor:'Cisco Catalyst 9300',fab:'25/100G',sto:'Local NVMe',pwr:'APC Smart-UPS SRT'},
+ colo:{op:'Equinix IBX · Digital Realty · CoreSite',srv:'Tenant-owned',gpu:'tenant',spine:'Juniper QFX10000',tor:'Juniper QFX5120',fab:'100/400G',sto:'tenant',pwr:'2N Vertiv Liebert · APC PDU'},
+ ent:{op:'On-prem corporate',srv:'Dell PowerEdge R740 / HPE DL360',gpu:'',spine:'Cisco Catalyst 9500',tor:'Cisco Catalyst 9300',fab:'10/25G',sto:'NetApp / Synology',pwr:'APC Smart-UPS'}
+};
 var HY={type:'hyper',halls:20,rowsPerHall:100,racksPerRow:50,nav:['campus']};
 function hyType(){var t=HY_TYPES.filter(function(x){return x.k===(HY.type||'hyper')})[0];return t||HY_TYPES[0]}
 function hyLoad(){try{var o=JSON.parse(localStorage.getItem('vahan_hyper'));if(o){if(o.type)HY.type=o.type;if(o.halls){HY.halls=o.halls;HY.rowsPerHall=o.rowsPerHall;HY.racksPerRow=o.racksPerRow}}}catch(e){}}
