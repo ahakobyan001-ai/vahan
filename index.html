@@ -8045,7 +8045,7 @@ function vCredential(){
   {c:'Բիզնես',n:'Tech Card',t:'business',th:'tech',a:'#2a98d0',ti:'Software Engineer',r:'Developer'},
   {c:'Կրթություն',n:'Masterclass',t:'excellence',th:'geo',a:'#9a5fc0',ti:'UX Design Masterclass',b:'ավարտել է մասթերկլասը գերազանց արդյունքով։',r:'Վկայված'}
  ];
- var st={tab:'make',type:'cert',theme:'classic',photo:'',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent,gcat:'all',skills:'Կիբերանվտ., ցանցեր, SOC',criteria:'',expiry:'',sec:{guilloche:false,micro:false,holo:false,uv:false,rosette:false}};
+ var st={tab:'make',type:'cert',theme:'classic',photo:'',holder:'Անուն Ազգանուն',role:'Մասնակից',title:'Կիբերանվտանգության հիմունքներ',body:'հաջողությամբ ավարտել է դասընթացը և ստացել սույն վկայականը։',date:new Date().toISOString().slice(0,10),serial:genSerial(),accent:ISS.accent,gcat:'all',side:'front',skills:'Կիբերանվտ., ցանցեր, SOC',criteria:'',expiry:'',sec:{guilloche:false,micro:false,holo:false,uv:false,rosette:false}};
  function themeList(){return TYPES[st.type].layout==='cert'?CTHEMES:KTHEMES}
  function validTheme(){var L=themeList();if(!L[st.theme])st.theme=Object.keys(L)[0];return st.theme}
  function genSerial(){var y=new Date().getFullYear();var r=(Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4)).toUpperCase().slice(0,6);return 'VH-'+y+'-'+r}
@@ -8054,6 +8054,7 @@ function vCredential(){
  function qrGroup(payload,x,y,size){if(!window.qrcode)return '<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff" stroke="#0a0e14"/><text x="'+(x+size/2)+'" y="'+(y+size/2)+'" font-size="7" text-anchor="middle" fill="#64707e">QR…</text>';try{var qr=qrcode(0,'M');qr.addData(payload);qr.make();var n=qr.getModuleCount();var cell=size/n;var s='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#fff"/>';for(var r=0;r<n;r++)for(var c=0;c<n;c++){if(qr.isDark(r,c))s+='<rect x="'+(x+c*cell).toFixed(2)+'" y="'+(y+r*cell).toFixed(2)+'" width="'+(cell+0.3).toFixed(2)+'" height="'+(cell+0.3).toFixed(2)+'" fill="#0a0e14"/>'}return s}catch(e){return ''}}
  var GSTEPS=640;
  function issuerTag(){var o=(ISS.org||'').replace(/·.*/,'').replace(/[^\p{L}\p{N} ]/gu,'').trim();return (o.split(/\s+/)[0]||'ISSUER').toUpperCase().slice(0,14)}
+ function logoMark(x,y,sz){return ISS.logo?'<image href="'+ISS.logo+'" x="'+x+'" y="'+y+'" width="'+sz+'" height="'+sz+'" preserveAspectRatio="xMidYMid meet"/>':''}
  function guilloche(cx,cy,R1,R2,k,color,op){var pts=[],steps=GSTEPS;for(var i=0;i<=steps;i++){var t=i/steps*2*Math.PI*3;var r=R1+R2*Math.cos(t*k);var x=cx+r*Math.cos(t),y=cy+r*Math.sin(t);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}return '<path d="'+pts.join('')+'" fill="none" stroke="'+color+'" stroke-width="0.4" opacity="'+(op||0.4)+'"/>'}
  function microline(x,y,w,txt,color){var out='',t=' '+txt+' · ',rep='';while(rep.length<260)rep+=t;return '<text x="'+x+'" y="'+y+'" font-size="2.6" letter-spacing="0.2" fill="'+(color||'#9aa6b4')+'" opacity="0.55" font-family="monospace" textLength="'+w+'" lengthAdjust="spacingAndGlyphs">'+esc2(rep)+'</text>'}
  function certSvg(d){var W=960,H=660,ac=d.accent,hash=dataHash(d),T=TYPES[d.type],th=d.theme,org=esc2(ISS.org),orgU=org.toUpperCase();
@@ -8135,6 +8136,8 @@ function vCredential(){
    s+=centered({f:'Georgia,serif',ttl:'#1d2630',nm:'#17202b',bd:'#5a6572',bd2:'#5a6572',lab:'#6a7482',ln:'#c7cdd4',seal:true});
    s+=microline(40,44,W-80,org+' · AUTHENTIC · '+d.serial,ac);
   }
+  if(ISS.logo&&th!=='corporate')s+='<rect x="'+(W-122)+'" y="42" width="58" height="58" rx="8" fill="rgba(255,255,255,0.5)"/>'+logoMark(W-120,44,54);
+  else if(ISS.logo)s+=logoMark(W-120,42,52);
   s+=secOverlay(W,H);s+='</svg>';return s}
  function cardSvg(d){var th=d.theme,land=(th==='idpro');var W=land?560:380,H=land?354:580,ac=d.accent,hash=dataHash(d),T=TYPES[d.type];
   function photoBox(x,y,w,h,r,bc){if(d.photo){var id='pc'+Math.floor(Math.random()*1e6);return '<clipPath id="'+id+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/></clipPath><image href="'+d.photo+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="none" stroke="'+bc+'" stroke-width="2"/>'}return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="#1b232e" stroke="'+bc+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" text-anchor="middle" font-size="40" opacity="0.5">👤</text><text x="'+(x+w/2)+'" y="'+(y+h/2+24)+'" text-anchor="middle" font-size="9" fill="#6a7482">PHOTO</text>'}
@@ -8154,6 +8157,22 @@ function vCredential(){
    s+='<text x="'+(W/2)+'" y="562" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#64707e">🔒 Scan QR → #cred verify</text>';return s}
   var defs='<defs><linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd0ff" stop-opacity="0.6"/><stop offset="0.3" stop-color="#8fe6a8" stop-opacity="0.6"/><stop offset="0.5" stop-color="#ffd36b" stop-opacity="0.6"/><stop offset="0.7" stop-color="#ef8aa8" stop-opacity="0.6"/><stop offset="1" stop-color="#c08af0" stop-opacity="0.6"/></linearGradient><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+ac+'"/><stop offset="1" stop-color="#1a1205"/></linearGradient><linearGradient id="poly" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset="0.5" stop-color="#e7edf4"/><stop offset="1" stop-color="#dce4ee"/></linearGradient></defs>';
   var s='<svg id="credSvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="'+(land?'width:100%;max-width:560px;height:auto':'width:auto;height:430px')+';display:block;margin:0 auto;border-radius:16px;box-shadow:0 16px 50px -14px rgba(0,0,0,.6)">'+defs;
+  if(st.side==='back'){
+   s+='<rect width="'+W+'" height="'+H+'" rx="'+(land?16:20)+'" fill="#0b0f16"/>';
+   var mY=land?34:46,mH=land?40:46,inX=24,inW=W-48;
+   s+='<rect x="0" y="'+mY+'" width="'+W+'" height="'+mH+'" fill="#070707"/><rect x="0" y="'+(mY+mH-3)+'" width="'+W+'" height="3" fill="#161616"/>';
+   s+='<text x="'+inX+'" y="'+(mY-6)+'" font-family="monospace" font-size="9" fill="#5f6b7a" letter-spacing="1">MAGNETIC STRIPE · '+esc2(T.sub).toUpperCase()+'</text>';
+   var by=mY+mH+18;s+='<rect x="'+inX+'" y="'+by+'" width="'+inW+'" height="'+(land?42:48)+'" rx="4" fill="#fff"/>'+barcode39(inX+6,by+5,inW-12,(land?32:38),d.serial);
+   s+='<text x="'+(W/2)+'" y="'+(by+(land?56:62))+'" text-anchor="middle" font-family="monospace" font-size="9" fill="#9fb3c8">*'+esc2(d.serial)+'*  ·  SHA '+hash+'</text>';
+   var ty=by+(land?76:84);
+   s+='<text x="'+inX+'" y="'+ty+'" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1" fill="'+ac+'">ՊԱՅՄԱՆՆԵՐ / TERMS</text>';
+   var terms=['Սույն քարտը '+( ISS.org.split('·')[0].trim())+'-ի սեփականությունն է։','Փոխանցումը արգելվում է․ օգտագործումը՝ ըստ կանոնների։','Կեղծումը կամ ապօրինի օգտագործումը հետապնդելի է։','Գտնելու դեպքում վերադարձնել թողարկողին։'];
+   terms.forEach(function(t,i){s+='<text x="'+inX+'" y="'+(ty+18+i*15)+'" font-family="system-ui,sans-serif" font-size="'+(land?9:10)+'" fill="#8b97a9">'+esc2(t)+'</text>'});
+   s+=qrGroup(payloadOf(d,hash),W-inX-(land?84:96),H-(land?104:128),(land?80:92));
+   s+='<text x="'+inX+'" y="'+(H-(land?40:54))+'" font-family="monospace" font-size="10" fill="#7f8a99">Verify · ahakobyan001-ai.github.io/vahan</text>';
+   s+='<text x="'+inX+'" y="'+(H-(land?24:36))+'" font-family="system-ui,sans-serif" font-style="italic" font-size="12" fill="#cdd6e2">'+esc2(ISS.org)+'</text>';
+   s+='<rect x="'+inX+'" y="'+(H-(land?18:22))+'" width="'+(inW-(land?90:104))+'" height="8" rx="3" fill="url(#holo)"/>';
+   s+=secOverlay(W,H);s+='</svg>';return s}
   if(th==='idpro'){
    s+='<rect width="560" height="354" rx="16" fill="url(#poly)"/>';
    s+=guilloche(148,214,120,24,8,ac,0.1)+guilloche(148,214,82,16,12,ac,0.1)+guilloche(470,120,70,16,9,ac,0.08);
@@ -8208,6 +8227,7 @@ function vCredential(){
    var photoRow=isCard?'<div style="margin-top:8px;display:flex;gap:7px;align-items:center"><label class="btn" style="cursor:pointer;flex:1;text-align:center">📷 Նկար վերբեռնել<input id="crPhoto" type="file" accept="image/*" style="display:none"></label>'+(st.photo?'<button class="btn" id="crPhotoX" style="border-color:#5a2a2e;color:#ef8089">✕</button>':'')+'</div>':'';
    var palBtns=PALETTES.map(function(p){return '<span class="credPal" data-c="'+p[1]+'" title="'+esc2(p[0])+'" style="cursor:pointer;width:22px;height:22px;border-radius:50%;display:inline-block;background:'+p[1]+';border:2px solid '+(st.accent===p[1]?'#fff':'transparent')+';box-shadow:0 0 0 1px #243247"></span>'}).join('');
    var secToggles=[['guilloche','Guilloche'],['micro','Microprint'],['holo','Holographic'],['uv','UV-mark'],['rosette','Rosette seal']].map(function(sd){return '<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" class="credSec" data-k="'+sd[0]+'"'+(st.sec[sd[0]]?' checked':'')+'> '+sd[1]+'</label>'}).join('');
+   var sideRow=isCard?'<div style="margin-top:8px;display:flex;gap:6px;align-items:center"><span style="font-size:11px;color:var(--muted)">Կողմ՝</span><span class="credSide" data-s="front" style="cursor:pointer;font-size:12px;padding:5px 13px;border-radius:14px;border:1px solid '+(st.side==='front'?st.accent:'#243247')+';color:'+(st.side==='front'?'#bcd4f5':'var(--muted)')+'">🪪 Առջև</span><span class="credSide" data-s="back" style="cursor:pointer;font-size:12px;padding:5px 13px;border-radius:14px;border:1px solid '+(st.side==='back'?st.accent:'#243247')+';color:'+(st.side==='back'?'#bcd4f5':'var(--muted)')+'">🔄 Հետև</span></div>':'';
    var fld=function(id,lab,val,ph){return '<label style="display:block;font-size:11px;color:var(--muted);margin:8px 0 3px">'+lab+'</label><input id="'+id+'" value="'+esc2(val).replace(/"/g,'&quot;')+'" placeholder="'+(ph||'')+'" style="width:100%;background:var(--panel2);border:1px solid #243247;border-radius:7px;color:var(--txt);padding:8px 10px;font-size:13px">'}
    body='<div style="display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start">'
     +'<div style="background:var(--panel);border:1px solid #16202e;border-radius:10px;padding:14px">'
@@ -8215,7 +8235,7 @@ function vCredential(){
      +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin:12px 0 6px">ԴԻԶԱՅՆ-ԹԵՄԱ</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+themeBtns+'</div>'
      +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin:12px 0 6px">ԳՈՒՅՆ · 16 պալիտրա</div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">'+palBtns+'</div>'
      +'<div style="font-size:11px;color:var(--muted2);letter-spacing:1px;margin:12px 0 6px">🛡 ՊԱՇՏՊԱՆԻՉ ՇԵՐՏԵՐ</div><div style="display:flex;gap:12px;flex-wrap:wrap">'+secToggles+'</div>'
-     +photoRow
+     +photoRow+sideRow
      +fld('crH','Անուն Ազգանուն (կրող)',d_holder())
      +fld('crR','Դեր / կարգավիճակ',st.role)
      +fld('crT','Ծրագիր / դասընթաց / կոչում',st.title)
@@ -8290,7 +8310,9 @@ function vCredential(){
     +'<div style="font-size:14px;font-weight:700;margin-bottom:4px">🏷 Թողարկողի տվյալներ</div>'
     +'<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Սա ես ես՝ վկայագրի օրինական թողարկողը։ Այս անունն է դրվում ամեն փաստաթղթի վրա։</div>'
     +fi('isOrg','Կազմակերպություն / թողարկող',ISS.org)+fi('isSign','Ստորագրող անձ',ISS.sign)+fi('isRole','Պաշտոն',ISS.role)
-    +'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="isSave" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել</button></div>'
+    +'<label style="display:block;font-size:11px;color:var(--muted);margin:12px 0 5px">Լոգո (brand) — երևում է վկայականների վրա</label>'
+    +'<div style="display:flex;gap:10px;align-items:center">'+(ISS.logo?'<img src="'+ISS.logo+'" style="height:44px;width:44px;object-fit:contain;background:#f3f0e6;border:1px solid #243247;border-radius:8px;padding:3px">':'<div style="height:44px;width:44px;background:#0a0d14;border:1px solid #243247;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5f6b7a;font-size:20px">🛡</div>')+'<label class="btn" style="cursor:pointer">🖼 Լոգո վերբեռնել<input id="isLogo" type="file" accept="image/*" style="display:none"></label>'+(ISS.logo?'<button class="btn" id="isLogoX" style="border-color:#5a2a2e;color:#ef8089">✕</button>':'')+'</div>'
+    +'<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="isSave" style="border-color:#49c08a;color:#9fe8c0">💾 Պահել</button></div>'
    +'</div>';
   }
   el.innerHTML='<div style="font-family:system-ui,sans-serif"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><h2 style="margin:0;font-size:20px">📜 Վկայագրի ստուդիա</h2><span style="font-size:12px;color:var(--muted)">դու՝ թողարկող · ստուգելի, ոչ կեղծ</span></div>'+tabs+'<div style="background:#0a0d14;border:1px solid #243247;border-radius:0 10px 10px 10px;padding:16px">'+body+'</div></div>';
@@ -8321,6 +8343,7 @@ function vCredential(){
   document.querySelectorAll('.tplCard').forEach(function(x){x.onclick=function(){var t=TPLS[+x.getAttribute('data-i')];if(!t)return;st.type=t.t;st.theme=t.th;st.accent=t.a;st.title=t.ti||st.title;if(t.b)st.body=t.b;st.role=t.r||st.role;if(TYPES[st.type].layout!=='card')st.photo='';st.tab='make';render();if(window.toast)toast('Շաբլոնը բեռնվեց՝ '+t.n)}});
   document.querySelectorAll('.credPal').forEach(function(x){x.onclick=function(){st.accent=x.getAttribute('data-c');if(g('crA'))g('crA').value=st.accent;render()}});
   document.querySelectorAll('.credSec').forEach(function(x){x.onchange=function(){st.sec[x.getAttribute('data-k')]=x.checked;refreshPrev()}});
+  document.querySelectorAll('.credSide').forEach(function(x){x.onclick=function(){st.side=x.getAttribute('data-s');render()}});
   var cph=g('crPhoto');if(cph)cph.onchange=function(){var f=cph.files&&cph.files[0];if(!f)return;if(f.size>3500000){if(window.toast)toast('Նկարը շատ մեծ է (max 3.5MB)');return}var fr=new FileReader();fr.onload=function(){st.photo=fr.result;render()};fr.readAsDataURL(f)};
   if(g('crPhotoX'))g('crPhotoX').onclick=function(){st.photo='';render()};
   if(g('crBatchGo'))g('crBatchGo').onclick=function(){var raw=(g('crBatch').value||'').split('\n').map(function(l){return l.trim()}).filter(Boolean);if(!raw.length){if(window.toast)toast('Ցուցակը դատարկ է');return}var reg=loadReg();var n=0;raw.forEach(function(l){var parts=l.split(',');var nm=parts[0].trim();var rl=parts[1]?parts[1].trim():st.role;if(!nm)return;var serial=genSerial();var rec={serial:serial,type:st.type,holder:nm,role:rl,title:st.title,body:st.body,date:st.date,org:ISS.org,sign:ISS.sign};rec.hash=credHash([rec.type,rec.holder,rec.role,rec.title,rec.body,rec.date,rec.org,rec.sign,rec.serial].join('¦'));rec.ts=Date.now();reg.push(rec);n++});saveReg(reg);var out=g('crBatchOut');if(out)out.innerHTML='<span style="color:#8fe6a8">✓ Թողարկվեց '+n+' վկայագիր · գրանցված ռեգիստրում</span>';if(window.toast)toast('✓ '+n+' վկայագիր թողարկվեց')};
@@ -8346,7 +8369,9 @@ function vCredential(){
   document.querySelectorAll('.credDel').forEach(function(x){x.onclick=function(){var s=x.getAttribute('data-s');var reg=loadReg().filter(function(r){return r.serial!==s});saveReg(reg);render()}});
   if(g('crExp'))g('crExp').onclick=function(){vahanDL('vahan-cred-registry.json',JSON.stringify(loadReg(),null,2),'application/json')};
   if(g('crClr'))g('crClr').onclick=function(){if(confirm('Մաքրե՞լ ամբողջ ռեգիստրը'))  {saveReg([]);render()}};
-  if(g('isSave'))g('isSave').onclick=function(){ISS={org:g('isOrg').value||ISS.org,sign:g('isSign').value||ISS.sign,role:g('isRole').value||ISS.role,accent:ISS.accent};saveIss(ISS);if(window.toast)toast('Թողարկողը պահված է');st.tab='make';render()};
+  var ilg=g('isLogo');if(ilg)ilg.onchange=function(){var f=ilg.files&&ilg.files[0];if(!f)return;if(f.size>2000000){if(window.toast)toast('Լոգոն շատ մեծ է (max 2MB)');return}var fr=new FileReader();fr.onload=function(){ISS.logo=fr.result;saveIss(ISS);render()};fr.readAsDataURL(f)};
+  if(g('isLogoX'))g('isLogoX').onclick=function(){ISS.logo='';saveIss(ISS);render()};
+  if(g('isSave'))g('isSave').onclick=function(){ISS={org:g('isOrg').value||ISS.org,sign:g('isSign').value||ISS.sign,role:g('isRole').value||ISS.role,accent:ISS.accent,logo:ISS.logo||''};saveIss(ISS);if(window.toast)toast('Թողարկողը պահված է');st.tab='make';render()};
  }
  try{var mv=(location.hash||'').match(/verify=([A-Za-z0-9-]+)/);if(mv){st.tab='verify'}}catch(e){}
  render();
