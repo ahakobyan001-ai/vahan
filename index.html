@@ -908,6 +908,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="soc"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="8.5" y="16" width="7" height="5" rx="1"/><path d="M6.5 8v4h11V8M12 12v4"/></svg><span class="label">SOC Topology</span><span class="badge">NEW</span></div>
     <div class="nav-section">🧠 Agent OS</div>
     <div class="nav-item" data-v="agentos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="19" cy="18" r="1.6"/><path d="M9.5 10.5 6 7M14.5 10.5 18 7M9.5 13.5 6 17M14.5 13.5 18 17"/></svg><span class="label">Company Brain</span><span class="badge">NEW</span></div>
+    <div class="nav-item" data-v="grok"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-8 4 5"/><circle cx="8" cy="11" r="1.4"/><circle cx="12" cy="15" r="1.4"/><circle cx="17" cy="7" r="1.4"/></svg><span class="label">AI Trading Desk</span><span class="badge">SIM</span></div>
     <div class="nav-section">📜 Վկայագրեր</div>
     <div class="nav-item" data-v="cred"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2.2"/><path d="M13 8h5M13 11h5M5.5 15h9"/><path d="M16 17l1.5 3 1.2-1.2 1.6.5L18.8 16"/></svg><span class="label">Վկայագրի ստուդիա</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="netdesign"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg><span class="label">Ցանցի նախագծում</span><span class="badge p">STUDIO</span></div>
@@ -4213,7 +4214,7 @@ function vNetDesign(){
  render();
  try{if(localStorage.getItem('vahan_open3d')==='1'){localStorage.removeItem('vahan_open3d');setTimeout(function(){building3D()},250)}}catch(e){}
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC,cred:vCredential,agentos:vAgentOS};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC,cred:vCredential,agentos:vAgentOS,grok:vGrokBot};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -8458,6 +8459,90 @@ function vCredential(){
  render();
  try{var mv2=(location.hash||'').match(/verify=([A-Za-z0-9-]+)/);if(mv2&&g('crVin')){g('crVin').value=mv2[1];doVerify(mv2[1])}}catch(e){}
  if(!window.qrcode){var qs=document.createElement('script');qs.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';qs.onload=function(){if(st.tab==='make'&&g('crPrev'))g('crPrev').innerHTML=previewHTML(st)};document.head.appendChild(qs)}
+}
+function vGrokBot(){
+ var el=document.getElementById('view');
+ var AG=[['CHIEF','#b49cf0'],['SCOUT','#5fd0ff'],['RUG','#f0a0c0'],['WHALE','#5f8fd0'],['SNIPER','#ef6b73'],['RISK','#49c08a'],['EXIT','#9fd0b0'],['SHILL','#c0a0f0'],['SIGNAL','#8fd0ff'],['JOURNAL','#aab4c4']];
+ var PAIRS=['KRAKEN/SOL','LUMA/USDT','PEPE2/SOL','GROK/USDT','MOON/SOL'];
+ var S={pair:PAIRS[0],price:0.0072,candles:[],cash:110,start:110,pos:null,peak:110,realized:0,hardStop:-15,veto:true,run:true,scanned:1501,tp:0,sig:false,pump:0,tick:0,log:[],trades:[],eq:[],aAct:{}};
+ var R=function(n){return Math.floor(Math.random()*n)};
+ function fmtp(p){return p<0.01?p.toFixed(6):p<1?p.toFixed(4):p.toFixed(2)}
+ function fmtm(v){return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2})}
+ function nowT(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+ function equity(){return S.cash+(S.pos?S.pos.stake*(S.price/S.pos.entry):0)}
+ (function(){var p=S.price;for(var i=0;i<52;i++){var o=p;p=p*(1+(Math.random()-0.5)*0.02);var h=Math.max(o,p)*(1+Math.random()*0.006),l=Math.min(o,p)*(1-Math.random()*0.006);S.candles.push({o:o,h:h,l:l,c:p,v:20+Math.random()*40})}S.price=p})();
+ function plog(ag,m,c){S.log.unshift({t:nowT(),ag:ag,m:m,c:c||'#8fa6c2'});if(S.log.length>50)S.log.pop();S.aAct[ag]=S.tick}
+ function act(ag){S.aAct[ag]=S.tick}
+ function enter(){var stake=S.cash*0.92;S.pos={entry:S.price,stake:stake};S.cash-=stake;S.tp=40+R(95);act('SNIPER');plog('SNIPER',S.pair.split('/')[0]+' entered @ '+fmtp(S.price),'#ef6b73')}
+ function exit(msg,c){S.cash+=S.pos.stake*(S.price/S.pos.entry);S.pos=null;act('EXIT');plog('EXIT',msg,c);plog('JOURNAL','Balance saved','#aab4c4')}
+ function tick(){S.tick++;if(!S.run){draw();return}
+  if(S.pump<=0&&Math.random()<0.035){S.pump=9+R(12);S.sig=true;act('SIGNAL');act('SCOUT');plog('SIGNAL','Volume ×'+(4+R(5))+' — '+S.pair.split('/')[0]+' detected','#8fd0ff');plog('SCOUT',S.pair.split('/')[0]+' flow rising','#5fd0ff')}
+  var drift=S.pump>0?0.012+Math.random()*0.03:(Math.random()-0.49)*0.012;if(S.pump>0)S.pump--;
+  S.price=Math.max(1e-6,S.price*(1+drift));
+  var k=S.candles[S.candles.length-1];k.c=S.price;k.h=Math.max(k.h,S.price);k.l=Math.min(k.l,S.price);k.v+=(S.pump>0?6+Math.random()*10:1+Math.random()*3);
+  if(S.tick%8===0){S.candles.push({o:S.price,h:S.price,l:S.price,c:S.price,v:10+Math.random()*20});if(S.candles.length>64)S.candles.shift();S.eq.push(equity());if(S.eq.length>80)S.eq.shift()}
+  S.scanned+=R(3);
+  if(S.sig&&!S.pos){if(S.veto&&Math.random()<0.13){act('RISK');plog('RISK','VETO — constitution block','#49c08a');S.sig=false}else{enter();S.sig=false}}
+  if(S.pos){var g=(S.price/S.pos.entry-1)*100;if(g>=S.tp)exit('Sold at +'+g.toFixed(0)+'%','#9fd0b0');else if(g<=S.hardStop)exit('Hard-stop '+g.toFixed(0)+'%','#ef4e58')}
+  if(Math.random()<0.6){var side=Math.random()<0.5;S.trades.unshift({p:S.price*(1+(Math.random()-0.5)*0.002),s:50+R(900),t:nowT()+':'+('0'+R(60)).slice(-2),b:side});if(S.trades.length>14)S.trades.pop()}
+  if(Math.random()<0.04){act('WHALE');plog('WHALE','large wallet '+(Math.random()<0.5?'accumulating':'distributing'),'#5f8fd0')}
+  if(Math.random()<0.03){act('RUG');plog('RUG','liquidity check ✓ safe','#f0a0c0')}
+  S.peak=Math.max(S.peak,equity());
+  draw();if(S.tick%3===0){renderStats();renderBook();renderTrades();renderLog();renderAgents()}
+ }
+ function draw(){var cv=document.getElementById('gkChart');if(!cv)return;var ctx=cv.getContext('2d');var DPR=Math.min(2,devicePixelRatio||1);var r=cv.getBoundingClientRect();if(cv.width!==Math.round(r.width*DPR)){cv.width=r.width*DPR;cv.height=r.height*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}var W=r.width,H=r.height;ctx.clearRect(0,0,W,H);
+  var cw=Math.max(6,Math.min(11,(W-60)/Math.max(1,S.candles.length))),n=Math.min(S.candles.length,Math.floor((W-60)/cw)),cs=S.candles.slice(-n);
+  var volH=H*0.2,chH=H-volH-8,hi=-1e9,lo=1e9,mv=1;cs.forEach(function(k){hi=Math.max(hi,k.h);lo=Math.min(lo,k.l);mv=Math.max(mv,k.v)});var pad=(hi-lo)*0.08||hi*0.1;hi+=pad;lo-=pad;
+  var X=function(i){return 6+i*cw},Y=function(p){return 6+(hi-p)/(hi-lo||1)*chH};
+  ctx.strokeStyle='rgba(255,255,255,.04)';ctx.fillStyle='#64707e';ctx.font='9px monospace';ctx.textAlign='left';
+  for(var gl=0;gl<4;gl++){var yy=6+chH*gl/3;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.fillText(fmtp(hi-(hi-lo)*gl/3),W-52,yy+9)}
+  cs.forEach(function(k,i){var vh=k.v/mv*volH;ctx.fillStyle=k.c>=k.o?'rgba(38,166,154,.45)':'rgba(239,83,80,.45)';ctx.fillRect(X(i)-cw/2+1,H-vh,cw-2,vh)});
+  cs.forEach(function(k,i){var up=k.c>=k.o,col=up?'#26a69a':'#ef5350';ctx.strokeStyle=col;ctx.fillStyle=col;var x=X(i);ctx.beginPath();ctx.moveTo(x,Y(k.h));ctx.lineTo(x,Y(k.l));ctx.stroke();var yo=Y(k.o),yc=Y(k.c),top=Math.min(yo,yc),hh=Math.max(1,Math.abs(yc-yo));ctx.fillRect(x-cw/2+1,top,cw-2,hh)});
+  ctx.strokeStyle='#e0a84e';ctx.lineWidth=1.1;ctx.beginPath();for(var i=6;i<cs.length;i++){var m=0;for(var j=0;j<7;j++)m+=cs[i-j].c;m/=7;var x=X(i),y=Y(m);i===6?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+  var lp=cs[cs.length-1].c,ly=Y(lp);ctx.strokeStyle='rgba(120,200,160,.5)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(W,ly);ctx.stroke();ctx.setLineDash([]);
+  if(S.pos){var ey=Y(S.pos.entry);ctx.strokeStyle='rgba(239,107,115,.6)';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,ey);ctx.lineTo(W,ey);ctx.stroke();ctx.setLineDash([])}
+  var hot=document.getElementById('gkHot');if(hot)hot.style.opacity=S.pump>0?'1':'0';
+ }
+ function renderStats(){var eq=equity(),pnl=eq-S.start,roi=(eq/S.start-1)*100,dd=(eq/S.peak-1)*100;
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.innerHTML=v};
+  set('gkEq',fmtm(eq));set('gkPnl',(pnl>=0?'+':'')+fmtm(pnl));var pe=document.getElementById('gkPnl');if(pe)pe.style.color=pnl>=0?'#26de81':'#ef5350';
+  set('gkRoi',(roi>=0?'+':'')+roi.toFixed(2)+'%');set('gkStack',(eq/S.start).toFixed(2)+'×');set('gkScan',S.scanned.toLocaleString());set('gkDd',dd.toFixed(1)+'%');
+  set('gkStat',S.pos?'<span style="color:#ef6b73">IN POSITION</span>':'<span style="color:#26de81">SCANNING</span>');
+  set('gkPx',fmtp(S.price));var pxe=document.getElementById('gkPx');if(pxe)pxe.style.color=S.candles[S.candles.length-1].c>=S.candles[S.candles.length-1].o?'#26de81':'#ef5350';
+  var cv=document.getElementById('gkEqc');if(cv&&S.eq.length>1){var ctx=cv.getContext('2d');var DPR=Math.min(2,devicePixelRatio||1);var r=cv.getBoundingClientRect();if(cv.width!==Math.round(r.width*DPR)){cv.width=r.width*DPR;cv.height=r.height*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}var W=r.width,H=r.height;ctx.clearRect(0,0,W,H);var mn=Math.min.apply(0,S.eq),mx=Math.max.apply(0,S.eq);ctx.beginPath();S.eq.forEach(function(v,i){var x=i/(S.eq.length-1)*W,y=H-4-(v-mn)/(mx-mn||1)*(H-8);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#26de81';ctx.lineWidth=1.5;ctx.stroke();ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle='rgba(38,222,129,.12)';ctx.fill()}
+ }
+ function renderAgents(){AG.forEach(function(a){var e=document.getElementById('ga_'+a[0]);if(!e)return;var on=S.tick-(S.aAct[a[0]]||-99)<6;e.style.boxShadow=on?'0 0 14px '+a[1]:'none';e.style.opacity=on?'1':'0.55';var d=document.getElementById('gd_'+a[0]);if(d)d.style.background=on?a[1]:'#2a3443'})}
+ function renderBook(){var e=document.getElementById('gkBook');if(!e)return;var p=S.price,h='';for(var i=8;i>=1;i--){var pr=p*(1+i*0.0006),sz=(20+R(900));h+='<div style="display:grid;grid-template-columns:1fr 1fr;font-size:10px;font-family:monospace;color:#ef5350"><span>'+fmtp(pr)+'</span><span style="text-align:right">'+sz.toLocaleString()+'</span></div>'}h+='<div style="font-family:monospace;font-size:12px;color:#26de81;padding:3px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin:2px 0">'+fmtp(p)+' ↑</div>';for(var i=1;i<=8;i++){var pr=p*(1-i*0.0006),sz=(20+R(900));h+='<div style="display:grid;grid-template-columns:1fr 1fr;font-size:10px;font-family:monospace;color:#26a69a"><span>'+fmtp(pr)+'</span><span style="text-align:right">'+sz.toLocaleString()+'</span></div>'}e.innerHTML=h}
+ function renderTrades(){var e=document.getElementById('gkTrades');if(!e)return;e.innerHTML=S.trades.map(function(t){return '<div style="display:grid;grid-template-columns:1fr 54px 48px;font-size:10px;font-family:monospace"><span style="color:'+(t.b?'#26a69a':'#ef5350')+'">'+fmtp(t.p)+'</span><span style="text-align:right;color:#9fb3c8">'+t.s+'</span><span style="text-align:right;color:#64707e">'+t.t+'</span></div>'}).join('')}
+ function renderLog(){var e=document.getElementById('gkLog');if(!e)return;e.innerHTML=S.log.slice(0,12).map(function(l){return '<div style="display:grid;grid-template-columns:42px 60px 1fr;gap:6px;font-size:11px;padding:3px 0;border-bottom:1px solid #141a26"><span style="color:#64707e;font-family:monospace">'+l.t+'</span><span style="color:'+l.c+';font-weight:700">'+l.ag+'</span><span style="color:#c8d2de">'+l.m+'</span></div>'}).join('')}
+ function layout(){
+  el.innerHTML='<style>.gk-orb{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .3s;position:relative}.gk-orb b{position:absolute;bottom:-15px;font-size:8.5px;color:#8fa6c2;font-weight:700;letter-spacing:.3px}.gk-pan{background:#0b0f17;border:1px solid #1a2433;border-radius:11px;padding:11px}.gk-st b{font-size:20px;font-family:monospace;display:block}.gk-st span{font-size:9.5px;color:#64707e}</style>'
+   +'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0;font-size:19px">🤖 AI Trading Desk <span style="font-size:11px;color:#64707e">· multi-agent</span></h2><select id="gkPair" style="background:var(--panel2);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:6px 9px;font-size:12px">'+PAIRS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select><span id="gkPx" style="font-family:monospace;font-size:16px;font-weight:800">'+fmtp(S.price)+'</span><span style="margin-left:auto;background:#2a1518;border:1px solid #5a2b2b;color:#f4a73b;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px">⚠ ՍԻՄՈՒԼՅԱՑԻԱ · paper · ոչ իրական բորսա/գումար</span></div>'
+   +'<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start">'
+    +'<div class="gk-pan" style="padding:0;position:relative"><div style="position:absolute;top:10px;left:12px;z-index:2"><div style="font-size:12px;font-weight:800;color:#cfe3d8">'+S.pair+' <span style="color:#64707e;font-weight:400">· grok scanning</span></div><div id="gkHot" style="transition:opacity .3s;opacity:0;margin-top:5px;background:rgba(239,83,80,.14);border:1px solid #ef5350;border-radius:8px;padding:4px 9px;font-size:10px;color:#ef8a8f;font-weight:700;display:inline-block">🔴 HOT SIGNAL · SNIPER QUEUED</div></div><canvas id="gkChart" style="width:100%;height:340px;display:block"></canvas></div>'
+    +'<div style="display:flex;flex-direction:column;gap:12px">'
+     +'<div class="gk-pan"><div style="font-size:10px;color:#64707e;letter-spacing:1px;margin-bottom:4px">WALLET EQUITY</div><div id="gkEq" style="font-size:30px;font-weight:800;color:#26de81;font-family:monospace;letter-spacing:-1px">$110.00</div><div style="display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:12px">Net P&L <b id="gkPnl" style="font-family:monospace">+$0.00</b></span><span id="gkStat" style="font-size:11px;font-weight:700">SCANNING</span></div><canvas id="gkEqc" style="width:100%;height:60px;display:block;margin-top:8px"></canvas>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px" class="gk-st"><div><b id="gkRoi" style="color:#26de81">+0%</b><span>ROI</span></div><div><b id="gkStack">1.00×</b><span>Stack</span></div><div><b id="gkScan">1,501</b><span>Scanned</span></div><div><b id="gkDd" style="color:#f4a73b">0%</b><span>Drawdown</span></div><div><b style="color:#ef5350">'+S.hardStop+'%</b><span>Hard stop</span></div><div><b style="color:#26de81">ON</b><span>Veto</span></div></div></div>'
+     +'<div class="gk-pan"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="gkRun" style="border-color:#26a69a;color:#8fe6c0">⏸ Pause</button><button class="btn" id="gkReset">↺ Reset</button><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px">Hard-stop <input id="gkHs" type="number" value="-15" style="width:52px;background:var(--panel2);border:1px solid var(--line2);color:var(--txt);border-radius:6px;padding:4px"></label><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><input id="gkVeto" type="checkbox" checked> Veto constitution</label></div></div>'
+    +'</div>'
+   +'</div>'
+   +'<div class="gk-pan" style="margin-top:12px"><div style="font-size:10px;color:#64707e;letter-spacing:1px;margin-bottom:14px">AI DESK · 10 AGENTS</div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:6px">'+AG.map(function(a){return '<div style="text-align:center;position:relative"><div class="gk-orb" id="ga_'+a[0]+'" style="background:radial-gradient(circle at 35% 30%,'+a[1]+'55,'+a[1]+'22)"><span style="width:16px;height:16px;border-radius:50%;background:'+a[1]+'" id="gd_'+a[0]+'"></span><b>'+a[0]+'</b></div></div>'}).join('')+'</div></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-top:12px">'
+    +'<div class="gk-pan"><div style="font-size:12px;font-weight:700;color:#cfe3d8;margin-bottom:8px">📘 Order Book</div><div id="gkBook"></div></div>'
+    +'<div class="gk-pan"><div style="font-size:12px;font-weight:700;color:#cfe3d8;margin-bottom:8px">💱 Market Trades</div><div id="gkTrades" style="max-height:230px;overflow:hidden"></div></div>'
+    +'<div class="gk-pan"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;font-weight:700;color:#cfe3d8">🧾 Grok Bot · log</span><span style="font-size:10px;color:#26de81">● 10 agents</span></div><div id="gkLog" style="max-height:230px;overflow:hidden"></div></div>'
+   +'</div>'
+   +'<div style="margin-top:10px;font-size:10.5px;color:#64707e">🔒 Paper-trading սիմուլյատոր · սինթետիկ գին ու P&L · ոչ մի իրական բորսա, դրամապանակ կամ գործարք չի կատարվում։ Scenario-replay կրթական նպատակով։</div>';
+ }
+ function wire(){
+  var run=document.getElementById('gkRun');if(run)run.onclick=function(){S.run=!S.run;run.innerHTML=S.run?'⏸ Pause':'▶ Start';run.style.borderColor=S.run?'#26a69a':'#f4a73b'};
+  var rs=document.getElementById('gkReset');if(rs)rs.onclick=function(){S.cash=S.start;S.pos=null;S.realized=0;S.peak=S.start;S.log=[];S.eq=[];S.scanned=1501;plog('CHIEF','Session reset · $'+S.start,'#b49cf0');renderStats()};
+  var hs=document.getElementById('gkHs');if(hs)hs.onchange=function(){S.hardStop=Math.min(-1,+hs.value||-15)};
+  var vt=document.getElementById('gkVeto');if(vt)vt.onchange=function(){S.veto=vt.checked};
+  var pr=document.getElementById('gkPair');if(pr)pr.onchange=function(){S.pair=pr.value;plog('CHIEF','Switched to '+S.pair,'#b49cf0')};
+ }
+ layout();wire();plog('CHIEF','Desk online · 10 agents · $'+S.start,'#b49cf0');renderStats();renderBook();renderTrades();renderLog();renderAgents();draw();
+ viewTimers.push(setInterval(tick,260));
 }
 function vAgentOS(){
  var el=document.getElementById('view');var sub=window.__aosSub||'brain';
