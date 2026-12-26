@@ -911,6 +911,7 @@ body{font-family:var(--font-ui)}
     <div class="nav-item" data-v="grok"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-8 4 5"/><circle cx="8" cy="11" r="1.4"/><circle cx="12" cy="15" r="1.4"/><circle cx="17" cy="7" r="1.4"/></svg><span class="label">AI Trading Desk</span><span class="badge">SIM</span></div>
     <div class="nav-item" data-v="artex"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="19" cy="15" r="2"/><path d="M7 12 10 7M7 12 10 17M14 6.5 17 8.5M14 17.5 17 15.5"/></svg><span class="label">ARTEX · Autonomous</span><span class="badge">SIM</span></div>
     <div class="nav-item" data-v="attck"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="12" height="4" rx="1"/><rect x="3" y="16" width="16" height="4" rx="1"/></svg><span class="label">MITRE ATT&CK</span><span class="badge">SIEM</span></div>
+    <div class="nav-item" data-v="toolkit"><svg viewBox="0 0 24 24"><path d="M14 7l3-3 4 4-3 3M4 20l7-7M14 7l-10 10 3 3 10-10M14 7l3 3"/></svg><span class="label">Mega Toolkit</span><span class="badge">80+</span></div>
     <div class="nav-section">📜 Վկայագրեր</div>
     <div class="nav-item" data-v="cred"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2.2"/><path d="M13 8h5M13 11h5M5.5 15h9"/><path d="M16 17l1.5 3 1.2-1.2 1.6.5L18.8 16"/></svg><span class="label">Վկայագրի ստուդիա</span><span class="badge">NEW</span></div>
     <div class="nav-item" data-v="netdesign"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg><span class="label">Ցանցի նախագծում</span><span class="badge p">STUDIO</span></div>
@@ -4216,7 +4217,7 @@ function vNetDesign(){
  render();
  try{if(localStorage.getItem('vahan_open3d')==='1'){localStorage.removeItem('vahan_open3d');setTimeout(function(){building3D()},250)}}catch(e){}
 }
-const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC,cred:vCredential,agentos:vAgentOS,grok:vGrokBot,artex:vArtex,attck:vAttck};
+const VIEWS={overview:vOverview,netdesign:vNetDesign,hyper:vHyper,grc:vGRC,ir:vIR,forensics:vForensics,cloud:vCloud,map:vMap,siem:vSiem,intel:vIntel,vuln:vVuln,ipintel:vIp,incidents:vInc,ai:vAi,reports:vReports,connectors:vConnectors,defense:vDefense,trace:vTrace,asn:vAsn,osint:vOsint,search:vSearch,apt:vApt,image:vImage,geo:vGeo,cams:vCams,tools:vTools,learn:vLearn,users:vUsers,graph:vGraph,aicore:vAiCore,command:vCommand,deck:vDeck,monitor:vMonitor,ping:vPing,social:vSocial,dark:vDark,socmap:vSocMap,tokens:vTokens,livegraph:vLiveGraph,flights:vFlights,arsenal:vArsenal,wiretap:vWiretap,sniffer:vSniffer,astra:vAstra,hooks:vHooks,brain:vBrain,soc:vSOC,cred:vCredential,agentos:vAgentOS,grok:vGrokBot,artex:vArtex,attck:vAttck,toolkit:vToolkit};
 function go(v){location.hash=v}
 /* Ոչ մի արտաքին հղում. #view-ի ցանկացած target=_blank բացվում է ներսում (Զինանոց) */
 document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.closest('#view')){e.preventDefault();e.stopPropagation();try{toast('Այս գործիքն այժմ ներսում է՝ Զինանոց')}catch(_){}go('arsenal')}},true);
@@ -8461,6 +8462,125 @@ function vCredential(){
  render();
  try{var mv2=(location.hash||'').match(/verify=([A-Za-z0-9-]+)/);if(mv2&&g('crVin')){g('crVin').value=mv2[1];doVerify(mv2[1])}}catch(e){}
  if(!window.qrcode){var qs=document.createElement('script');qs.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';qs.onload=function(){if(st.tab==='make'&&g('crPrev'))g('crPrev').innerHTML=previewHTML(st)};document.head.appendChild(qs)}
+}
+function vToolkit(){
+ var el=document.getElementById('view');
+ var MOR={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'};
+ var NATO={a:'Alpha',b:'Bravo',c:'Charlie',d:'Delta',e:'Echo',f:'Foxtrot',g:'Golf',h:'Hotel',i:'India',j:'Juliet',k:'Kilo',l:'Lima',m:'Mike',n:'November',o:'Oscar',p:'Papa',q:'Quebec',r:'Romeo',s:'Sierra',t:'Tango',u:'Uniform',v:'Victor',w:'Whiskey',x:'Xray',y:'Yankee',z:'Zulu'};
+ function sha(a,x){return crypto.subtle.digest(a,new TextEncoder().encode(x)).then(function(b){return [].map.call(new Uint8Array(b),function(v){return v.toString(16).padStart(2,'0')}).join('')})}
+ function crc32(s){var crc=~0;for(var i=0;i<s.length;i++){crc^=s.charCodeAt(i);for(var j=0;j<8;j++)crc=(crc>>>1)^(0xEDB88320&-(crc&1))}return ((~crc)>>>0).toString(16).padStart(8,'0')}
+ function roman(n){n=+n;if(!(n>=1&&n<=3999))return 'range 1–3999';var M=[['M',1000],['CM',900],['D',500],['CD',400],['C',100],['XC',90],['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]],r='';M.forEach(function(p){while(n>=p[1]){r+=p[0];n-=p[1]}});return r}
+ function unroman(s){var V={I:1,V:5,X:10,L:50,C:100,D:500,M:1000},t=0;s=s.toUpperCase();for(var i=0;i<s.length;i++){var c=V[s[i]]||0,nx=V[s[i+1]]||0;t+=c<nx?-c:c}return t}
+ function pw(n){n=n||20;var cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*',a=crypto.getRandomValues(new Uint32Array(n)),s='';for(var i=0;i<n;i++)s+=cs[a[i]%cs.length];return s}
+ function rhex(n){var a=crypto.getRandomValues(new Uint8Array(n||16));return [].map.call(a,function(v){return v.toString(16).padStart(2,'0')}).join('')}
+ function entropy(s){if(!s)return '0';var m={},n=s.length;for(var i=0;i<n;i++)m[s[i]]=(m[s[i]]||0)+1;var e=0;for(var k in m){var p=m[k]/n;e-=p*Math.log2(p)}return (e*n).toFixed(1)+' bits · '+e.toFixed(2)+'/char'}
+ function ipInt(s){var p=s.trim().split('.').map(Number);if(p.length!==4)return 'invalid';return (((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3])>>>0}
+ function intIp(n){n=+n>>>0;return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
+ function words(n){n=Math.floor(+n);if(isNaN(n))return 'NaN';if(n===0)return 'zero';var o=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],t=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];function u(x){if(x<20)return o[x];if(x<100)return t[Math.floor(x/10)]+(x%10?'-'+o[x%10]:'');if(x<1000)return o[Math.floor(x/100)]+' hundred'+(x%100?' '+u(x%100):'');if(x<1e6)return u(Math.floor(x/1000))+' thousand'+(x%1000?' '+u(x%1000):'');return u(Math.floor(x/1e6))+' million'+(x%1e6?' '+u(x%1e6):'')}return (n<0?'minus ':'')+u(Math.abs(n))}
+ function lines(x){return x.split(/\r?\n/)}
+ var T=[
+  {c:'Encode',n:'Base64 ↑',ph:'տեքստ',f:function(x){return btoa(unescape(encodeURIComponent(x)))}},
+  {c:'Encode',n:'Base64 ↓',ph:'base64',f:function(x){return decodeURIComponent(escape(atob(x.trim())))}},
+  {c:'Encode',n:'URL ↑',ph:'տեքստ',f:function(x){return encodeURIComponent(x)}},
+  {c:'Encode',n:'URL ↓',ph:'encoded',f:function(x){return decodeURIComponent(x)}},
+  {c:'Encode',n:'HTML ↑',ph:'<tag>',f:function(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}},
+  {c:'Encode',n:'HTML ↓',ph:'&lt;tag&gt;',f:function(x){return x.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')}},
+  {c:'Encode',n:'Hex ↑',ph:'տեքստ',f:function(x){return [].map.call(x,function(c){return c.charCodeAt(0).toString(16).padStart(2,'0')}).join('')}},
+  {c:'Encode',n:'Hex ↓',ph:'hex',f:function(x){return (x.replace(/\s/g,'').match(/.{1,2}/g)||[]).map(function(h){return String.fromCharCode(parseInt(h,16))}).join('')}},
+  {c:'Encode',n:'Binary ↑',ph:'տեքստ',f:function(x){return [].map.call(x,function(c){return c.charCodeAt(0).toString(2).padStart(8,'0')}).join(' ')}},
+  {c:'Encode',n:'Binary ↓',ph:'01000001',f:function(x){return x.trim().split(/\s+/).map(function(b){return String.fromCharCode(parseInt(b,2))}).join('')}},
+  {c:'Encode',n:'ROT13',ph:'տեքստ',f:function(x){return x.replace(/[a-z]/gi,function(c){var b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b)})}},
+  {c:'Encode',n:'Caesar +3',ph:'տեքստ',f:function(x){return x.replace(/[a-z]/gi,function(c){var b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+3)%26+b)})}},
+  {c:'Encode',n:'Atbash',ph:'տեքստ',f:function(x){return x.replace(/[a-z]/gi,function(c){var b=c<='Z'?65:97;return String.fromCharCode(b+25-(c.charCodeAt(0)-b))})}},
+  {c:'Encode',n:'Morse ↑',ph:'տեքստ',f:function(x){return x.toLowerCase().split('').map(function(c){return MOR[c]||''}).join(' ')}},
+  {c:'Encode',n:'NATO phonetic',ph:'տեքստ',f:function(x){return x.toLowerCase().split('').map(function(c){return NATO[c]||c}).join(' ')}},
+  {c:'Encode',n:'Unicode escape',ph:'տեքստ',f:function(x){return [].map.call(x,function(c){return '\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')}).join('')}},
+  {c:'Encode',n:'Reverse hex bytes',ph:'hex',f:function(x){return (x.replace(/\s/g,'').match(/.{1,2}/g)||[]).reverse().join('')}},
+  {c:'Hash',n:'SHA-1',ph:'տեքստ',af:function(x){return sha('SHA-1',x)}},
+  {c:'Hash',n:'SHA-256',ph:'տեքստ',af:function(x){return sha('SHA-256',x)}},
+  {c:'Hash',n:'SHA-384',ph:'տեքստ',af:function(x){return sha('SHA-384',x)}},
+  {c:'Hash',n:'SHA-512',ph:'տեքստ',af:function(x){return sha('SHA-512',x)}},
+  {c:'Hash',n:'CRC32',ph:'տեքստ',f:function(x){return crc32(x)}},
+  {c:'Hash',n:'DJB2',ph:'տեքստ',f:function(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(16)}},
+  {c:'Hash',n:'FNV-1a',ph:'տեքստ',f:function(x){var h=2166136261;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}},
+  {c:'Text',n:'UPPERCASE',ph:'տեքստ',f:function(x){return x.toUpperCase()}},
+  {c:'Text',n:'lowercase',ph:'տեքստ',f:function(x){return x.toLowerCase()}},
+  {c:'Text',n:'Title Case',ph:'տեքստ',f:function(x){return x.replace(/\w\S*/g,function(w){return w[0].toUpperCase()+w.slice(1).toLowerCase()})}},
+  {c:'Text',n:'camelCase',ph:'some text',f:function(x){return x.toLowerCase().replace(/[^a-z0-9]+(.)/g,function(_,c){return c.toUpperCase()})}},
+  {c:'Text',n:'snake_case',ph:'some text',f:function(x){return x.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_')}},
+  {c:'Text',n:'kebab-case',ph:'some text',f:function(x){return x.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')}},
+  {c:'Text',n:'Slugify',ph:'Վերնագիր',f:function(x){return x.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}},
+  {c:'Text',n:'Reverse',ph:'տեքստ',f:function(x){return x.split('').reverse().join('')}},
+  {c:'Text',n:'Reverse words',ph:'a b c',f:function(x){return x.split(/\s+/).reverse().join(' ')}},
+  {c:'Text',n:'Word count',ph:'տեքստ',f:function(x){return (x.trim().match(/\S+/g)||[]).length+' words · '+x.length+' chars · '+lines(x).length+' lines'}},
+  {c:'Text',n:'UTF-8 bytes',ph:'տեքստ',f:function(x){return new TextEncoder().encode(x).length+' bytes'}},
+  {c:'Text',n:'Remove spaces',ph:'տեքստ',f:function(x){return x.replace(/\s+/g,'')}},
+  {c:'Text',n:'Collapse spaces',ph:'տեքստ',f:function(x){return x.replace(/\s+/g,' ').trim()}},
+  {c:'Text',n:'Sort lines A→Z',ph:'տող\\nտող',f:function(x){return lines(x).sort().join('\n')}},
+  {c:'Text',n:'Sort numeric',ph:'3\\n1\\n2',f:function(x){return lines(x).sort(function(a,b){return parseFloat(a)-parseFloat(b)}).join('\n')}},
+  {c:'Text',n:'Dedupe lines',ph:'տող\\nտող',f:function(x){return [].slice.call(new Set(lines(x))).join('\n')}},
+  {c:'Text',n:'Shuffle lines',ph:'տող\\nտող',f:function(x){var a=lines(x);for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a.join('\n')}},
+  {c:'Text',n:'Number lines',ph:'տող\\nտող',f:function(x){return lines(x).map(function(l,i){return (i+1)+'. '+l}).join('\n')}},
+  {c:'Text',n:'Remove blank lines',ph:'տող\\n\\nտող',f:function(x){return lines(x).filter(function(l){return l.trim()}).join('\n')}},
+  {c:'Text',n:'Extract emails',ph:'տեքստ',f:function(x){return (x.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[]).join('\n')||'—'}},
+  {c:'Text',n:'Extract URLs',ph:'տեքստ',f:function(x){return (x.match(/https?:\/\/[^\s]+/g)||[]).join('\n')||'—'}},
+  {c:'Text',n:'Extract IPs',ph:'տեքստ',f:function(x){return (x.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g)||[]).join('\n')||'—'}},
+  {c:'Convert',n:'JSON pretty',ph:'{"a":1}',f:function(x){return JSON.stringify(JSON.parse(x),null,2)}},
+  {c:'Convert',n:'JSON minify',ph:'{ "a": 1 }',f:function(x){return JSON.stringify(JSON.parse(x))}},
+  {c:'Convert',n:'JSON keys',ph:'{"a":1,"b":2}',f:function(x){return Object.keys(JSON.parse(x)).join('\n')}},
+  {c:'Convert',n:'CSV → JSON',ph:'a,b\\n1,2',f:function(x){var l=lines(x.trim()),h=l[0].split(',');return JSON.stringify(l.slice(1).map(function(r){var c=r.split(','),o={};h.forEach(function(k,i){o[k.trim()]=c[i]});return o}),null,2)}},
+  {c:'Convert',n:'Hex → Dec',ph:'ff',f:function(x){return parseInt(x.replace(/^0x/,''),16)}},
+  {c:'Convert',n:'Dec → Hex',ph:'255',f:function(x){return (parseInt(x,10)>>>0).toString(16)}},
+  {c:'Convert',n:'Dec → Bin',ph:'10',f:function(x){return parseInt(x,10).toString(2)}},
+  {c:'Convert',n:'Bin → Dec',ph:'1010',f:function(x){return parseInt(x,2)}},
+  {c:'Convert',n:'Dec → Oct',ph:'64',f:function(x){return parseInt(x,10).toString(8)}},
+  {c:'Convert',n:'HEX → RGB',ph:'#3d8bd4',f:function(x){var h=x.replace('#','');return 'rgb('+parseInt(h.slice(0,2),16)+', '+parseInt(h.slice(2,4),16)+', '+parseInt(h.slice(4,6),16)+')'}},
+  {c:'Convert',n:'RGB → HEX',ph:'61,139,212',f:function(x){return '#'+x.split(',').map(function(v){return (+v.trim()).toString(16).padStart(2,'0')}).join('')}},
+  {c:'Convert',n:'Bytes → human',ph:'1536000',f:function(x){var n=+x,u=['B','KB','MB','GB','TB'],i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(2)+' '+u[i]}},
+  {c:'Convert',n:'°C → °F',ph:'36.6',f:function(x){return (+x*9/5+32).toFixed(2)+' °F'}},
+  {c:'Convert',n:'°F → °C',ph:'98',f:function(x){return ((+x-32)*5/9).toFixed(2)+' °C'}},
+  {c:'Convert',n:'km → mi',ph:'10',f:function(x){return (+x*0.621371).toFixed(3)+' mi'}},
+  {c:'Convert',n:'kg → lb',ph:'70',f:function(x){return (+x*2.20462).toFixed(2)+' lb'}},
+  {c:'Convert',n:'Unix → ISO',ph:'1700000000',f:function(x){return new Date(+x*(x.length>10?1:1000)).toISOString()}},
+  {c:'Convert',n:'ISO → Unix',ph:'2026-01-01',f:function(x){return Math.floor(new Date(x).getTime()/1000)}},
+  {c:'Convert',n:'Now → Unix',ph:'(click ▶)',f:function(){return Math.floor(Date.now()/1000)+' · '+new Date().toISOString()}},
+  {c:'Convert',n:'Number commas',ph:'1234567',f:function(x){return (+x).toLocaleString()}},
+  {c:'Convert',n:'Number → words',ph:'1234',f:function(x){return words(x)}},
+  {c:'Convert',n:'Int → Roman',ph:'2026',f:function(x){return roman(x)}},
+  {c:'Convert',n:'Roman → Int',ph:'MMXXVI',f:function(x){return unroman(x)}},
+  {c:'Generate',n:'UUID v4',ph:'(▶)',f:function(){return (crypto.randomUUID?crypto.randomUUID():rhex(16))}},
+  {c:'Generate',n:'Password 20',ph:'(▶)',f:function(){return pw(20)}},
+  {c:'Generate',n:'PIN 6',ph:'(▶)',f:function(){return (''+(crypto.getRandomValues(new Uint32Array(1))[0]%1000000)).padStart(6,'0')}},
+  {c:'Generate',n:'Random hex 32',ph:'(▶)',f:function(){return rhex(16)}},
+  {c:'Generate',n:'Token 64',ph:'(▶)',f:function(){return rhex(32)}},
+  {c:'Generate',n:'Random IP',ph:'(▶)',f:function(){return [0,0,0,0].map(function(){return 1+Math.floor(Math.random()*254)}).join('.')}},
+  {c:'Generate',n:'Random MAC',ph:'(▶)',f:function(){return [0,0,0,0,0,0].map(function(){return Math.floor(Math.random()*256).toString(16).padStart(2,'0')}).join(':')}},
+  {c:'Generate',n:'Random color',ph:'(▶)',f:function(){return '#'+rhex(3)}},
+  {c:'Security',n:'Entropy',ph:'գաղտնաբառ',f:function(x){return entropy(x)}},
+  {c:'Security',n:'Password strength',ph:'գաղտնաբառ',f:function(x){var s=0;if(x.length>=8)s++;if(x.length>=12)s++;if(/[a-z]/.test(x)&&/[A-Z]/.test(x))s++;if(/\d/.test(x))s++;if(/[^a-zA-Z0-9]/.test(x))s++;return ['🔴 շատ թույլ','🟠 թույլ','🟡 միջին','🟢 լավ','💪 ուժեղ','🔒 գեր-ուժեղ'][s]}},
+  {c:'Security',n:'JWT decode',ph:'eyJ...',f:function(x){var p=x.split('.');return 'HEADER\n'+decodeURIComponent(escape(atob(p[0].replace(/-/g,'+').replace(/_/g,'/'))))+'\n\nPAYLOAD\n'+decodeURIComponent(escape(atob(p[1].replace(/-/g,'+').replace(/_/g,'/'))))}},
+  {c:'Security',n:'IP → int',ph:'1.1.1.1',f:function(x){return ipInt(x)}},
+  {c:'Security',n:'Int → IP',ph:'16843009',f:function(x){return intIp(x)}},
+  {c:'Security',n:'Private IP?',ph:'10.0.0.1',f:function(x){return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(x.trim())?'այո · private/loopback':'ոչ · public'}},
+  {c:'Security',n:'CIDR hosts',ph:'24',f:function(x){var b=+x.replace('/','');return b>=0&&b<=32?(b>=31?(b===32?1:2):Math.pow(2,32-b)-2).toLocaleString()+' usable hosts':'/0–/32'}},
+  {c:'Security',n:'Subnet mask',ph:'24',f:function(x){var b=+x.replace('/','');var m=b===0?0:(0xffffffff<<(32-b))>>>0;return intIp(m)}},
+  {c:'Math',n:'Sum lines',ph:'1\\n2\\n3',f:function(x){return lines(x).reduce(function(a,b){return a+(parseFloat(b)||0)},0)}},
+  {c:'Math',n:'Average',ph:'1\\n2\\n3',f:function(x){var a=lines(x).map(parseFloat).filter(function(v){return !isNaN(v)});return (a.reduce(function(s,v){return s+v},0)/a.length).toFixed(4)}},
+  {c:'Math',n:'Min / Max',ph:'3\\n1\\n9',f:function(x){var a=lines(x).map(parseFloat).filter(function(v){return !isNaN(v)});return 'min '+Math.min.apply(0,a)+' · max '+Math.max.apply(0,a)}},
+  {c:'Math',n:'Factorial',ph:'10',f:function(x){var n=+x;if(n<0||n>170)return 'range 0–170';var r=1;for(var i=2;i<=n;i++)r*=i;return r}},
+  {c:'Math',n:'Fibonacci(n)',ph:'20',f:function(x){var n=+x,a=0,b=1;for(var i=0;i<n;i++){var t=a+b;a=b;b=t}return a}},
+  {c:'Math',n:'Prime?',ph:'97',f:function(x){var n=+x;if(n<2)return 'ոչ';for(var i=2;i*i<=n;i++)if(n%i===0)return 'ոչ · ÷'+i;return 'այո · պարզ'}},
+  {c:'Math',n:'GCD (a b)',ph:'48 36',f:function(x){var p=x.trim().split(/\s+/).map(Number),a=p[0],b=p[1];while(b){var t=b;b=a%b;a=t}return a}},
+  {c:'Math',n:'Palindrome?',ph:'տեքստ',f:function(x){var s=x.toLowerCase().replace(/[^a-z0-9ա-ֆ]/gi,'');return s===s.split('').reverse().join('')?'այո':'ոչ'}}
+ ];
+ var cats=[];T.forEach(function(t){if(cats.indexOf(t.c)<0)cats.push(t.c)});
+ function card(t,i){return '<div class="tkc" data-n="'+t.n.toLowerCase()+'" data-c="'+t.c+'"><div class="tkh">'+t.n+'</div><div style="display:flex;gap:5px"><input id="tk_'+i+'" placeholder="'+(t.ph||'')+'" style="flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 8px;font-size:11.5px;font-family:monospace"><button class="btn" id="tkb_'+i+'" style="padding:6px 10px">▶</button></div><div class="tko mono" id="tko_'+i+'"></div></div>'}
+ el.innerHTML='<style>.tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.tkc{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:10px}.tkh{font-size:12px;font-weight:700;margin-bottom:7px;color:#cfe3d8}.tko{font-size:11px;color:#8fe6c0;margin-top:7px;word-break:break-all;max-height:120px;overflow:auto;white-space:pre-wrap;min-height:14px}.tk-cat{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted2);margin:18px 0 8px}</style>'
+  +'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;font-size:19px">🧰 Mega Toolkit</h2><span style="font-size:12px;color:var(--muted)">'+T.length+' client-side գործիք · offline, առանց սերverver</span><input id="tkSearch" placeholder="🔍 որոնել գործիք…" style="margin-left:auto;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--txt);padding:7px 11px;font-size:13px;min-width:200px"></div>'
+  +cats.map(function(cat){return '<div class="tk-cat" data-cat="'+cat+'">'+cat.toUpperCase()+'</div><div class="tk-grid">'+T.map(function(t,i){return t.c===cat?card(t,i):''}).join('')+'</div>'}).join('');
+ function run(i){var inp=document.getElementById('tk_'+i),out=document.getElementById('tko_'+i),t=T[i];if(!out)return;var x=inp?inp.value:'';try{if(t.af){out.textContent='…';t.af(x).then(function(r){out.textContent=r}).catch(function(e){out.textContent='⚠ '+(e.message||e)})}else{out.textContent=String(t.f(x))}}catch(e){out.textContent='⚠ '+(e.message||e)}}
+ T.forEach(function(t,i){var b=document.getElementById('tkb_'+i);if(b)b.onclick=function(){run(i)};var inp=document.getElementById('tk_'+i);if(inp)inp.onkeydown=function(e){if(e.key==='Enter')run(i)}});
+ var sb=document.getElementById('tkSearch');if(sb)sb.oninput=function(){var q=sb.value.toLowerCase();document.querySelectorAll('.tkc').forEach(function(c){var hit=!q||c.getAttribute('data-n').indexOf(q)>=0||c.getAttribute('data-c').toLowerCase().indexOf(q)>=0;c.style.display=hit?'':'none'});document.querySelectorAll('.tk-cat').forEach(function(h){var grid=h.nextElementSibling;var any=grid&&[].some.call(grid.children,function(c){return c.style.display!=='none'});h.style.display=any?'':'none'})};
 }
 function vArtex(){
  var el=document.getElementById('view');var R=function(n){return Math.floor(Math.random()*n)};
