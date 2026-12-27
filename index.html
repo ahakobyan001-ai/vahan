@@ -8333,18 +8333,46 @@ function vWiretap(){
  function normPfx(num){var d=digits(num);if(d.indexOf('374')===0)d=d.slice(3);if(d[0]==='0')d=d.slice(1);return d.slice(0,2)}
  function opOf(num){return OPMAP[normPfx(num)]||'Unknown'}
  function R(n){return Math.floor(Math.random()*n)}
- function cp(){var p=PREFIXES[R(PREFIXES.length)];return {num:'0'+p+' ••'+(''+(1000+R(8999))),op:OPMAP[p]}}
+ function cp(ctx){if(ctx&&ctx.dial&&ctx.country&&ctx.country!=='Armenia'){var op=ctx.ops[R(ctx.ops.length)];return {num:ctx.dial+' ••'+(1000+R(8999)),op:op}}var p=PREFIXES[R(PREFIXES.length)];return {num:'0'+p+' ••'+(''+(1000+R(8999))),op:OPMAP[p]}}
  function now(){return new Date().toLocaleTimeString()}
  var CALL_T=[['ձայն','#49c08a'],['վիդեո','#a78bfa'],['բաց թողնված','#ef6b73'],['կոնֆ.','#f4a73b'],['VoIP','#78a2c8']];
- function genCall(){var c=cp();var t=CALL_T[R(CALL_T.length)];return {ts:now(),dir:R(2)?'↘ մուտք':'↗ ելք',who:c.num,op:c.op,dur:(t[0]==='բաց թողնված'?0:(R(880)+5))+'վ',typ:t[0],tc:t[1]}}
+ function genCall(ctx){var c=cp(ctx);var t=CALL_T[R(CALL_T.length)];return {ts:now(),dir:R(2)?'↘ մուտք':'↗ ելք',who:c.num,op:c.op,dur:(t[0]==='բաց թողնված'?0:(R(880)+5))+'վ',typ:t[0],tc:t[1]}}
  var SMS_OPEN=['Բարև','Ողջույն','Ասա','Լսիր','Ախպեր','Քույրիկ','Привет','Hey','Ալո','Ջա՛ն','Տղա','Ընկեր','Հը՞','Լավ','Ապեր','Բարև ձեզ'];
  var SMS_BODY=['ե՞րբ ես գալիս','ուղարկիր հասցեն','զանգիր ինձ','պայմանավորվեցինք','ճանապարհին եմ','գործը ստացվեց','հանդիպենք կենտրոնում','փաստաթղթերը պատրաստ են','վաղը ժամը քանիսի՞ն','տեսնվենք սրճարանում','գումարը փոխանցեցի','ստացա շնորհակալ եմ','մեքենան դրսում է','չեմ հասցնում','ամեն ինչ կարգին է','զանգը բաց թողեցի','գրիր հենց հասնես','նյութը պատրաստ է','հաշիվը փակեցի','տեղ հասա','սպասում եմ ներքևում','արի շուտ','չստացվեց','հետո կխոսենք','ամեն ինչ օկ է','տոմսերը վերցրի','հանդիպումը հետաձգվեց','պատվերը ուղարկեցի','նոր եմ արթնացել','կապի մեջ մնա'];
  var SMS_END=['','.','!','...','?','‼️',' —'];
  var SMS_EMO=['','','','🙏','👍','🔥','😉','📍','💰','⏰','✅','📞','🚗'];
- function genSms(){var c=cp();var k=R(6);var body;
-   var o=SMS_OPEN[R(SMS_OPEN.length)],b=SMS_BODY[R(SMS_BODY.length)],b2=SMS_BODY[R(SMS_BODY.length)],e=SMS_END[R(SMS_END.length)],em=SMS_EMO[R(SMS_EMO.length)];
-   if(k===0)body='Կոդ՝ '+(100000+R(900000));
-   else if(k===1)body='Հաստատում #'+(10000+R(90000))+' · '+b;
+ var SMSLOC={
+   _en:{o:['Hey','Hi','Yo','Hello','Listen','Bro','Sis','OK'],b:['when are you coming','send the address','call me','deal','on my way','it worked','let\u2019s meet downtown','docs are ready','what time tomorrow','see you at the cafe','sent the money','got it thanks','car is outside','running late','all good','missed your call','text me when you arrive','payload ready','closed the account','arrived'],code:'Code',conf:'Confirmation'},
+   Russia:{o:['Привет','Здравствуй','Слушай','Братан','Сестрёнка','Алло','Друг','Эй','Ок','Да'],b:['когда приедешь','скинь адрес','позвони мне','договорились','я в пути','дело сделано','встретимся в центре','документы готовы','во сколько завтра','увидимся в кафе','перевёл деньги','получил спасибо','машина у подъезда','не успеваю','всё нормально','пропустил звонок','напиши как доедешь','груз готов','счёт закрыл','на месте'],code:'Код',conf:'Подтверждение'},
+   Ukraine:{o:['Привіт','Вітаю','Слухай','Брате','Агов','Друже','Ок','Так'],b:['коли приїдеш','скинь адресу','подзвони мені','домовились','я в дорозі','справу зроблено','зустрінемось у центрі','документи готові','о котрій завтра','побачимось у кафе','переказав гроші','отримав дякую','машина біля під\u2019їзду','не встигаю','все гаразд'],code:'Код',conf:'Підтвердження'},
+   Belarus:{o:['Прывітанне','Слухай','Братка','Агэй','Ок'],b:['калі прыедзеш','скінь адрас','патэлефануй','дамовіліся','я ў дарозе','справа зроблена','сустрэнемся ў цэнтры','дакументы гатовы','у колькі заўтра'],code:'Код',conf:'Пацверджанне'},
+   Georgia:{o:['გამარჯობა','ჰეი','მისმინე','ძმაო','ალო','კაი'],b:['როდის მოდიხარ','გამომიგზავნე მისამართი','დამირეკე','შევთანხმდით','გზაში ვარ','საქმე გაკეთდა','ცენტრში შევხვდეთ','დოკუმენტები მზადაა','ხვალ რომელ საათზე','კაფეში ვნახოთ','ფული გადმოვრიცხე','მივიღე მადლობა'],code:'კოდი',conf:'დადასტურება'},
+   Azerbaijan:{o:['Salam','Hey','Qardaş','Bacı','Alo','Ok'],b:['nə vaxt gəlirsən','ünvanı göndər','mənə zəng et','razılaşdıq','yoldayam','iş tamamdır','mərkəzdə görüşək','sənədlər hazırdır','sabah neçədə','kafedə görüşərik','pulu köçürdüm','aldım sağ ol'],code:'Kod',conf:'Təsdiq'},
+   Turkey:{o:['Selam','Merhaba','Baksana','Kardeşim','Alo','Tamam'],b:['ne zaman geliyorsun','adresi gönder','beni ara','anlaştık','yoldayım','iş tamam','merkezde buluşalım','belgeler hazır','yarın kaçta','kafede görüşürüz','parayı gönderdim','aldım teşekkürler','araba dışarıda','geç kalıyorum'],code:'Kod',conf:'Onay'},
+   Iran:{o:['سلام','درود','گوش کن','داداش','الو','باشه'],b:['کی میای','آدرس رو بفرست','بهم زنگ بزن','قرار شد','تو راهم','کار انجام شد','مرکز همدیگرو ببینیم','مدارک آماده‌ست','فردا ساعت چند','کافه می‌بینمت','پول رو فرستادم','گرفتم مرسی'],code:'کد',conf:'تأیید'},
+   Kazakhstan:{o:['Сәлем','Привет','Тыңда','Бауырым','Алло','Жарайды'],b:['қашан келесің','мекенжайды жібер','маған қоңырау шал','келістік','жолдамын','іс бітті','орталықта кездесейік','құжаттар дайын','ертең сағат нешеде','кафеде көрісеміз','ақшаны аудардым','алдым рахмет'],code:'Код',conf:'Растау'},
+   Uzbekistan:{o:['Salom','Assalomu alaykum','Eshit','Aka','Alo','Mayli'],b:['qachon kelasan','manzilni yubor','menga qo\u2019ng\u2019iroq qil','kelishdik','yo\u2019ldaman','ish bitdi','markazda uchrashamiz','hujjatlar tayyor','ertaga soat nechida','kafeda ko\u2019rishamiz','pulni o\u2019tkazdim','oldim rahmat'],code:'Kod',conf:'Tasdiq'},
+   Germany:{o:['Hallo','Hey','Hör mal','Bruder','Servus','Ok'],b:['wann kommst du','schick die Adresse','ruf mich an','abgemacht','bin unterwegs','erledigt','treffen wir uns in der Stadt','Unterlagen sind fertig','morgen um wie viel','sehen uns im Café','Geld überwiesen','hab\u2019s danke'],code:'Code',conf:'Bestätigung'},
+   France:{o:['Salut','Bonjour','Écoute','Frérot','Allô','Ok'],b:['tu arrives quand','envoie l\u2019adresse','appelle-moi','d\u2019accord','je suis en route','c\u2019est fait','on se voit au centre','les documents sont prêts','demain à quelle heure','on se voit au café','j\u2019ai envoyé l\u2019argent','reçu merci'],code:'Code',conf:'Confirmation'},
+   Italy:{o:['Ciao','Ehi','Senti','Fratello','Pronto','Ok'],b:['quando arrivi','manda l\u2019indirizzo','chiamami','d\u2019accordo','sto arrivando','fatto','ci vediamo in centro','i documenti sono pronti','domani a che ora','ci vediamo al bar','ho mandato i soldi','ricevuto grazie'],code:'Codice',conf:'Conferma'},
+   Spain:{o:['Hola','Ey','Oye','Hermano','Dígame','Vale'],b:['cuándo llegas','manda la dirección','llámame','de acuerdo','voy de camino','hecho','nos vemos en el centro','los documentos están listos','mañana a qué hora','nos vemos en el café','envié el dinero','recibido gracias'],code:'Código',conf:'Confirmación'},
+   China:{o:['你好','嗨','听着','兄弟','喂','好的'],b:['你什么时候来','把地址发给我','打给我','说定了','在路上','搞定了','市中心见','文件准备好了','明天几点','咖啡馆见','钱转了','收到谢谢'],code:'验证码',conf:'确认'},
+   Japan:{o:['こんにちは','やあ','ねえ','兄弟','もしもし','オーケー'],b:['いつ来る','住所を送って','電話して','了解','向かってる','終わった','センターで会おう','書類は準備できた','明日何時','カフェで会おう','お金送った','受け取ったありがとう'],code:'コード',conf:'確認'},
+   SouthKorea:{o:['안녕','야','들어봐','형','여보세요','오케이'],b:['언제 와','주소 보내','전화해','알겠어','가는 중','처리됐어','시내에서 보자','서류 준비됐어','내일 몇 시','카페에서 보자','돈 보냈어','받았어 고마워'],code:'코드',conf:'확인'},
+   India:{o:['Namaste','Hey','Hi','Bhai','Hello','Ok'],b:['when are you coming','send the address','call me','deal done','on my way','it\u2019s done','let\u2019s meet in the city','documents ready','what time tomorrow','see you at the cafe','sent the money','got it thanks'],code:'Code',conf:'Confirmation'},
+   SaudiArabia:{o:['مرحبا','أهلا','اسمع','أخي','ألو','تمام'],b:['متى ستأتي','أرسل العنوان','اتصل بي','اتفقنا','أنا في الطريق','تم الأمر','نلتقي في المركز','المستندات جاهزة','غدا كم الساعة','نراك في المقهى','حولت المال','استلمت شكرا'],code:'رمز',conf:'تأكيد'},
+   UAE:{o:['مرحبا','هلا','اسمع','أخوي','ألو','تمام'],b:['متى بتيي','أرسل الموقع','اتصل فيني','اتفقنا','أنا بالطريق','خلصت','نلتقي بالوسط','الأوراق جاهزة','باكر أي ساعة','نشوفك بالكافيه','حولت الفلوس','وصلني مشكور'],code:'رمز',conf:'تأكيد'},
+   Israel:{o:['שלום','היי','תקשיב','אח','הלו','אוקיי'],b:['מתי אתה מגיע','שלח את הכתובת','תתקשר אליי','סגרנו','אני בדרך','בוצע','ניפגש במרכז','המסמכים מוכנים','מחר באיזו שעה','נתראה בבית קפה','העברתי את הכסף','קיבלתי תודה'],code:'קוד',conf:'אישור'},
+   Brazil:{o:['Oi','Ei','Escuta','Irmão','Alô','Ok'],b:['quando você vem','manda o endereço','me liga','combinado','estou a caminho','feito','vamos nos ver no centro','os documentos estão prontos','amanhã que horas','a gente se vê no café','mandei o dinheiro','recebi obrigado'],code:'Código',conf:'Confirmação'}
+ };
+ function locCtx(d){var country=d&&d.country,dial=d&&d.dial,ops=['Team','Viva-MTS','Ucom'];
+   if(country)for(var z=0;z<GLOBOP.length;z++)if(GLOBOP[z][1]===country){ops=GLOBOP[z][4].map(function(o){return o[0]})}
+   var sl=SMSLOC[country]||((country&&country!=='Armenia')?SMSLOC._en:null);
+   return {country:country,dial:dial,ops:ops,open:sl?sl.o:SMS_OPEN,body:sl?sl.b:SMS_BODY,code:sl?sl.code:'Կոդ',conf:sl?sl.conf:'Հաստատում'}}
+ function genSms(ctx){var c=cp(ctx);var k=R(6);var body;var OP=(ctx&&ctx.open)||SMS_OPEN,BD=(ctx&&ctx.body)||SMS_BODY,CW=(ctx&&ctx.code)||'Կոդ',FW=(ctx&&ctx.conf)||'Հաստատում';
+   var o=OP[R(OP.length)],b=BD[R(BD.length)],b2=BD[R(BD.length)],e=SMS_END[R(SMS_END.length)],em=SMS_EMO[R(SMS_EMO.length)];
+   if(k===0)body=CW+'՝ '+(100000+R(900000));
+   else if(k===1)body=FW+' #'+(10000+R(90000))+' · '+b;
    else if(k===2)body=o+', '+b+e+(em?' '+em:'');
    else if(k===3)body=b+' '+b2+e;
    else if(k===4)body=o+'! '+b+(em?' '+em:'');
@@ -8539,7 +8567,7 @@ function vWiretap(){
   return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:4px">Ընթացիկ սարք</div>'+fld('Մոդել',d.dev)+fld('IMEI',d.imei.slice(0,8)+'•••••••')+fld('IMSI',d.imsi.slice(0,6)+'•••••')+fld('Օպերատոր',d.op,d.opc)+'</div><div><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;margin-bottom:4px">Նախկին սարքեր</div>'+d.devHist.map(function(x){return fld('—',x)}).join('')+'</div></div>';
  }
  function tabBtn(id,lbl){return '<button class="dtab" data-tab="'+id+'" style="background:none;border:none;border-bottom:2px solid transparent;color:#8b97a9;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer">'+lbl+'</button>'}
- function openDos(num){var d=gen(num);var st={tab:'ov',run:false,edit:false,calls:[],sms:[],iv:null};for(var i=0;i<8;i++){st.calls.push(genCall());st.sms.push(genSms())}
+ function openDos(num){var d=gen(num);var ctx=locCtx(d);var st={tab:'ov',run:false,edit:false,calls:[],sms:[],iv:null};for(var i=0;i<8;i++){st.calls.push(genCall(ctx));st.sms.push(genSms(ctx))}
    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,8,14,.82);display:grid;place-items:center;padding:16px';
    function close(){if(st.iv)clearInterval(st.iv);ov.remove()}ov.onclick=function(e){if(e.target===ov)close()};
    ov.innerHTML='<div style="width:min(830px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#121a28,#0a0e16);border:1px solid #2a3647;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)">'
@@ -8561,7 +8589,7 @@ function vWiretap(){
    q('#dEdit').onclick=function(){st.edit=!st.edit;this.textContent=st.edit?'✓ Պահել':'✏ Խմբագրել';st.tab='ov';paint()};
    q('#dPrint').onclick=function(){exportDoc(d,st)};
    q('#dLive').onclick=function(){st.run=!st.run;this.textContent=st.run?'⏸ Կանգ':'▶ Live մոնիթ.';q('#dRec').textContent=st.run?'● REC':'';
-     if(st.run&&!st.iv){st.iv=setInterval(function(){if(Math.random()<0.5)st.calls.unshift(genCall());else st.sms.unshift(genSms());if(st.calls.length>60)st.calls.pop();if(st.sms.length>60)st.sms.pop();if(st.tab==='calls'||st.tab==='sms')paint()},1300)}};
+     if(st.run&&!st.iv){st.iv=setInterval(function(){if(Math.random()<0.5)st.calls.unshift(genCall(ctx));else st.sms.unshift(genSms(ctx));if(st.calls.length>60)st.calls.pop();if(st.sms.length>60)st.sms.pop();if(st.tab==='calls'||st.tab==='sms')paint()},1300)}};
    q('#dExp').onclick=function(){vahanDL('vahan_sim_dossier.json',JSON.stringify({simulation:true,number:num,operator:d.op,identity:{name:d.fn+' '+d.ln,dob:d.dob},calls:st.calls,sms:st.sms},null,2),'application/json')};
    paint();
  }
