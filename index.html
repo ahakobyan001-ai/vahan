@@ -297,6 +297,15 @@ button{font-family:inherit}
 @keyframes termspin{to{transform:rotate(360deg)}}
 .term-beams{position:absolute;inset:0;z-index:0;pointer-events:none;background:conic-gradient(from 0deg at 50% 42%,transparent 0deg,rgba(120,162,200,.10) 44deg 46deg,transparent 90deg,rgba(120,162,200,.10) 134deg 136deg,transparent 180deg,rgba(120,162,200,.10) 224deg 226deg,transparent 270deg,rgba(120,162,200,.10) 314deg 316deg,transparent 360deg)}
 .seal{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:min(640px,88vw);height:min(640px,88vw);z-index:1;opacity:.48;pointer-events:none;color:#f4a73b;filter:drop-shadow(0 0 18px rgba(244,167,59,.35))}
+.radar-sweep{position:absolute;top:50%;left:50%;width:min(420px,60vw);height:min(420px,60vw);transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,rgba(244,167,59,.20),rgba(244,167,59,.02) 55deg,transparent 90deg);z-index:1;pointer-events:none;animation:radarspin 4.5s linear infinite}
+@keyframes radarspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.cls-band{position:fixed;left:0;right:0;z-index:7;height:21px;background:repeating-linear-gradient(45deg,#180a0c,#180a0c 13px,#2a1013 13px,#2a1013 26px);display:flex;align-items:center;justify-content:center;font:700 9.5px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:4px;color:#ff8a94;opacity:.9;pointer-events:none}
+.cls-top{top:0;border-bottom:1px solid #5a2b2b}.cls-bot{bottom:0;border-top:1px solid #5a2b2b}
+.hud-b{position:absolute;width:20px;height:20px;border:2px solid var(--acc);opacity:.75;z-index:6}
+.hud-tl{top:-3px;left:-3px;border-right:0;border-bottom:0}.hud-tr{top:-3px;right:-3px;border-left:0;border-bottom:0}.hud-bl{bottom:-3px;left:-3px;border-right:0;border-top:0}.hud-br{bottom:-3px;right:-3px;border-left:0;border-top:0}
+.auth-boot{position:fixed;left:16px;top:34px;z-index:7;font:600 10.5px/1.75 'JetBrains Mono',ui-monospace,monospace;color:#5fd0a0;text-shadow:0 0 7px rgba(73,192,138,.35);max-width:48vw}
+.auth-boot .ln{opacity:0;transition:opacity .25s}.auth-boot .ln.on{opacity:.92}
+.auth-tele{position:fixed;right:16px;bottom:34px;z-index:7;font:600 9.5px/1.7 'JetBrains Mono',ui-monospace,monospace;color:var(--steel);opacity:.6;text-align:right}
 .seal svg{width:100%;height:100%}
 .org{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:'JetBrains Mono',ui-monospace,monospace}
 .org .lab{position:absolute;padding:5px 11px;border:1px solid rgba(120,162,200,.34);border-radius:3px;background:rgba(10,24,46,.22);color:#9fb3cc;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;white-space:nowrap}
@@ -795,6 +804,11 @@ body{font-family:var(--font-ui)}
 <div id="authGate">
   <canvas id="authBg"></canvas>
   <div class="term-rays"></div><div class="term-beams"></div>
+  <div class="radar-sweep"></div>
+  <div class="cls-band cls-top">▲ TOP SECRET // SCI // NOFORN · ՀԱՏՈՒԿ ԾԱՌԱՅՈՒԹՅՈՒՆ ▲</div>
+  <div class="cls-band cls-bot">◆ CLASSIFIED · AUTHORIZED PERSONNEL ONLY · ԱՐՏՈՆՎԱԾ ԱՆՁԻՆՔ ◆</div>
+  <div class="auth-boot" id="authBoot"></div>
+  <div class="auth-tele" id="authTele"></div>
   <div class="seal"><svg viewBox="0 0 400 400">
     <defs>
       <path id="arcTop" d="M58,200 a142,142 0 0,1 284,0"/>
@@ -828,6 +842,7 @@ body{font-family:var(--font-ui)}
     <div class="lab l-u" style="right:21%;top:93%">Պաշտպ. մակարդակներ</div>
   </div>
   <div class="auth-card">
+    <span class="hud-b hud-tl"></span><span class="hud-b hud-tr"></span><span class="hud-b hud-bl"></span><span class="hud-b hud-br"></span>
     <div class="scanline"></div>
     <div class="auth-steps"><i id="as1" class="on"></i><i id="as2"></i><i id="as3"></i></div>
     <div class="astep on" id="step1">
@@ -10442,6 +10457,15 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
  bar.innerHTML='<span style="font-size:11px;color:#8aa0bb">Թեմա</span>'+Object.keys(TH).map(function(k){return '<span data-t="'+k+'" title="'+k+'" style="width:15px;height:15px;border-radius:50%;cursor:pointer;background:'+TH[k][0]+';border:2px solid '+(k===saved?'#fff':'transparent')+'"></span>'}).join('');
  document.body.appendChild(bar);
  bar.addEventListener('click',function(e){var d=e.target.closest('[data-t]');if(!d)return;var n=d.getAttribute('data-t');apply(n);bar.querySelectorAll('[data-t]').forEach(function(x){x.style.borderColor=x.getAttribute('data-t')===n?'#fff':'transparent'})});
+})();
+/* ===== Login classified / special-service effects ===== */
+(function(){var b=document.getElementById('authBoot');if(!b)return;
+ var L=['> SECURE CHANNEL ........... ESTABLISHED','> TLS 1.3 · AES-256-GCM ..... OK','> KEY EXCHANGE · X25519 ..... OK','> BIOMETRIC SUBSYSTEM ....... ARMED','> THREAT GRID · '+(190+Math.floor(Math.random()*40))+' NODES . LIVE','> CLEARANCE · LEVEL 5 · EYES ONLY','> AWAITING OPERATOR CODE ....'];
+ b.innerHTML=L.map(function(x){return '<div class="ln">'+x+'</div>'}).join('');
+ var ln=b.querySelectorAll('.ln'),i=0,iv=setInterval(function(){if(i>=ln.length){clearInterval(iv);return}ln[i].classList.add('on');i++},430);
+ var t=document.getElementById('authTele');function tele(){if(!t)return;var lat=(40+Math.random()).toFixed(4),lon=(44+Math.random()).toFixed(4);t.innerHTML='LAT '+lat+'°N · LON '+lon+'°E<br>UTC '+new Date().toISOString().slice(11,19)+'<br>SIG ▮▮▮▮▮ · ENC ● · GEO LOCKED'}
+ tele();var tv=setInterval(tele,1000);
+ var obs=setInterval(function(){var g=document.getElementById('authGate');if(!g||g.classList.contains('gone')){clearInterval(iv);clearInterval(tv);clearInterval(obs);['authBoot','authTele'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});['.cls-top','.cls-bot','.radar-sweep'].forEach(function(s){var e=document.querySelector(s);if(e)e.style.display='none'})}},700);
 })();
 </script>
 </body>
