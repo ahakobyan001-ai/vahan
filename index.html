@@ -9112,7 +9112,7 @@ var VDOC=(function(){
  function flow(o,m,t){var F='VHSerif',L=250,Rr=1950,W=Rr-L,B=2660,pg=[],cur='',y=0;
   function np(){if(cur)pg.push(cur);cur='';if(!pg.length){cur+=logo(o,L,130,150)+T(L+185,190,o.name,46,{b:1,f:F,w:W-190});var l=[o.addr,o.tax?'ՀՎՀՀ '+o.tax:''].filter(Boolean).join(', '),k=[o.phone,o.email,o.web].filter(Boolean).join('   ');cur+=T(L+185,238,l,29,{f:F,c:'#3a4652',w:W-190})+T(L+185,276,k,29,{f:F,c:'#3a4652',w:W-190})+R(L,306,W,6,o.color);y=400}else y=230}
   function need(h){if(y+h>B)np()}np();
-  var D={p:function(x,q){q=q||{};var z=q.s||40,g=z*1.45,ls=wrap(x,z,W-(q.i||0),q.b,F);if(q.keep)need(ls.length*g+140);ls.forEach(function(l){need(g);y+=g;cur+=T(q.a==='middle'?L+W/2:q.a==='end'?Rr:L+(q.i||0),y,l,z,{f:F,b:q.b,a:q.a,c:q.c})});y+=q.g==null?18:q.g},
+  var D={p:function(x,q){q=q||{};var z=q.s||40,g=z*1.45,ls=wrap(x,z,W-(q.i||0),q.b,F);if(q.keep)need(ls.length*g+140);ls.forEach(function(l,i){need(i===ls.length-2||(i===0&&ls.length>1)?g*2:g);y+=g;cur+=T(q.a==='middle'?L+W/2:q.a==='end'?Rr:L+(q.i||0),y,l,z,{f:F,b:q.b,a:q.a,c:q.c})});y+=q.g==null?18:q.g},
    title:function(x,sub){D.p(x,{a:'middle',b:1,s:58,g:sub?0:30});if(sub)D.p(sub,{a:'middle',s:40,g:34})},
    two:function(a,b){need(60);y+=52;cur+=T(L,y,a,40,{f:F,w:W/2-20})+T(Rr,y,b,40,{f:F,a:'end',w:W/2-20});y+=34},
    sec:function(n,h,x){D.p(n+'. '+h,{b:1,g:4,keep:1});D.p(x,{g:22})},
@@ -9229,6 +9229,7 @@ function vCredential(){
   V.key().then(function(k){if($('oK'))$('oK').textContent=k.fp}).catch(function(){if($('oK'))$('oK').textContent='հասանելի չէ այս դիտարկիչում'});$('oE').onclick=function(){vahanDL('vahan-signing-key.json',localStorage.getItem('vahan_doc_key')||'','application/json')};$('oI').onchange=function(){var f=$('oI').files[0];if(f)f.text().then(async function(s){var old=localStorage.getItem('vahan_doc_key');try{var j=JSON.parse(s);if(j.kty!=='EC'||!j.d)throw 0;if(old)localStorage.setItem('vahan_doc_key_prev',old);localStorage.setItem('vahan_doc_key',s);V.resetKey();await V.key();toast('Բանալին վերականգնվեց');orgT()}catch(e){if(old)localStorage.setItem('vahan_doc_key',old);V.resetKey();toast('Ֆայլը ստորագրման բանալի չէ')}})}}
  $('dsB').innerHTML='<p class="sb">Բեռնվում է…</p>';V.fonts().then(function(){if($('dsB'))show('new')});vauditLog('VIEW','#cred');
 }
+
 
 
 function vToolkit(){
