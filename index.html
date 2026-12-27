@@ -7936,7 +7936,33 @@ function vWiretap(){
    +'<div style="background:#111;color:#fff;text-align:center;font-family:monospace;letter-spacing:4px;font-size:11px;padding:3px 0;margin-top:14px">TOP SECRET // NOFORN</div></div>'
    +'<div style="position:fixed;top:12px;right:16px;display:flex;gap:8px"><button class="btn primary" id="vdocPrint">🖨 Տպել</button><button class="btn" id="vdocX">✕</button></div>';
   document.body.appendChild(ov);ov.querySelector('#vdocX').onclick=function(){ov.remove()};ov.querySelector('#vdocPrint').onclick=function(){window.print()};}
- var GEO={'Երևան':[40.1792,44.4991],'Գյումրի':[40.7894,43.8475],'Վանաձոր':[40.8128,44.4883],'Աբովյան':[40.2719,44.6228],'Էջմիածին':[40.1664,44.2919],'Հրազդան':[40.4967,44.7636],'Արմավիր':[40.1556,44.0372]};
+ var GEO={'Երևան':[40.1792,44.4991],'Գյումրի':[40.7894,43.8475],'Վանաձոր':[40.8128,44.4883],'Աբովյան':[40.2719,44.6228],'Էջմիածին':[40.1664,44.2919],'Հրազդան':[40.4967,44.7636],'Արմավիր':[40.1556,44.0372],
+   'Москва':[55.7558,37.6173],'Санкт-Петербург':[59.9311,30.3609],'Новосибирск':[55.0084,82.9357],'Екатеринбург':[56.8389,60.6057],'Казань':[55.7963,49.1088],'Нижний Новгород':[56.2965,43.9361],'Самара':[53.1959,50.1008],'Ростов-на-Дону':[47.2357,39.7015],
+   'Київ':[50.4501,30.5234],'Харків':[49.9935,36.2304],'Одеса':[46.4825,30.7233],'Дніпро':[48.4647,35.0462],'Львів':[49.8397,24.0297],'Запоріжжя':[47.8388,35.1396],
+   'Мінск':[53.9023,27.5619],'Гомель':[52.4345,30.9754],'Магілёў':[53.9007,30.3313],'Віцебск':[55.1904,30.2049],'Брэст':[52.0976,23.7341],
+   'თბილისი':[41.7151,44.8271],'ბათუმი':[41.6168,41.6367],'ქუთაისი':[42.2679,42.6946],'რუსთავი':[41.5495,45.0],
+   'Bakı':[40.4093,49.8671],'Gəncə':[40.6828,46.3606],'Sumqayıt':[40.5892,49.6686],'Mingəçevir':[40.77,47.05],
+   'تهران':[35.6892,51.389],'مشهد':[36.2605,59.6168],'اصفهان':[32.6546,51.668],'شیراز':[29.5918,52.5837],'تبریز':[38.08,46.2919],
+   'İstanbul':[41.0082,28.9784],'Ankara':[39.9334,32.8597],'İzmir':[38.4237,27.1428],'Bursa':[40.1885,29.061],'Antalya':[36.8969,30.7133],
+   'Алматы':[43.222,76.8512],'Астана':[51.1694,71.4491],'Шымкент':[42.3417,69.5901],'Қарағанды':[49.8047,73.1094],
+   'Toshkent':[41.2995,69.2401],'Samarqand':[39.627,66.975],'Buxoro':[39.7747,64.4286],'Namangan':[40.9983,71.6726],
+   'New York':[40.7128,-74.006],'Los Angeles':[34.0522,-118.2437],'Chicago':[41.8781,-87.6298],'Houston':[29.7604,-95.3698],'Miami':[25.7617,-80.1918],'Boston':[42.3601,-71.0589],'Atlanta':[33.749,-84.388],
+   'Toronto':[43.6532,-79.3832],'Montréal':[45.5019,-73.5674],'Vancouver':[49.2827,-123.1207],'Calgary':[51.0447,-114.0719],'Ottawa':[45.4215,-75.6972],
+   'London':[51.5074,-0.1278],'Manchester':[53.4808,-2.2426],'Birmingham':[52.4862,-1.8904],'Leeds':[53.8008,-1.5491],'Glasgow':[55.8642,-4.2518],'Bristol':[51.4545,-2.5879],
+   'Sydney':[-33.8688,151.2093],'Melbourne':[-37.8136,144.9631],'Brisbane':[-27.4698,153.0251],'Perth':[-31.9505,115.8605],'Adelaide':[-34.9285,138.6007],
+   'Berlin':[52.52,13.405],'München':[48.1351,11.582],'Hamburg':[53.5511,9.9937],'Köln':[50.9375,6.9603],'Frankfurt':[50.1109,8.6821],
+   'Paris':[48.8566,2.3522],'Marseille':[43.2965,5.3698],'Lyon':[45.764,4.8357],'Toulouse':[43.6047,1.4442],'Nice':[43.7102,7.262],
+   'Roma':[41.9028,12.4964],'Milano':[45.4642,9.19],'Napoli':[40.8518,14.2681],'Torino':[45.0703,7.6869],'Firenze':[43.7696,11.2558],
+   'Madrid':[40.4168,-3.7038],'Barcelona':[41.3851,2.1734],'Valencia':[39.4699,-0.3763],'Sevilla':[37.3891,-5.9845],'Bilbao':[43.263,-2.935],
+   '北京':[39.9042,116.4074],'上海':[31.2304,121.4737],'广州':[23.1291,113.2644],'深圳':[22.5431,114.0579],'成都':[30.5728,104.0668],'杭州':[30.2741,120.1551],
+   '東京':[35.6762,139.6503],'大阪':[34.6937,135.5023],'横浜':[35.4437,139.638],'名古屋':[35.1815,136.9066],'札幌':[43.0618,141.3545],
+   '서울':[37.5665,126.978],'부산':[35.1796,129.0756],'인천':[37.4563,126.7052],'대구':[35.8714,128.6014],'대전':[36.3504,127.3845],
+   'Mumbai':[19.076,72.8777],'Delhi':[28.7041,77.1025],'Bengaluru':[12.9716,77.5946],'Chennai':[13.0827,80.2707],'Hyderabad':[17.385,78.4867],
+   'الرياض':[24.7136,46.6753],'جدة':[21.4858,39.1925],'مكة':[21.3891,39.8579],'الدمام':[26.4207,50.0888],'المدينة':[24.5247,39.5692],
+   'Dubai':[25.2048,55.2708],'Abu Dhabi':[24.4539,54.3773],'Sharjah':[25.3463,55.4209],'Al Ain':[24.2075,55.7447],
+   'Tel Aviv':[32.0853,34.7818],'Jerusalem':[31.7683,35.2137],'Haifa':[32.794,34.9896],'Netanya':[32.3215,34.8532],
+   'São Paulo':[-23.5505,-46.6333],'Rio de Janeiro':[-22.9068,-43.1729],'Brasília':[-15.8267,-47.9218],'Salvador':[-12.9777,-38.5016],'Fortaleza':[-3.7319,-38.5267]};
+ var CCGEO={'Armenia':[40.1792,44.4991],'Russia':[55.7558,37.6173],'Georgia':[41.7151,44.8271],'Azerbaijan':[40.4093,49.8671],'Iran':[35.6892,51.389],'Turkey':[39.9334,32.8597],'USA':[38.9072,-77.0369],'Canada':[45.4215,-75.6972],'UK':[51.5074,-0.1278],'Germany':[52.52,13.405],'France':[48.8566,2.3522],'Italy':[41.9028,12.4964],'Spain':[40.4168,-3.7038],'Netherlands':[52.3676,4.9041],'Belgium':[50.8503,4.3517],'Switzerland':[46.948,7.4474],'Austria':[48.2082,16.3738],'Poland':[52.2297,21.0122],'Ukraine':[50.4501,30.5234],'Sweden':[59.3293,18.0686],'Norway':[59.9139,10.7522],'Finland':[60.1699,24.9384],'Denmark':[55.6761,12.5683],'Ireland':[53.3498,-6.2603],'Portugal':[38.7223,-9.1393],'Greece':[37.9838,23.7275],'Czechia':[50.0755,14.4378],'Romania':[44.4268,26.1025],'Hungary':[47.4979,19.0402],'Bulgaria':[42.6977,23.3219],'Serbia':[44.7866,20.4489],'Croatia':[45.815,15.9819],'Belarus':[53.9023,27.5619],'Kazakhstan':[51.1694,71.4491],'Uzbekistan':[41.2995,69.2401],'China':[39.9042,116.4074],'Japan':[35.6762,139.6503],'SouthKorea':[37.5665,126.978],'India':[28.7041,77.1025],'Pakistan':[33.6844,73.0479],'Bangladesh':[23.8103,90.4125],'Indonesia':[-6.2088,106.8456],'Thailand':[13.7563,100.5018],'Vietnam':[21.0278,105.8342],'Philippines':[14.5995,120.9842],'Malaysia':[3.139,101.6869],'Singapore':[1.3521,103.8198],'SaudiArabia':[24.7136,46.6753],'UAE':[24.4539,54.3773],'Qatar':[25.2854,51.531],'Kuwait':[29.3759,47.9774],'Israel':[31.7683,35.2137],'Egypt':[30.0444,31.2357],'Jordan':[31.9454,35.9284],'Lebanon':[33.8938,35.5018],'Iraq':[33.3152,44.3661],'SouthAfrica':[-25.7479,28.2293],'Nigeria':[9.0765,7.3986],'Kenya':[-1.2921,36.8219],'Morocco':[34.0209,-6.8416],'Algeria':[36.7538,3.0588],'Tunisia':[36.8065,10.1815],'Ghana':[5.6037,-0.187],'Ethiopia':[9.03,38.74],'Tanzania':[-6.7924,39.2083],'Brazil':[-15.8267,-47.9218],'Argentina':[-34.6037,-58.3816],'Mexico':[19.4326,-99.1332],'Colombia':[4.711,-74.0721],'Chile':[-33.4489,-70.6693],'Peru':[-12.0464,-77.0428],'Venezuela':[10.4806,-66.9036],'Australia':[-35.2809,149.13],'NewZealand':[-41.2865,174.7762],'Afghanistan':[34.5553,69.2075],'SriLanka':[6.9271,79.8612],'Myanmar':[16.8409,96.1735],'Nepal':[27.7172,85.324],'Cambodia':[11.5564,104.9282],'Turkmenistan':[37.9601,58.3261],'Kyrgyzstan':[42.8746,74.5698],'Tajikistan':[38.5598,68.787],'Mongolia':[47.8864,106.9057],'Oman':[23.588,58.3829],'Bahrain':[26.2235,50.5876],'Yemen':[15.3694,44.191],'Syria':[33.5138,36.2765],'Cyprus':[35.1856,33.3823]};
  function loadLeaflet(cb){if(window.L){cb();return}
    if(!document.getElementById('leafletCss')){var lk=document.createElement('link');lk.id='leafletCss';lk.rel='stylesheet';lk.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(lk)}
    if(document.getElementById('leafletJs')){var t0=Date.now();var iv=setInterval(function(){if(window.L){clearInterval(iv);cb()}else if(Date.now()-t0>8000){clearInterval(iv);cb()}},100);return}
@@ -7951,14 +7977,15 @@ function vWiretap(){
  function initLocMap(d){var cont=document.getElementById('locMap');if(!cont||cont._done)return;
    loadLeaflet(function(){var c2=document.getElementById('locMap');if(!c2||c2._done)return;
      if(!window.L){c2._done=1;c2.innerHTML=armeniaSvg(d);return}
-     try{var city=d.locTl[0][1].split(' · ')[0];var ctr=GEO[city]||[40.1792,44.4991];var r=mul(hashStr(d.num+'map'));
+     try{var city=d.locTl[0][1].split(' · ')[0];var ctr=GEO[city]||CCGEO[d.country]||[40.1792,44.4991];var r=mul(hashStr(d.num+'map'));
+       var gc=null;for(var z=0;z<GLOBOP.length;z++)if(GLOBOP[z][1]===d.country)gc=GLOBOP[z];
        var map=L.map(c2,{zoomControl:true,attributionControl:false}).setView(ctr,13);c2._done=1;
        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}).addTo(map);
        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,opacity:0.8}).addTo(map);
-       var ll=[];d.locTl.forEach(function(p,i){var g=GEO[p[1].split(' · ')[0]]||ctr;var la=g[0]+(r()-0.5)*0.03,ln=g[1]+(r()-0.5)*0.03;var last=i===d.locTl.length-1;
+       var ll=[];d.locTl.forEach(function(p,i){var g=GEO[p[1].split(' · ')[0]]||CCGEO[d.country]||ctr;var la=g[0]+(r()-0.5)*0.03,ln=g[1]+(r()-0.5)*0.03;var last=i===d.locTl.length-1;
          L.circleMarker([la,ln],{radius:7,color:last?'#ef4e58':'#f4a73b',fillColor:last?'#ef4e58':'#f4a73b',fillOpacity:0.9,weight:2}).addTo(map).bindPopup('<b>'+(i+1)+' · '+p[0]+'</b><br>'+p[1]);ll.push([la,ln])});
        L.polyline(ll,{color:'#49c08a',weight:2,dashArray:'6 5'}).addTo(map);
-       var ops=['Team','Viva-MTS','Ucom'];for(var t=0;t<7;t++){var la2=ctr[0]+(r()-0.5)*0.06,ln2=ctr[1]+(r()-0.5)*0.07;var op=ops[Math.floor(r()*3)];var rad=250+Math.floor(r()*900);
+       var ops=gc?gc[4].map(function(o){return o[0]}):['Team','Viva-MTS','Ucom'];for(var t=0;t<7;t++){var la2=ctr[0]+(r()-0.5)*0.06,ln2=ctr[1]+(r()-0.5)*0.07;var op=ops[Math.floor(r()*ops.length)];var rad=250+Math.floor(r()*900);
          L.circle([la2,ln2],{radius:rad,color:'#78a2c8',weight:1,fillColor:'#78a2c8',fillOpacity:0.06}).addTo(map);
          L.circleMarker([la2,ln2],{radius:4,color:'#9fc4ff',fillColor:'#2a4a6a',fillOpacity:1,weight:2}).addTo(map).bindPopup('📡 Անտեն · '+op+'<br>CID '+(10000+Math.floor(r()*55000))+' · ծածկ. ~'+rad+'մ');}
        setTimeout(function(){try{map.invalidateSize()}catch(e){}},250);
@@ -7974,7 +8001,7 @@ function vWiretap(){
    +'<div style="display:flex;justify-content:space-between;align-items:center;background:#3a1016;border-bottom:1px solid #5a2b2b;padding:4px 10px;font-family:monospace;font-size:9.5px;letter-spacing:1px;color:#ef8a94">ԽԻՍՏ ԳԱՂՏՆԻ // TOP SECRET // NOFORN<span style="color:#9a8c82">BIOMETRIC RECORD</span></div>'
    +'<div style="display:flex;gap:13px;align-items:stretch;padding:12px">'
    +'<div style="text-align:center"><div style="font-size:8.5px;color:#5f6b7e;margin-bottom:3px">ՆԿԱՐ · FRONT</div>'+photoBox(d)+'</div>'
-   +'<div style="flex:1;min-width:0"><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Անձնագր. / Border control</div>'+fld('Փաստաթուղթ','ID / Անձնագիր')+fld('Անձնագիր №',d.id)+fld('Քաղաքացիություն','ՀՀ (ARM)')+fld('Կարգավիճակ','ԹՈՒՅԼ. · CLEARED','#49c08a')+'</div>'
+   +'<div style="flex:1;min-width:0"><div style="font-size:10px;color:#5f6b7e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Անձնագր. / Border control</div>'+fld('Փաստաթուղթ','ID / Անձնագիր')+fld('Անձնագիր №',d.id)+fld('Քաղաքացիություն',(d.flag?d.flag+' ':'')+(d.country||'ՀՀ (ARM)'))+fld('Կարգավիճակ','ԹՈՒՅԼ. · CLEARED','#49c08a')+'</div>'
    +'<div style="text-align:center;flex:0 0 auto;border-left:1px solid #1e2a3c;padding-left:12px"><div style="font-size:8.5px;color:#5f6b7e;margin-bottom:3px">ՄԱՏՆԱՀԵՏՔ</div>'+fingerprint('#9fb6d8')+'<div style="font-size:8px;color:#f4a73b;margin-top:2px;letter-spacing:.5px">ՊԱՅՄԱՆԱԿԱՆ</div><div style="font-size:7.5px;color:#5f6b7e;font-family:monospace">R-'+String(d.id||'').slice(-6)+'</div></div></div></div>';}
  function content(tab,d,st){
   if(tab==='ov'){if(st.edit)return edov(d);return biometric(d)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
