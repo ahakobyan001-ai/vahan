@@ -9679,6 +9679,33 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
  loop();
  const _S=['● ՀԱՄԱԿԱՐԳ ԱԿՏԻՎ','◈ ԾԱԾԿԱԳՐՈՒՄ · AES-256','▣ ՆՈՒՅՆԱԿԱՆԱՑՈՒՄ · ՊԱՏՐԱՍՏ','◭ ԱՆՎՏԱՆԳ ԱԼԻՔ · TLS 1.3','⬡ ՀԵՏԱԽՈՒԶ. ՄՈԴՈՒԼՆԵՐ · ONLINE'];let _si=0;setInterval(()=>{const e=document.getElementById('authStatus');if(e){e.textContent=_S[_si%_S.length];_si++}},2400);
 })();
+/* ===== Command Palette (⌘/Ctrl+K) — unified navigation across all modules ===== */
+(function(){
+ if(window.__vahanCmdK)return;window.__vahanCmdK=1;
+ var ALIAS={overview:'glxavor home dashboard',command:'hraman grid soc',wiretap:'gaxtnalsum intercept sigint li phone',geo:'geo map location koordinat',siem:'logs events',intel:'threat cti',vuln:'cve vulnerability',ipintel:'ip osint',forensics:'dfir memory disk',ir:'incident response',cred:'credential certificate id card',toolkit:'tools encode hash convert',attck:'mitre attack tactic',artex:'pentest exploit graph',grok:'trading bot',agentos:'agent fleet company brain',osint:'recon',trace:'traceroute',asn:'bgp asn',apt:'threat actor',cams:'camera cctv',flights:'adsb aircraft',map:'attack map',search:'lookup',arsenal:'tools arsenal',sniffer:'packet pcap',astra:'scanner',hooks:'webhook',brain:'knowledge graph',soc:'soc dashboard'};
+ var css=document.createElement('style');css.textContent='#cmdkOv{position:fixed;inset:0;z-index:100000;background:rgba(4,8,14,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}#cmdkOv.on{display:flex}#cmdkBox{width:min(640px,96vw);background:#0c1119;border:1px solid #243247;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.6);overflow:hidden;animation:cmdkIn .12s ease}@keyframes cmdkIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}#cmdkIn{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #1a2535;color:#e8eef7;font-size:16px;padding:16px 18px;outline:none;font-family:inherit}#cmdkList{max-height:52vh;overflow:auto;padding:6px}.cmdkItem{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer;color:#c3cedd}.cmdkItem .ci{width:16px;height:16px;flex:0 0 auto;color:#7f93ad}.cmdkItem.sel{background:#16233a;color:#fff}.cmdkItem.sel .ci{color:#5fb0ff}.cmdkItem .cb{margin-left:auto;font-size:9.5px;font-family:monospace;color:#6b7a90;border:1px solid #223247;border-radius:5px;padding:1px 6px}.cmdkFoot{display:flex;gap:14px;padding:8px 14px;border-top:1px solid #1a2535;font-size:10.5px;color:#64748b}.cmdkFoot b{color:#9fb3c8;font-weight:700}#cmdkHint{position:fixed;right:14px;bottom:14px;z-index:9000;background:#0c1119;border:1px solid #243247;border-radius:9px;color:#8aa0bb;font-size:11px;padding:6px 10px;cursor:pointer;font-family:inherit;opacity:.72}#cmdkHint:hover{opacity:1}#cmdkHint kbd{background:#1a2535;border-radius:4px;padding:1px 5px;font-family:monospace;color:#cfe3d8}';document.head.appendChild(css);
+ var ov=document.createElement('div');ov.id='cmdkOv';ov.innerHTML='<div id="cmdkBox"><input id="cmdkIn" placeholder="Որոնիր բաժին կամ գործառույթ…  (օր. geo, wiretap, mitre, cve)" autocomplete="off" spellcheck="false"><div id="cmdkList"></div><div class="cmdkFoot"><span><b>↑↓</b> նավարկում</span><span><b>↵</b> բացել</span><span><b>Esc</b> փակել</span><span style="margin-left:auto"><b>'+(navigator.platform.indexOf("Mac")>=0?"⌘":"Ctrl")+'K</b></span></div></div>';document.body.appendChild(ov);
+ var hint=document.createElement('button');hint.id='cmdkHint';hint.innerHTML='<kbd>'+(navigator.platform.indexOf("Mac")>=0?"⌘":"Ctrl")+'K</kbd> որոնում';document.body.appendChild(hint);
+ var inp=ov.querySelector('#cmdkIn'),list=ov.querySelector('#cmdkList'),items=[],sel=0;
+ function collect(){var out=[];document.querySelectorAll('.nav-item[data-v]').forEach(function(n){var v=n.getAttribute('data-v');var lab=(n.querySelector('.label')||{}).textContent||v;var bq=n.querySelector('.badge');var ic=n.querySelector('svg');out.push({v:v,label:lab.trim(),badge:bq?bq.textContent.trim():'',icon:ic?ic.outerHTML:'',key:(lab+' '+v+' '+(ALIAS[v]||'')).toLowerCase()})});return out}
+ function render(q){q=(q||'').trim().toLowerCase();var all=collect();var r=q?all.filter(function(x){return x.key.indexOf(q)>=0}):all;if(sel>=r.length)sel=r.length-1;if(sel<0)sel=0;items=r;list.innerHTML=r.length?r.map(function(x,i){return '<div class="cmdkItem'+(i===sel?' sel':'')+'" data-v="'+x.v+'" data-i="'+i+'"><span class="ci">'+(x.icon||'')+'</span><span>'+x.label+'</span>'+(x.badge?'<span class="cb">'+x.badge+'</span>':'')+'</div>'}).join(''):'<div style="padding:18px;text-align:center;color:#64748b;font-size:13px">Ոչինչ չգտնվեց «'+q+'»</div>';var s=list.querySelector('.cmdkItem.sel');if(s)s.scrollIntoView({block:'nearest'})}
+ function open(){ov.classList.add('on');inp.value='';sel=0;render('');setTimeout(function(){inp.focus()},30)}
+ function close(){ov.classList.remove('on')}
+ function activate(v){close();try{location.hash=v}catch(e){}}
+ inp.addEventListener('input',function(){sel=0;render(inp.value)});
+ list.addEventListener('mousemove',function(e){var it=e.target.closest('.cmdkItem');if(it){var i=+it.getAttribute('data-i');if(i!==sel){sel=i;render(inp.value)}}});
+ list.addEventListener('click',function(e){var it=e.target.closest('.cmdkItem');if(it)activate(it.getAttribute('data-v'))});
+ ov.addEventListener('click',function(e){if(e.target===ov)close()});
+ hint.addEventListener('click',open);
+ document.addEventListener('keydown',function(e){
+   if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();ov.classList.contains('on')?close():open();return}
+   if(!ov.classList.contains('on'))return;
+   if(e.key==='Escape'){e.preventDefault();close()}
+   else if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(items.length-1,sel+1);render(inp.value)}
+   else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);render(inp.value)}
+   else if(e.key==='Enter'){e.preventDefault();if(items[sel])activate(items[sel].v)}
+ });
+})();
 </script>
 </body>
 </html>
