@@ -322,6 +322,16 @@ button{font-family:inherit}
 .pin-go{background:var(--acc);color:#1b1304}
 .pin-go:hover{background:var(--acc-d)}
 .pin-help{background:var(--panel3);color:var(--steel);font-weight:700;border-color:var(--line2)}
+#pinSeg{display:flex;gap:9px;justify-content:center;margin:4px 0 2px}
+#pinSeg .pseg{width:46px;height:56px;text-align:center;font-size:24px;font-weight:800;font-family:'JetBrains Mono',monospace;color:#f4a73b;background:rgba(3,8,16,.92);border:1.5px solid rgba(120,162,200,.4);border-radius:10px;outline:none;caret-color:transparent;transition:border-color .18s,box-shadow .18s,transform .12s}
+#pinSeg .pseg:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(244,167,59,.16),0 0 18px rgba(244,167,59,.25);transform:translateY(-2px)}
+#pinSeg .pseg.filled{border-color:var(--acc);box-shadow:0 0 16px rgba(244,167,59,.3);animation:psegpulse .3s}
+#pinSeg.err .pseg{border-color:var(--red);box-shadow:0 0 14px rgba(239,78,88,.35);animation:pinshake .32s}
+#pinSeg.ok .pseg{border-color:#49c08a;box-shadow:0 0 16px rgba(73,192,138,.4)}
+@keyframes psegpulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.auth-card .supersys{text-align:center;font-size:9.5px;letter-spacing:3px;color:var(--steel);margin-top:10px;opacity:.7;text-transform:uppercase}
+.auth-card .scanline{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.55;animation:authscan 3.2s linear infinite;pointer-events:none}
+@keyframes authscan{0%{top:0;opacity:0}8%{opacity:.6}92%{opacity:.6}100%{top:100%;opacity:0}}
 .term-leave{position:absolute;left:16px;bottom:11px;z-index:6;display:flex;align-items:center;gap:9px;color:#95a0b3;font-size:13px;cursor:pointer;font-family:'JetBrains Mono',ui-monospace,monospace;opacity:.85;letter-spacing:.5px}
 .term-leave:hover{color:#eef1f6}
 .term-leave .pw{width:22px;height:22px;border-radius:50%;border:1px solid #2b3545;display:flex;align-items:center;justify-content:center;font-size:12px}
@@ -818,20 +828,23 @@ body{font-family:var(--font-ui)}
     <div class="lab l-u" style="right:21%;top:93%">Պաշտպ. մակարդակներ</div>
   </div>
   <div class="auth-card">
+    <div class="scanline"></div>
     <div class="auth-steps"><i id="as1" class="on"></i><i id="as2"></i><i id="as3"></i></div>
     <div class="astep on" id="step1">
       <div class="tile-user">
         <div class="tile-ava"><svg viewBox="0 0 32 32"><path d="M16 2 L28 7 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V7 Z" fill="none" stroke="#f4a73b" stroke-width="2"/><path d="M11 16 l3.5 3.5 L22 12" fill="none" stroke="#f4a73b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="tile-name">ՎԱՀԱՆ<small id="authStatus">● ՀԱՄԱԿԱՐԳ ԱԿՏԻՎ</small></div>
       </div>
-      <div class="tile-lab">Մուտքագրիր գաղտնաբառը</div>
-      <div class="pin-field">
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="•••" autocomplete="off">
-        <button class="pin-go" id="pinGo" title="Մուտք">➜</button>
+      <div class="tile-lab">Մուտքագրիր ծածկագիրը</div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
+      <div id="pinSeg"></div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:10px">
+        <button class="pin-go" id="pinGo" title="Մուտք" style="width:auto;padding:0 18px;gap:7px;font-weight:700">ՄՈՒՏՔ ➜</button>
         <button class="pin-help" id="pinHelp" title="Օգնություն">?</button>
       </div>
       <div class="pin-dots" id="pinDots" style="display:none"></div>
       <div class="auth-err" id="err1"></div>
+      <div class="supersys">◈ SUPER SYSTEM · ԾԱԾԿԱԳՐՈՒՄ AES-256 ◈</div>
     </div>
     <div class="astep" id="step2">
       <h3>Քայլ 2 · Երկգործոն կոդ</h3><div class="d">Մուտքագրիր authenticator-ի 6-նիշ կոդը</div>
@@ -10275,7 +10288,7 @@ try{probeLive().then(m=>{if(m==='backend')toast('Backend միացված · LIVE'
 
 /* ===================== AUTH: PIN / real TOTP 2FA / face recognition ===================== */
 const AUTH={
- pin:(()=>{try{return localStorage.getItem('vahan_pin')||'111'}catch(e){return'111'}})(),
+ pin:(()=>{try{return localStorage.getItem('vahan_pin')||'1111'}catch(e){return'1111'}})(),
  pinOn:(()=>{try{return localStorage.getItem('vahan_pin_off')!=='1'}catch(e){return true}})(),
  mfaOn:(()=>{try{return localStorage.getItem('vahan_mfa')==='1'}catch(e){return false}})(),
  totp:(()=>{try{return localStorage.getItem('vahan_totp')||'JBSWY3DPEHPK3PXP'}catch(e){return'JBSWY3DPEHPK3PXP'}})(),
@@ -10308,11 +10321,21 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   const otp=document.getElementById('otp');
   const pinInput=document.getElementById('pinInput');
   const renderDots=()=>{};
-  function checkPin(){const v=(pinInput?pinInput.value:'').trim();if(v===AUTH.pin){if(pinInput)pinInput.value='';if(AUTH.mfaOn){gotoStep(2)}else{unlock('PIN')}}else{const e=document.getElementById('err1');if(e)e.textContent='Սխալ ծածկագիր';if(pinInput)pinInput.classList.add('err');setTimeout(()=>{if(pinInput){pinInput.value='';pinInput.classList.remove('err');pinInput.focus()}if(e)e.textContent=''},650)}}
+  function checkPin(){const v=(pinInput?pinInput.value:'').trim();var seg=document.getElementById('pinSeg');
+    if(v===AUTH.pin){if(seg)seg.classList.add('ok');setTimeout(function(){if(AUTH.mfaOn){gotoStep(2)}else{unlock('PIN')}},200)}
+    else{const e=document.getElementById('err1');if(e)e.textContent='Սխալ ծածկագիր';if(seg)seg.classList.add('err');setTimeout(()=>{if(seg)seg.classList.remove('err');if(window.__pinClear)window.__pinClear();if(pinInput)pinInput.value='';if(e)e.textContent=''},650)}}
   if(pinInput)pinInput.addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});
-  if(pinInput)pinInput.addEventListener('input',()=>{if(pinInput.value.length>=String(AUTH.pin).length)checkPin()});
   const pinGoB=document.getElementById('pinGo');if(pinGoB)pinGoB.onclick=checkPin;
-  const pinHelpB=document.getElementById('pinHelp');if(pinHelpB)pinHelpB.onclick=()=>{try{toast('PIN՝ 3–8 նիշ · փոխել՝ Կարգավորումներ → Անվտանգություն')}catch(e){}};
+  const pinHelpB=document.getElementById('pinHelp');if(pinHelpB)pinHelpB.onclick=()=>{try{toast('Քառանիշ ծածկագիր (լռ. 1111) · փոխել՝ Կարգավորումներ → Անվտանգություն')}catch(e){}};
+  (function(){var pinSeg=document.getElementById('pinSeg');if(!pinSeg)return;var segN=String(AUTH.pin).length,segs=[];
+    function syncPin(){pinInput.value=segs.map(function(s){return s.value}).join('')}
+    window.__pinClear=function(){segs.forEach(function(s){s.value='';s.classList.remove('filled')});if(segs[0])segs[0].focus()};
+    pinSeg.innerHTML='';for(let i=0;i<segN;i++){(function(i){var s=document.createElement('input');s.className='pseg';s.type='password';s.inputMode='numeric';s.maxLength=1;s.autocomplete='off';
+      s.addEventListener('input',function(){s.value=s.value.replace(/\D/g,'');s.classList.toggle('filled',!!s.value);syncPin();if(s.value&&segs[i+1])segs[i+1].focus();if(pinInput.value.length>=segN)setTimeout(checkPin,90)});
+      s.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!s.value&&segs[i-1]){segs[i-1].focus()}else if(e.key==='Enter'){checkPin()}});
+      s.addEventListener('paste',function(e){e.preventDefault();var t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,segN);for(var j=0;j<segN;j++){segs[j].value=t[j]||'';segs[j].classList.toggle('filled',!!segs[j].value)}syncPin();if(t.length>=segN)setTimeout(checkPin,90);else if(segs[t.length])segs[t.length].focus()});
+      segs.push(s);pinSeg.appendChild(s)})(i)}
+    setTimeout(function(){if(segs[0])segs[0].focus()},200)})();
   for(let i=0;i<6;i++){const inp=document.createElement('input');inp.maxLength=1;inp.inputMode='numeric';
     inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');if(inp.value&&otp.children[i+1])otp.children[i+1].focus();checkOtp()};
     inp.onkeydown=e=>{if(e.key==='Backspace'&&!inp.value&&otp.children[i-1])otp.children[i-1].focus()};otp.appendChild(inp)}
@@ -10362,7 +10385,7 @@ function renderQR(el,text){if(!el)return;el.innerHTML='';try{if(window.QRCode){n
   function unlock(reason){stopCam();gate.classList.add('gone');try{logAudit('✅ ՄՈՒՏՔ · '+(reason||'3-աստիճ.'))}catch(e){}try{fetch('https://ipwho.is/').then(r=>r.json()).then(d=>{try{logAudit('մուտքի IP՝ '+(d.ip||'?')+' ('+(d.country||'?')+')')}catch(e){}}).catch(()=>{})}catch(e){}setTimeout(()=>{try{toast('Բարի գալուստ, ՎԱՀԱՆ')}catch(e){}},400)}
   function resetGate(){try{stopCam()}catch(e){}pin='';renderDots();[...otp.children].forEach(x=>x.value='');fails=0;['err1','err2','err3'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=''});const b=document.getElementById('faceCapBtn');if(b){b.disabled=true;b.textContent=enroll?'Գրանցել դեմքը':'Ճանաչել դեմքը'}const fm=document.getElementById('faceMsg');if(fm)fm.textContent='Տեսախցիկը միանում է…';gate.classList.remove('gone');try{logAudit('ելք համակարգից')}catch(e){}gotoStep(AUTH.pinOn?1:2)}
   window.vahanLogout=resetGate;
-  function gotoStep(n){[1,2,3].forEach(i=>{document.getElementById('step'+i).classList.toggle('on',i===n);const s=document.getElementById('as'+i);s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});if(n===1){setTimeout(()=>{const p=document.getElementById('pinInput');if(p){p.value='';p.focus()}},120)}if(n===2){setTimeout(()=>otp.children[0].focus(),120)}}
+  function gotoStep(n){[1,2,3].forEach(i=>{document.getElementById('step'+i).classList.toggle('on',i===n);const s=document.getElementById('as'+i);s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)});if(n===1){setTimeout(()=>{if(window.__pinClear)window.__pinClear();const p=document.getElementById('pinInput');if(p)p.value=''},120)}if(n===2){setTimeout(()=>otp.children[0].focus(),120)}}
   renderDots();
   if(!AUTH.pinOn){if(AUTH.mfaOn)gotoStep(2);else unlock('open')}
 })();
